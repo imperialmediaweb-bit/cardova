@@ -16,6 +16,7 @@ import { CardData, cardApi } from '../../api/card';
 import { aiApi } from '../../api/ai';
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
+import { PUBLIC_HOST, publicCardUrl } from '../../config/site';
 
 interface CardEditorProps {
   card: CardData;
@@ -191,7 +192,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
     try {
       const ndef = new (window as any).NDEFReader();
       // src=nfc lets Analytics count taps separately from direct visits.
-      await ndef.write({ records: [{ recordType: 'url', data: `https://cardova.net/${form.username}?src=nfc` }] });
+      await ndef.write({ records: [{ recordType: 'url', data: publicCardUrl(form.username, 'nfc') }] });
       toast.success('Card URL written to NFC tag!');
     } catch (err: any) {
       if (err.name === 'NotAllowedError') toast.error('NFC permission denied');
@@ -294,7 +295,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           label="Username"
           value={form.username}
           onChange={(e) => updateField('username', e.target.value.toLowerCase())}
-          helperText={`cardova.net/${form.username}`}
+          helperText={`${PUBLIC_HOST}/${form.username}`}
         />
         <Input
           label="Display Name"
@@ -468,7 +469,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
             </Button>
           </div>
           <p className="text-[11px] text-zinc-500">
-            Add a <span className="font-mono text-zinc-400">CNAME</span> record for your domain pointing to <span className="font-mono text-zinc-400">cardova.net</span>, then click Verify DNS.
+            Add a <span className="font-mono text-zinc-400">CNAME</span> record for your domain pointing to <span className="font-mono text-zinc-400">{PUBLIC_HOST}</span>, then click Verify DNS.
             Once verified, opening your domain shows this card.
             {!user?.isPro && <span className="text-brand-400"> Requires Pro.</span>}
           </p>

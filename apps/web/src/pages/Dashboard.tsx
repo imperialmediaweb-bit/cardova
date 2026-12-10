@@ -14,6 +14,7 @@ import { analyticsApi } from '../api/analytics';
 import { stripeApi } from '../api/stripe';
 import { useAuthStore } from '../stores/authStore';
 import toast from 'react-hot-toast';
+import { PUBLIC_HOST, publicCardUrl } from '../config/site';
 
 export default function Dashboard() {
   const [searchParams] = useSearchParams();
@@ -120,7 +121,7 @@ export default function Dashboard() {
   };
 
   const copyLink = () => {
-    const url = `https://cardova.net/${cardForm?.username || ''}`;
+    const url = publicCardUrl(cardForm?.username || '');
     navigator.clipboard.writeText(url);
     setCopied(true);
     toast.success('Link copied!');
@@ -128,7 +129,7 @@ export default function Dashboard() {
   };
 
   const handleShare = async () => {
-    const url = `https://cardova.net/${cardForm?.username || ''}`;
+    const url = publicCardUrl(cardForm?.username || '');
     if (navigator.share) {
       try {
         await navigator.share({ title: cardForm?.displayName, url });
@@ -332,7 +333,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg">
-                    <span className="text-xs text-zinc-500">cardova.net/</span>
+                    <span className="text-xs text-zinc-500">{PUBLIC_HOST}/</span>
                     <span className="text-xs text-zinc-200 font-medium">{displayCard.username}</span>
                   </div>
                   <button
