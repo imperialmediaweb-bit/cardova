@@ -47,6 +47,8 @@ app.use('/api', globalLimiter);
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20, // 20 auth attempts per 15 min
+  // The integration suite logs in far more often than a real visitor.
+  skip: () => env.NODE_ENV === 'test',
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Too many attempts, please try again later.' },
