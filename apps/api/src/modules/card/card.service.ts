@@ -3,6 +3,7 @@ import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { RESERVED_USERNAMES, UpdateCardInput } from './card.schema';
 import { isValidDomain, normalizeDomain } from './domain.service';
+import { dispatchCardWebhook } from '../../utils/webhooks';
 
 /** Card limits per plan. Free users get 1 card, Pro users get up to 10. */
 const FREE_CARD_LIMIT = 1;
@@ -150,7 +151,7 @@ export class CardService {
     }
     const domainChanged = customDomain !== undefined && customDomain !== card.customDomain;
 
-    return prisma.card.update({
+    const updated = await prisma.card.update({
       where: { id: card.id },
       data: {
         ...(data.username !== undefined && { username: data.username }),
@@ -174,6 +175,13 @@ export class CardService {
         ...(domainChanged && { domainVerified: false }),
       },
     });
+
+    dispatchCardWebhook(updated, 'card.updated', {
+      cardId: updated.id,
+      cardUsername: updated.username,
+      updatedAt: updated.updatedAt.toISOString(),
+    });
+    return updated;
   }
 
   /** Deletes a card. The account's last remaining card cannot be removed. */
