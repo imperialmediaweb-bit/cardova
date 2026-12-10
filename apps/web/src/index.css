@@ -46,3 +46,37 @@
     @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl;
   }
 }
+
+/* ---------- logged-in app: the lobby board ---------- */
+.app-nav {
+  background: linear-gradient(rgba(206, 206, 200, .62), rgba(196, 196, 190, .62)), url('/img/concrete-strip.webp') center / cover, #c6c6c1;
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, .2) inset, 0 3px 0 -1px #9a7432, 0 4px 0 -1px #e6c67f, 0 10px 24px rgba(0, 0, 0, .45);
+}
+.app-nav :is(.text-zinc-300, .text-zinc-400) { color: #3b3a35; }
+.app-nav :is(a, button):hover { color: #111110 !important; background: rgba(0, 0, 0, .07) !important; }
+.app-nav .is-active, .app-nav .is-active:hover { color: #f2efe6 !important; background: #131312 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.app-nav .border-zinc-800 { border-color: rgba(0, 0, 0, .12); }
+.app-nav .cv-mark { box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.app-nav .text-brass-400 { color: #2a1f0b; background: linear-gradient(180deg, #e8cb7c, #c9a24b 55%, #9a7432); border-color: transparent; }
+
+body.app-felt {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .035), transparent 60%),
+    repeating-linear-gradient(180deg, #141413 0 5px, #0c0c0b 5px 6px) fixed;
+}
+/* big panels get a brass frame, small cards a brass hairline */
+body.app-felt .rounded-2xl.border-zinc-800:is(.bg-zinc-900\/50, .bg-zinc-900) {
+  border: 5px solid transparent;
+  background:
+    repeating-linear-gradient(180deg, #151514 0 5px, #0e0e0d 5px 6px) padding-box,
+    linear-gradient(155deg, #e6c67f 0%, #b48a3e 28%, #6c4f1d 62%, #b48a3e 82%, #e6c67f 100%) border-box;
+  border-radius: 6px;
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(0, 0, 0, .6);
+}
+body.app-felt .rounded-xl.border-zinc-800:is(.bg-zinc-900\/50, .bg-zinc-900) {
+  border-color: rgba(212, 174, 99, .28);
+  background-color: rgba(18, 18, 17, .92);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 10px 24px -14px rgba(0, 0, 0, .9);
+}
+body.app-felt h1 { font-family: 'Board', 'Arial Narrow', sans-serif; letter-spacing: .05em; text-transform: uppercase; }
