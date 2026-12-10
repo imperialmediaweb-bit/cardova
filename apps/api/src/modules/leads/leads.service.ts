@@ -1,5 +1,6 @@
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { isPublicHttpsUrl } from '../../utils/outboundUrl';
 
 export class LeadsService {
   /** Resolves the target card, defaulting to the user's first card. */
@@ -80,12 +81,18 @@ export class LeadsService {
 }
 
 // Webhook firing utility
-async function fireWebhook(url: string, event: string, data: any) {
+async function fireWebhook(url: string, event: string, data: unknown) {
   try {
+    if (!(await isPublicHttpsUrl(url))) {
+      console.warn(`Webhook skipped for ${event}: URL does not resolve to a public HTTPS host`);
+      return;
+    }
     await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Cardova-Event': event },
       body: JSON.stringify({ event, data, timestamp: new Date().toISOString() }),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5000),
     });
   } catch (e) {
     console.error(`Webhook failed for ${event}:`, e);
