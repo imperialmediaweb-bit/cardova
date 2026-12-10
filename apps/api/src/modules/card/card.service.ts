@@ -19,7 +19,10 @@ const MAX_SLUG_LENGTH = 24;
  * and appending a numeric suffix until no collision remains. The result always
  * satisfies updateCardSchema (3–30 chars, not reserved) so later saves succeed.
  */
-async function generateUniqueUsername(base: string): Promise<string> {
+async function generateUniqueUsername(
+  base: string,
+  db: Prisma.TransactionClient = prisma,
+): Promise<string> {
   let slug = base
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '-')
@@ -37,7 +40,7 @@ async function generateUniqueUsername(base: string): Promise<string> {
     const candidate = suffix === 0 ? slug : `${slug}-${suffix}`;
     const taken =
       RESERVED_USERNAMES.includes(candidate) ||
-      (await prisma.card.findUnique({ where: { username: candidate } }));
+      (await db.card.findUnique({ where: { username: candidate } }));
     if (!taken) return candidate;
     suffix++;
   }
@@ -50,10 +53,14 @@ async function generateUniqueUsername(base: string): Promise<string> {
  * requests cannot bypass the card limit or create duplicate default cards.
  */
 function withUserCardLock<T>(userId: string, fn: (tx: Prisma.TransactionClient) => Promise<T>) {
-  return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'cards:' + userId}))`;
-    return fn(tx);
-  });
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'cards:' + userId}))`;
+      return fn(tx);
+    },
+    // Requests for the same user queue on the lock, so allow them time to take their turn.
+    { maxWait: 10000, timeout: 15000 },
+  );
 }
 
 export class CardService {
@@ -74,7 +81,7 @@ export class CardService {
       const user = await tx.user.findUnique({ where: { id: userId } });
       if (!user) throw new AppError('User not found', 404);
 
-      const username = await generateUniqueUsername(user.name);
+      const username = await generateUniqueUsername(user.name, tx);
       const card = await tx.card.create({
         data: { userId, username, displayName: user.name },
       });
@@ -116,7 +123,7 @@ export class CardService {
       }
 
       const name = displayName?.trim() || user.name;
-      const username = await generateUniqueUsername(name);
+      const username = await generateUniqueUsername(name, tx);
 
       return tx.card.create({
         data: { userId, username, displayName: name },
