@@ -1,4 +1,5 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import BrandMark from '../components/brand/BrandMark';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { QrCode, Nfc, Link2, Mail, ArrowRight } from 'lucide-react';
@@ -165,7 +166,7 @@ export default function Landing() {
 
       <header className={`lb-nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="lb-nav-in">
-          <Link to="/" className="lb-plate" aria-label="Cardova home">CARDOVA</Link>
+          <Link to="/" className="lb-logo" aria-label="Cardova home"><BrandMark /></Link>
           <ul className="lb-links">
             <li className="hide"><Link to="/directory">Directory</Link></li>
             <li className="hide"><a href="#pricing">Pricing</a></li>
