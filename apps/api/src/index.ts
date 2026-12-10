@@ -119,9 +119,9 @@ async function seedDemoAccounts() {
       });
     }
 
-    console.log('✅ Demo accounts ready');
+    console.log('Demo accounts ready');
   } catch (err) {
-    console.warn('⚠️  Demo seed skipped (may already exist):', (err as Error).message);
+    console.warn('Demo seed skipped (may already exist):', (err as Error).message);
   }
 }
 
@@ -129,7 +129,7 @@ async function main() {
   try {
     // Test database connection
     await prisma.$connect();
-    console.log('✅ Database connected');
+    console.log('Database connected');
 
     // Seed demo accounts (safe - uses upsert, skips if exists)
     await seedDemoAccounts();
@@ -137,7 +137,7 @@ async function main() {
     // Test Redis connection (if configured)
     if (redis) {
       await redis.ping();
-      console.log('✅ Redis connected');
+      console.log('Redis connected');
     }
 
     // Start email worker (if Redis available)
@@ -145,11 +145,11 @@ async function main() {
 
     // Start server
     app.listen(env.PORT, () => {
-      console.log(`🚀 Cardova API running on port ${env.PORT}`);
+      console.log(`Cardova API running on port ${env.PORT}`);
       console.log(`   Environment: ${env.NODE_ENV}`);
     });
   } catch (error) {
-    console.error('❌ Failed to start server:', error);
+    console.error('Failed to start server:', error);
     process.exit(1);
   }
 }

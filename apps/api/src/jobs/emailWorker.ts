@@ -3,7 +3,7 @@ import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email';
 
 export function startEmailWorker(): void {
   if (!emailQueue) {
-    console.warn('⚠️  Email worker skipped — no Redis connection');
+    console.warn('Email worker skipped — no Redis connection');
     return;
   }
 
@@ -26,5 +26,5 @@ export function startEmailWorker(): void {
     console.error(`Email job ${job.id} failed:`, err.message);
   });
 
-  console.log('✅ Email worker started');
+  console.log('Email worker started');
 }

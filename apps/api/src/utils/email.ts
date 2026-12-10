@@ -21,7 +21,7 @@ if (env.RESEND_API_KEY) {
       }
     },
   };
-  console.log('✅ Email: Using Resend');
+  console.log('Email: Using Resend');
 }
 
 const smtpTransporter =
@@ -38,11 +38,11 @@ const smtpTransporter =
     : null;
 
 if (smtpTransporter) {
-  console.log('✅ Email: Using SMTP');
+  console.log('Email: Using SMTP');
 }
 
 if (!resendClient && !smtpTransporter) {
-  console.warn('⚠️  Email not configured — emails will be logged to console');
+  console.warn('Email not configured — emails will be logged to console');
 }
 
 async function sendEmail(to: string, subject: string, html: string): Promise<void> {
@@ -51,7 +51,7 @@ async function sendEmail(to: string, subject: string, html: string): Promise<voi
   } else if (smtpTransporter) {
     await smtpTransporter.sendMail({ from: env.EMAIL_FROM, to, subject, html });
   } else {
-    console.log(`📧 [EMAIL] To: ${to} | Subject: ${subject}`);
+    console.log(`[EMAIL] To: ${to} | Subject: ${subject}`);
   }
 }
 
