@@ -10,7 +10,7 @@ test('landing page loads and links to sign in', async ({ page }) => {
 
 test('login page lists the three demo accounts and no admin', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.getByText('sarah@demo.cardova.app', { exact: false }).or(page.getByText('Personal Card'))).toBeVisible();
+  await expect(page.getByText('Sarah Chen')).toBeVisible();
   await expect(page.getByText('Bella Cucina')).toBeVisible();
   await expect(page.getByText('Luminous Digital')).toBeVisible();
   await expect(page.getByText('admin@cardova.app')).toHaveCount(0);
