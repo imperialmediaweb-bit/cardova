@@ -4,7 +4,8 @@
  * Databases created before migrations were introduced (schema applied with
  * `prisma db push`) have tables but no migration history. For those, the schema
  * is synced once without allowing data loss and the existing migrations are
- * recorded as applied. After that every deploy runs `prisma migrate deploy`.
+ * recorded as applied (this also covers an empty or failed history left by
+ * earlier attempts). After that every deploy runs `prisma migrate deploy`.
  */
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -29,11 +30,23 @@ async function tableExists(client, name) {
 
 const client = new PrismaClient();
 try {
-  const hasHistory = await tableExists(client, '_prisma_migrations');
   const hasTables = await tableExists(client, 'User');
+  let applied = 0;
+  let failed = [];
+  if (await tableExists(client, '_prisma_migrations')) {
+    const rows = await client.$queryRaw`
+      SELECT migration_name, finished_at, rolled_back_at FROM _prisma_migrations`;
+    applied = rows.filter((r) => r.finished_at && !r.rolled_back_at).length;
+    failed = rows.filter((r) => !r.finished_at && !r.rolled_back_at).map((r) => r.migration_name);
+  }
 
-  if (!hasHistory && hasTables) {
+  // Tables exist but no migration ever completed: the schema came from `db push`
+  // (an empty or half-written history table can be left from earlier attempts).
+  if (hasTables && applied === 0) {
     console.log('Existing database without migration history: syncing schema and recording baseline');
+    for (const migration of failed) {
+      prisma('migrate', 'resolve', '--rolled-back', migration);
+    }
     // No --accept-data-loss: a destructive change stops the deploy instead of dropping data.
     prisma('db', 'push', '--skip-generate');
     const migrations = readdirSync(migrationsDir, { withFileTypes: true })
