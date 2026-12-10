@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Card, Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { dispatchCardWebhook } from '../../utils/webhooks';
 
 /** Known traffic sources; anything else is recorded as "direct". */
 const VIEW_SOURCES = ['direct', 'qr', 'nfc', 'email', 'domain'] as const;
@@ -61,8 +62,17 @@ function recordView(req: Request, card: Card, forcedSource?: ViewSource) {
     forcedSource ?? ((VIEW_SOURCES as readonly string[]).includes(raw) ? (raw as ViewSource) : 'direct');
 
   // Fire and forget — never slow down or fail the public page for analytics.
+  const referrer = referrerDomain(req);
   prisma.cardView
-    .create({ data: { cardId: card.id, referrer: referrerDomain(req), source } })
+    .create({ data: { cardId: card.id, referrer, source } })
+    .then((view) =>
+      dispatchCardWebhook(card, 'view.created', {
+        cardUsername: card.username,
+        source,
+        referrer,
+        viewedAt: view.viewedAt.toISOString(),
+      }),
+    )
     .catch((err) => console.error('Failed to record card view:', err.message));
 }
 
