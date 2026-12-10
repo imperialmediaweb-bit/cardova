@@ -1,204 +1,143 @@
-import { useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import {
-  Sparkles, QrCode, BarChart3, Palette, ChevronDown,
-  ArrowRight, Check, Star, Zap, Shield, Globe, Users,
-  Clock, Share2, Smartphone, Award
-} from 'lucide-react';
-import Navbar from '../components/layout/Navbar';
+import { QrCode, Nfc, Link2, Mail, ArrowRight } from 'lucide-react';
+import QRCode from 'qrcode';
+import gsap from 'gsap';
+import toast from 'react-hot-toast';
 import CardPreview from '../components/card/CardPreview';
-import Button from '../components/ui/Button';
 import { stripeApi } from '../api/stripe';
 import { useAuthStore } from '../stores/authStore';
-import toast from 'react-hot-toast';
+import { PUBLIC_HOST } from '../config/site';
+import Pressed from './landing/Pressed';
+import { useLobbyMotion } from './landing/useLobbyMotion';
+import './landing/landing.css';
 
-const demoCard = {
-  displayName: 'Sarah Chen',
-  title: 'Product Designer',
-  company: 'Stripe',
-  location: 'San Francisco, CA',
-  bio: "I design interfaces that make complex financial products feel simple. Currently leading the Stripe Dashboard redesign and building design systems that scale.",
+/* The live demo accounts created at startup (apps/api/src/index.ts). */
+const tenants = [
+  { name: 'Sarah Chen', kind: 'Personal · Free', username: 'sarahchen' },
+  { name: 'Bella Cucina', kind: 'Business · Pro', username: 'bellacucina' },
+  { name: 'Luminous', kind: 'Business · Pro', username: 'luminous' },
+];
+
+/* Bella Cucina's real demo card, shown on the phone. */
+const bella = {
+  displayName: 'Marco Rossi',
+  title: 'Owner & Head Chef',
+  company: 'Bella Cucina',
+  location: 'New York, NY',
+  bio: 'We bring authentic Italian flavors to the heart of Manhattan. Family recipes passed down three generations, made with locally sourced ingredients.',
   avatarUrl: null,
-  theme: 'glass' as const,
-  socialLinks: {
-    twitter: 'https://twitter.com/sarahchen',
-    linkedin: 'https://linkedin.com/in/sarahchen',
-    github: 'https://github.com/sarahchen',
-    website: 'https://sarahchen.design',
-    email: 'sarah@example.com',
-  },
+  theme: 'sunset' as const,
+  cardType: 'business' as const,
   isPro: true,
-  username: 'sarahchen',
+  username: 'bellacucina',
+  services: [
+    { id: 'svc1', name: 'Dine-In Experience', description: 'Authentic Italian dining with handmade pasta and wood-fired pizza', price: '$$', icon: 'heart' },
+    { id: 'svc2', name: 'Private Events', description: 'Host your celebration in our private dining room for up to 40 guests', price: 'From $2,500', icon: 'briefcase' },
+    { id: 'svc3', name: 'Catering', description: 'Full-service Italian catering for corporate events and weddings', price: 'From $45/person', icon: 'shopping-bag' },
+    { id: 'svc4', name: 'Cooking Classes', description: 'Learn to make fresh pasta and classic Italian dishes with Chef Marco', price: '$120/person', icon: 'book-open' },
+  ],
+  customLinks: [
+    { id: 'lnk1', title: 'Reserve a Table', url: 'https://bellacucina.nyc/reserve', icon: 'calendar' },
+    { id: 'lnk2', title: 'View Our Menu', url: 'https://bellacucina.nyc/menu', icon: 'menu' },
+  ],
 };
 
-const features = [
-  {
-    icon: Sparkles,
-    title: 'AI Bio Generator',
-    description: 'Enter your job title and a few keywords. Our AI writes a professional bio that sounds like you, not a robot.',
-  },
-  {
-    icon: QrCode,
-    title: 'QR Code Sharing',
-    description: 'Generate a beautiful QR code for your card. Perfect for conferences, meetups, and business cards.',
-  },
-  {
-    icon: BarChart3,
-    title: 'View Analytics',
-    description: 'Track who views your card, where they come from, and which days get the most traffic.',
-  },
-  {
-    icon: Palette,
-    title: 'Premium Themes',
-    description: 'Choose from Minimal, Bold, and Glass themes. Each one is designed to make your card stand out.',
-  },
-  {
-    icon: Share2,
-    title: 'One-Link Sharing',
-    description: 'Share your card with a single link. No app to download, no contact info to type — just tap and connect.',
-  },
-  {
-    icon: Smartphone,
-    title: 'Mobile Optimized',
-    description: 'Your card looks stunning on any device. Responsive design that adapts perfectly to phones, tablets, and desktops.',
-  },
-  {
-    icon: Shield,
-    title: 'Privacy First',
-    description: 'You control what information you share. No tracking pixels, no third-party cookies, no data selling.',
-  },
-  {
-    icon: Zap,
-    title: 'Instant Setup',
-    description: 'Create your card in under 60 seconds. No design skills required — just fill in your details and you\'re live.',
-  },
+const faqs = [
+  { q: 'Is Cardova really free?', a: 'Yes. You get a fully functional digital card with custom username, social links, QR code, analytics, bio templates, and 10 AI bio generations — completely free, forever.' },
+  { q: 'What do I get with Pro?', a: 'Pro unlocks up to 10 cards, your own custom domain, teams, unlimited AI bio generations, AI bio improvement, 6 premium themes (including Neon, Sunset, Ocean), and removes the "Powered by Cardova" badge from your card.' },
+  { q: 'Can I use my own domain?', a: 'Yes, on Pro. Point a CNAME record for your domain to cardova.net, verify it from the card editor, and your domain opens your card. Every card is also available at cardova.net/username.' },
+  { q: 'Can I have multiple cards?', a: 'Free accounts include one card. Pro accounts can create up to 10 cards — for example a personal card and one for each business — each with its own link, QR code, analytics and leads.' },
+  { q: 'Can I cancel Pro anytime?', a: 'Monthly plans can be cancelled anytime from your Stripe billing portal. If you chose the lifetime plan ($19 one-time), there\'s nothing to cancel — you have Pro forever.' },
+  { q: 'Is my data safe?', a: 'We never sell your data, and you can delete your account and everything in it at any time from Settings.' },
 ];
 
 const steps = [
-  {
-    step: '01',
-    title: 'Sign up for free',
-    description: 'Create your account in 10 seconds. No credit card, no commitments.',
-  },
-  {
-    step: '02',
-    title: 'Customize your card',
-    description: 'Add your info, pick a theme, and let AI write your bio. Make it yours.',
-  },
-  {
-    step: '03',
-    title: 'Share everywhere',
-    description: 'Get your unique link and QR code. Share at events, on socials, or in your email signature.',
-  },
+  { n: '1', title: 'Put your name up', text: 'Sign up with your name and email. Your card is ready at its own address the moment you confirm.', row: ['Takes', 'One minute'] },
+  { n: '2', title: 'Fill in the card', text: 'Photo, title, bio, links. Switch to a business card for services, opening hours, a gallery and a lead form. Templates and AI help with the bio.', row: ['Card types', 'Personal · Business'] },
+  { n: '3', title: 'Hand it to everyone', text: 'Show the QR code, tap an NFC tag, paste the link, sign your emails with it. People save your contact with one tap.', row: ['Shared by', 'QR · NFC · Link · Email'] },
+  { n: '4', title: 'See who came in', text: 'Every view is counted by where it came from, every link click is logged, and messages from the form land in your Leads inbox.', row: ['You get', 'Views · Clicks · Leads'] },
 ];
 
-const stats = [
-  { value: '12K+', label: 'Cards created' },
-  { value: '2.4M', label: 'Card views' },
-  { value: '98%', label: 'Satisfaction rate' },
-  { value: '<60s', label: 'Avg. setup time' },
-];
+function slugFor(name: string) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourname';
+}
 
-const testimonials = [
-  {
-    name: 'Marcus Rivera',
-    role: 'Founder, NovaTech',
-    quote: "I replaced my paper business cards with Cardova at a YC demo day. Got more follow-ups than I've ever gotten — people actually saved my contact from the QR code.",
-    avatar: 'MR',
-  },
-  {
-    name: 'Priya Sharma',
-    role: 'Freelance Developer',
-    quote: "The AI bio generator is wild. I typed in 'full stack dev, Rust, open source' and it wrote a bio better than anything I could come up with in an hour.",
-    avatar: 'PS',
-  },
-  {
-    name: 'James Okonkwo',
-    role: 'VP Sales, Meridian',
-    quote: "Our entire sales team uses Cardova Pro. The analytics alone are worth it — I can see which prospects actually looked at my card after a meeting.",
-    avatar: 'JO',
-  },
-  {
-    name: 'Emily Zhang',
-    role: 'UX Lead, Figma',
-    quote: "Finally a digital card that actually looks good. Most alternatives feel like they were designed in 2010. Cardova feels premium, even on the free plan.",
-    avatar: 'EZ',
-  },
-  {
-    name: 'David Kim',
-    role: 'Real Estate Agent',
-    quote: "I put my Cardova QR code on every listing flyer. Clients scan it, get my full card with all my info, and I can see the analytics. Total game changer.",
-    avatar: 'DK',
-  },
-  {
-    name: 'Aisha Patel',
-    role: 'Conference Speaker',
-    quote: "I add my Cardova link to every slide deck. After my last talk, I got 200+ card views in a single day. No more running out of business cards.",
-    avatar: 'AP',
-  },
-];
+function Board({ children, className = '', flip = true }: { children: ReactNode; className?: string; flip?: boolean }) {
+  return (
+    <div className={`lb-frame ${className}`} {...(flip ? { 'data-board': '' } : {})}>
+      <span className="lb-rivet tl" /><span className="lb-rivet tr" /><span className="lb-rivet bl" /><span className="lb-rivet br" />
+      <div className="lb-felt">{children}</div>
+    </div>
+  );
+}
 
-const faqs = [
-  {
-    question: 'Is Cardova really free?',
-    answer: 'Yes. You get a fully functional digital card with custom username, social links, QR code, analytics, bio templates, and 10 AI bio generations — completely free, forever.',
-  },
-  {
-    question: 'What do I get with Pro?',
-    answer: 'Pro unlocks up to 10 cards, your own custom domain, teams, unlimited AI bio generations, AI bio improvement, 6 premium themes (including Neon, Sunset, Ocean), and removes the "Powered by Cardova" badge from your card.',
-  },
-  {
-    question: 'Can I use my own domain?',
-    answer: 'Yes, on Pro. Point a CNAME record for your domain to cardova.net, verify it from the card editor, and your domain opens your card. Every card is also available at cardova.net/username.',
-  },
-  {
-    question: 'How does the AI bio generator work?',
-    answer: 'You can pick from 10 ready-made bio templates for free, or use our AI (powered by GPT-4o) to generate a custom bio. Choose a tone (professional, friendly, or creative), enter your details, and get a polished bio in seconds. Free users get 10 AI generations; Pro users get unlimited plus AI bio improvement.',
-  },
-  {
-    question: 'Can I cancel Pro anytime?',
-    answer: 'Monthly plans can be cancelled anytime from your Stripe billing portal. If you chose the lifetime plan ($19 one-time), there\'s nothing to cancel — you have Pro forever.',
-  },
-  {
-    question: 'Is my data safe?',
-    answer: 'Absolutely. We use industry-standard encryption, never sell your data, and you can delete your account at any time. Your card data is stored securely on PostgreSQL with daily backups.',
-  },
-  {
-    question: 'Can I have multiple cards?',
-    answer: 'Free accounts include one card. Pro accounts can create up to 10 cards — for example a personal card and one for each business — each with its own link, QR code, analytics and leads.',
-  },
-];
+function Row({ left, right, dim, flap = true }: { left: ReactNode; right: ReactNode; dim?: boolean; flap?: boolean }) {
+  return (
+    <div className={`lb-row ${dim ? 'dim' : ''}`}>
+      <span {...(flap && typeof left === 'string' ? { 'data-flap': '' } : {})}>{left}</span>
+      <span className="lb-lead" />
+      <span {...(flap && typeof right === 'string' ? { 'data-flap': '' } : {})}>{right}</span>
+    </div>
+  );
+}
 
-const pricingFeatures = {
-  free: [
-    '1 digital card',
-    'Custom username',
-    '3 themes',
-    'Social links & contact button',
-    'QR code & vCard download',
-    '10 bio templates',
-    '10 AI bio generations',
-    'View analytics & charts',
-  ],
-  pro: [
-    'Everything in Free',
-    'Up to 10 cards',
-    'Custom domain',
-    'Teams',
-    '6 themes (+ Neon, Sunset, Ocean)',
-    'Unlimited AI bio generations',
-    'AI bio improvement',
-    'No "Powered by Cardova" badge',
-    'Priority support',
-  ],
-};
+function NameForm({ id, cta }: { id: string; cta: string }) {
+  const navigate = useNavigate();
+  const [value, setValue] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    navigate('/register', { state: { name: value.trim() } });
+  };
+  return { value, setValue, form: (
+    <form className="lb-rail" onSubmit={submit}>
+      <label htmlFor={id} className="sr-only">Your name</label>
+      <input id={id} value={value} maxLength={28} autoComplete="name" placeholder="Type your name to see your card"
+        onChange={(e) => setValue(e.target.value)} />
+      <button type="submit" className="lb-btn-brass" data-magnet="0.2">{cta}</button>
+    </form>
+  ) };
+}
 
 export default function Landing() {
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'lifetime'>('lifetime');
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLSpanElement>(null);
   const { user } = useAuthStore();
   const navigate = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+  const [qr, setQr] = useState('');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const hero = NameForm({ id: 'hero-name', cta: 'Claim this card' });
+  const final = NameForm({ id: 'final-name', cta: 'Put it up' });
+  const name = hero.value.trim();
+  const slug = slugFor(name);
+
+  useLobbyMotion(root);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // A real, scannable QR code for the address the visitor is typing.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      QRCode.toString(`https://${PUBLIC_HOST}/${slug}`, {
+        type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#131312', light: '#f2efe7' },
+      }).then(setQr).catch(() => setQr(''));
+    }, 120);
+    return () => clearTimeout(t);
+  }, [slug]);
+
+  // The newest letter of the typed name drops onto the board.
+  useEffect(() => {
+    const last = nameRef.current?.querySelectorAll('.lb-l');
+    if (!last?.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.from(last[last.length - 1], { y: -26, scale: 1.4, opacity: 0, filter: 'blur(4px)', duration: 0.5, ease: 'expo.out' });
+  }, [name.length]);
 
   const handleGetPro = async () => {
     if (!user) {
@@ -206,355 +145,230 @@ export default function Landing() {
       return;
     }
     try {
-      const res = await stripeApi.createCheckout(billingCycle);
+      const res = await stripeApi.createCheckout('lifetime');
       window.location.href = res.data.data.url;
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to start checkout');
     }
   };
 
+  const strip = ['Share', 'Save', 'Capture', 'See who looked', 'QR', 'NFC', 'Link', 'Email signature'];
+
   return (
-    <>
+    <div className="lb" ref={root}>
       <Helmet>
         <title>Cardova — Your Digital Business Card</title>
-        <meta name="description" content="Create a beautiful digital business card with AI bio generation. Share via link or QR code. Free forever." />
+        <meta name="description" content="A digital business card with your contact details, links, services and a lead form, shared by QR code, NFC tap or link. Free to start." />
       </Helmet>
-      <Navbar />
+      <div className="lb-grain" aria-hidden="true" />
+      <div className="lb-light" aria-hidden="true" />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-brand-950/50 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+      <header className={`lb-nav ${scrolled ? 'scrolled' : ''}`}>
+        <div className="lb-nav-in">
+          <Link to="/" className="lb-plate" aria-label="Cardova home">CARDOVA</Link>
+          <ul className="lb-links">
+            <li className="hide"><Link to="/directory">Directory</Link></li>
+            <li className="hide"><a href="#pricing">Pricing</a></li>
+            {user ? (
+              <li><Link to="/dashboard" className="lb-signup">Dashboard</Link></li>
+            ) : (
+              <>
+                <li><Link to="/login">Log in</Link></li>
+                <li><Link to="/register" className="lb-signup">Sign up</Link></li>
+              </>
+            )}
+          </ul>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-32 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-brand-500/10 border border-brand-500/20 rounded-full text-sm text-brand-300 mb-6">
-                <Zap className="w-3.5 h-3.5" />
-                Now with AI-powered bios
-              </div>
-              <h1 className="text-5xl sm:text-6xl font-extrabold text-zinc-100 leading-tight">
-                Your digital card.{' '}
-                <span className="bg-gradient-to-r from-brand-400 to-purple-400 text-transparent bg-clip-text">
-                  Share it everywhere.
-                </span>
-              </h1>
-              <p className="mt-6 text-lg text-zinc-400 leading-relaxed max-w-lg">
-                Create a premium digital business card in 60 seconds. AI-powered bio, beautiful themes,
-                QR code sharing. No app needed — just a link.
-              </p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <Link to="/register" className="btn-primary text-base px-8 py-3">
-                  Get your free card
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Link>
-                <Link to="/sarahchen" className="btn-secondary text-base px-8 py-3">
-                  See an example
-                </Link>
-              </div>
-              <p className="mt-4 text-sm text-zinc-500">Free forever. No credit card required.</p>
-            </div>
+      </header>
 
-            {/* Demo Card */}
-            <div className="hidden lg:block">
-              <div className="transform rotate-2 hover:rotate-0 transition-transform duration-500">
-                <CardPreview {...demoCard} />
+      <main>
+        {/* Hero: the lobby board */}
+        <section className="lb-hero">
+          <div className="lb-side left" aria-hidden="true" />
+          <div className="lb-side right" aria-hidden="true" />
+          <div className="lb-hero-in">
+            <Board flip={false}>
+              <h1 className="lb-h1 lb-letters"><Pressed text="Put your name on the board" /></h1>
+              <div className="lb-row" aria-live="polite">
+                <span ref={nameRef}>{name ? <Pressed text={name} seed={90} /> : <span className="lb-name-ph">Your name</span>}</span>
+                <span className="lb-lead" />
+                <span>{PUBLIC_HOST}/{slug}</span>
               </div>
-            </div>
+              <Row dim left="Share" right="QR · NFC · Link" flap={false} />
+              <Row dim left="Capture" right="Leads & contacts" flap={false} />
+              <Row dim left="See" right="Who viewed your card" flap={false} />
+              <div className="lb-qr" aria-hidden="true">
+                <div dangerouslySetInnerHTML={{ __html: qr }} />
+                <small>Scan me</small>
+              </div>
+              {hero.form}
+            </Board>
+            <p className="lb-hero-note">A digital business card with your contact details, links, services and a lead form, shared by QR code, NFC tap or link. Free to start.</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Stats Bar */}
-      <section className="border-t border-b border-zinc-800 bg-zinc-900/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-3xl font-bold bg-gradient-to-r from-brand-400 to-purple-400 text-transparent bg-clip-text">
-                  {stat.value}
-                </div>
-                <div className="mt-1 text-sm text-zinc-500">{stat.label}</div>
+        {/* Moving letter strip */}
+        <div className="lb-strip" aria-hidden="true">
+          <div className="lb-strip-track">
+            {[0, 1].map((k) => (
+              <div key={k} style={{ display: 'flex' }}>
+                {strip.map((w) => <span key={w + k}>{w} <i>·</i></span>)}
               </div>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* How It Works */}
-      <section className="py-24 border-b border-zinc-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-zinc-100">Live in 3 steps</h2>
-            <p className="mt-3 text-zinc-400 text-lg">No design skills. No complicated setup. Just you.</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {steps.map((s, i) => (
-              <div key={s.step} className="relative">
-                {i < steps.length - 1 && (
-                  <div className="hidden md:block absolute top-8 left-full w-full h-px bg-gradient-to-r from-zinc-700 to-transparent z-0" />
-                )}
-                <div className="relative z-10">
-                  <div className="w-16 h-16 bg-brand-500/10 border border-brand-500/20 rounded-2xl flex items-center justify-center mb-4">
-                    <span className="text-lg font-bold text-brand-400">{s.step}</span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-zinc-100 mb-2">{s.title}</h3>
-                  <p className="text-sm text-zinc-400 leading-relaxed">{s.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-24 border-b border-zinc-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-zinc-100">Everything you need</h2>
-            <p className="mt-3 text-zinc-400 text-lg">A complete digital card platform, not just a link-in-bio.</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((feature) => (
-              <div key={feature.title} className="group p-6 bg-zinc-900/50 border border-zinc-800 rounded-2xl hover:border-brand-500/30 transition-all duration-300 hover:-translate-y-1">
-                <div className="w-12 h-12 bg-brand-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
-                  <feature.icon className="w-6 h-6 text-brand-400" />
-                </div>
-                <h3 className="text-lg font-semibold text-zinc-100 mb-2">{feature.title}</h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">{feature.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Social Proof Banner */}
-      <section className="py-16 border-b border-zinc-800 bg-zinc-900/30">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
-            ))}
-          </div>
-          <p className="text-xl text-zinc-200 font-medium mb-2">
-            "The best digital business card tool I've used. Period."
-          </p>
-          <p className="text-sm text-zinc-500">
-            Rated 4.9/5 by over 2,000 professionals
-          </p>
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section className="py-24 border-b border-zinc-800" id="pricing">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-zinc-100">Simple pricing</h2>
-            <p className="mt-3 text-zinc-400 text-lg">Start free, upgrade when you need more.</p>
-
-            {/* Billing Toggle */}
-            <div className="flex items-center justify-center gap-3 mt-8">
-              <button
-                onClick={() => setBillingCycle('monthly')}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  billingCycle === 'monthly' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-300'
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                onClick={() => setBillingCycle('lifetime')}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  billingCycle === 'lifetime' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-300'
-                }`}
-              >
-                Lifetime
-                <span className="ml-2 text-xs text-green-400 font-medium">Save 68%</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Free */}
-            <div className="p-8 bg-zinc-900/50 border border-zinc-800 rounded-2xl">
-              <h3 className="text-xl font-bold text-zinc-100">Free</h3>
-              <p className="text-zinc-400 mt-1">Everything to get started</p>
-              <div className="mt-6">
-                <span className="text-4xl font-bold text-zinc-100">$0</span>
-                <span className="text-zinc-500 ml-2">forever</span>
-              </div>
-              <Link to="/register" className="mt-6 w-full btn-secondary block text-center">
-                Get started
+        {/* Live demo cards */}
+        <section className="lb-sec lb-tenants" id="directory">
+          <h2 className="lb-h2"><Pressed text="Already on the board" /></h2>
+          <p className="lb-lede">Three live cards you can open right now: a personal card on the Free plan and two Pro business cards.</p>
+          <Board>
+            {tenants.map((t) => (
+              <Link key={t.username} to={`/${t.username}`} className="lb-tenant">
+                <span className="who"><span data-flap="">{t.name}</span><span className="lb-lead" /></span>
+                <span className="kind" data-flap="">{t.kind}</span>
+                <span className="go">Open card</span>
               </Link>
-              <ul className="mt-8 space-y-3">
-                {pricingFeatures.free.map((f) => (
-                  <li key={f} className="flex items-start gap-3 text-sm text-zinc-300">
-                    <Check className="w-4 h-4 text-zinc-500 mt-0.5 flex-shrink-0" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            ))}
+          </Board>
+        </section>
 
-            {/* Pro */}
-            <div className="p-8 bg-zinc-900/50 border-2 border-brand-500 rounded-2xl relative">
-              <div className="absolute -top-3 left-6 px-3 py-1 bg-brand-500 text-white text-xs font-bold rounded-full">
-                POPULAR
+        {/* Features beside the phone */}
+        <section className="lb-sec">
+          <h2 className="lb-h2"><Pressed text="One card, every way people meet you" /></h2>
+          <p className="lb-lede">Hand it over at a meeting, tap it on a phone, sign every email with it. The card keeps working after the handshake.</p>
+          <div className="lb-meet">
+            <div className="lb-feats">
+              <div className="lb-feat"><h3>Shared the way you meet</h3><p>Give out your card by QR code, NFC tap, a short link or your email signature.</p></div>
+              <div className="lb-feat"><h3>Saved in one tap</h3><p>Visitors download your contact straight to their phone as a vCard.</p></div>
+              <div className="lb-feat"><h3>A small business page</h3><p>Services, opening hours, a gallery and your links on the same card.</p></div>
+              <div className="lb-feat"><h3>Leads land in an inbox</h3><p>A contact form on the card sends every message to your Leads page.</p></div>
+              <div className="lb-feat wide"><h3>You see who looked</h3><p>Views by source (QR, link, email) and which links people click, so you follow up at the right time.</p></div>
+            </div>
+            <div>
+              <div className="lb-phone-wrap">
+                <div className="lb-phone">
+                  <div className="lb-phone-screen">
+                    <div className="lb-phone-notch" />
+                    <div className="lb-phone-scroll"><div><CardPreview {...bella} /></div></div>
+                  </div>
+                  <div className="lb-phone-glare" />
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-zinc-100">Pro</h3>
-              <p className="text-zinc-400 mt-1">For professionals who want more</p>
-              <div className="mt-6">
-                <span className="text-4xl font-bold text-zinc-100">
-                  ${billingCycle === 'monthly' ? '5' : '19'}
-                </span>
-                <span className="text-zinc-500 ml-2">
-                  {billingCycle === 'monthly' ? '/month' : 'one-time'}
-                </span>
-              </div>
-              <button onClick={handleGetPro} className="mt-6 w-full btn-primary">
-                Get Pro
-              </button>
-              <ul className="mt-8 space-y-3">
-                {pricingFeatures.pro.map((f) => (
-                  <li key={f} className="flex items-start gap-3 text-sm text-zinc-300">
-                    <Check className="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
+              <p className="lb-phone-cap">Bella Cucina's live card. <Link to="/bellacucina">Open it</Link></p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Testimonials */}
-      <section className="py-24 border-b border-zinc-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-zinc-100">Loved by professionals</h2>
-            <p className="mt-3 text-zinc-400 text-lg">Join thousands who've upgraded their networking game.</p>
+        {/* How it works, sideways */}
+        <section className="lb-steps">
+          <div className="lb-steps-head">
+            <h2 className="lb-h2"><Pressed text="From name to card in four moves" /></h2>
+            <p className="lb-lede">No design skills, no app to install. Everything happens in the browser.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {testimonials.map((t) => (
-              <div key={t.name} className="p-6 bg-zinc-900/50 border border-zinc-800 rounded-2xl hover:border-zinc-700 transition-colors">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="text-sm text-zinc-300 leading-relaxed mb-6">"{t.quote}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-purple-500 rounded-full flex items-center justify-center">
-                    <span className="text-xs font-bold text-white">{t.avatar}</span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-zinc-100">{t.name}</p>
-                    <p className="text-xs text-zinc-500">{t.role}</p>
-                  </div>
-                </div>
+          <div className="lb-steps-track">
+            {steps.map((s) => (
+              <div className="lb-step" key={s.n}>
+                <Board flip={false}>
+                  <span className="lb-step-n">{s.n}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <Row left={s.row[0]} right={s.row[1]} flap={false} />
+                </Board>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Use Cases */}
-      <section className="py-24 border-b border-zinc-800 bg-zinc-900/30">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-zinc-100">Built for every professional</h2>
-            <p className="mt-3 text-zinc-400 text-lg">Whether you're a founder, freelancer, or enterprise — Cardova works for you.</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { icon: Users, title: 'Founders & Startups', desc: 'Impress investors and clients at demo days, pitch events, and networking dinners.' },
-              { icon: Globe, title: 'Freelancers & Creators', desc: 'Share your portfolio, social links, and contact info in one beautiful, shareable card.' },
-              { icon: Award, title: 'Sales & Enterprise', desc: 'Track card views, see engagement analytics, and manage your professional brand at scale.' },
-            ].map((uc) => (
-              <div key={uc.title} className="p-6 bg-zinc-950/50 border border-zinc-800 rounded-2xl text-center">
-                <div className="w-14 h-14 mx-auto bg-brand-500/10 rounded-2xl flex items-center justify-center mb-4">
-                  <uc.icon className="w-7 h-7 text-brand-400" />
-                </div>
-                <h3 className="text-lg font-semibold text-zinc-100 mb-2">{uc.title}</h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">{uc.desc}</p>
+        {/* A business card is a small page */}
+        <section className="lb-sec">
+          <h2 className="lb-h2"><Pressed text="Built for the shop on the corner" /></h2>
+          <p className="lb-lede">Switch any card to business mode and it becomes a one-page site: what you offer, what it costs, when you are open and how to reach you. This is the real demo card of Bella Cucina.</p>
+          <Board className="lb-menu-board">
+            <div className="lb-menu">
+              <div className="lb-felt" style={{ boxShadow: 'none', borderRadius: 0 }}>
+                <p className="lb-menu-title" data-flap="">Bella Cucina</p>
+                <p className="lb-menu-sub">Owner &amp; Head Chef · New York, NY</p>
+                {bella.services.map((s) => <Row key={s.id} left={s.name} right={s.price} />)}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              <div className="lb-menu-side">
+                {bella.customLinks.map((l) => (
+                  <span key={l.id} className="lb-pill">{l.title} <ArrowRight size={16} aria-hidden="true" /></span>
+                ))}
+                <span className="lb-pill">Send a message <ArrowRight size={16} aria-hidden="true" /></span>
+                <Link to="/bellacucina" className="lb-btn-brass" data-magnet="0.2">Open the card</Link>
+              </div>
+            </div>
+          </Board>
+        </section>
 
-      {/* FAQ */}
-      <section className="py-24 border-b border-zinc-800">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-zinc-100">Frequently asked questions</h2>
+        {/* Every way to share */}
+        <section className="lb-sec">
+          <h2 className="lb-h2"><Pressed text="Four ways in" /></h2>
+          <p className="lb-lede">However you meet someone, there is a way to hand them your card.</p>
+          <div className="lb-plaques">
+            <div className="lb-plaque" data-magnet="0.12"><QrCode aria-hidden="true" /><h3>QR code</h3><p>Download it as a PNG for print, slides or your shop window.</p></div>
+            <div className="lb-plaque" data-magnet="0.12"><Nfc aria-hidden="true" /><h3>NFC tag</h3><p>Write your card to an NFC sticker from your phone. One tap opens it.</p></div>
+            <div className="lb-plaque" data-magnet="0.12"><Link2 aria-hidden="true" /><h3>Short link</h3><p>{PUBLIC_HOST}/yourname, or your own domain on Pro.</p></div>
+            <div className="lb-plaque" data-magnet="0.12"><Mail aria-hidden="true" /><h3>Email signature</h3><p>Copy a signature that links to your card and counts every click.</p></div>
           </div>
-          <div className="space-y-3">
-            {faqs.map((faq, index) => (
-              <div key={index} className="border border-zinc-800 rounded-xl overflow-hidden">
-                <button
-                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-zinc-900/50 transition-colors"
-                >
-                  <span className="text-sm font-medium text-zinc-200">{faq.question}</span>
-                  <ChevronDown className={`w-5 h-5 text-zinc-500 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />
+        </section>
+
+        {/* Prices */}
+        <section className="lb-sec lb-prices" id="pricing">
+          <h2 className="lb-h2"><Pressed text="Pay once, keep it" /></h2>
+          <p className="lb-lede">Start free. Pro is a one-time payment, or monthly if you prefer.</p>
+          <Board>
+            <div className="lb-price">
+              <Row left="Free" right="1 card" />
+              <div className="lb-amount">$0</div>
+              <ul><li>Personal or business card</li><li>QR, NFC and link sharing</li><li>Lead form and analytics</li></ul>
+              <Link to="/register" className="lb-btn-line">Start free</Link>
+            </div>
+            <div className="lb-price">
+              <Row left="Pro" right="Up to 10 cards" />
+              <div className="lb-amount"><span data-count="19">$19</span><small>Lifetime</small></div>
+              <ul><li>Premium themes</li><li>Custom domain and teams</li><li>Or $4.99 per month</li></ul>
+              <button type="button" onClick={handleGetPro} className="lb-btn-brass" data-magnet="0.15">Get Pro</button>
+            </div>
+          </Board>
+        </section>
+
+        {/* Questions */}
+        <section className="lb-sec lb-faq">
+          <h2 className="lb-h2"><Pressed text="Questions at the desk" /></h2>
+          <p className="lb-lede">What people ask before they put their name up.</p>
+          <Board>
+            {faqs.map((f, i) => (
+              <div key={f.q} className={`lb-q ${openFaq === i ? 'open' : ''}`}>
+                <button type="button" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)}>
+                  <span data-flap="">{f.q}</span><span className="lb-lead" /><span className="sign" aria-hidden="true">+</span>
                 </button>
-                {openFaq === index && (
-                  <div className="px-6 pb-4">
-                    <p className="text-sm text-zinc-400 leading-relaxed">{faq.answer}</p>
-                  </div>
-                )}
+                <div className="lb-a"><div><p>{f.a}</p></div></div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
+          </Board>
+        </section>
 
-      {/* CTA */}
-      <section className="py-24">
-        <div className="max-w-3xl mx-auto px-4 text-center relative">
-          <div className="absolute inset-0 -z-10">
-            <div className="absolute inset-0 bg-gradient-to-r from-brand-500/5 via-purple-500/5 to-brand-500/5 rounded-3xl blur-xl" />
-          </div>
-          <h2 className="text-4xl font-bold text-zinc-100 mb-4">Ready to stand out?</h2>
-          <p className="text-zinc-400 text-lg mb-8 max-w-md mx-auto">
-            Join 12,000+ professionals who've ditched paper cards. Create yours in 60 seconds.
-          </p>
-          <Link to="/register" className="btn-primary text-base px-10 py-3.5 inline-flex">
-            Get your free card
-            <ArrowRight className="w-5 h-5 ml-2" />
-          </Link>
-          <p className="mt-4 text-xs text-zinc-600">No credit card required. Free forever.</p>
-        </div>
-      </section>
+        {/* Last call */}
+        <section className="lb-sec lb-final">
+          <Board>
+            <h2 className="lb-h1 lb-letters"><Pressed text="There is room on the board" seed={300} /></h2>
+            <Row dim left="Your card" right="Free to start" />
+            {final.form}
+          </Board>
+        </section>
+      </main>
 
-      {/* Footer */}
-      <footer className="border-t border-zinc-800 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-purple-500 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/20">
-                <span className="text-white font-bold text-sm">C</span>
-              </div>
-              <span className="text-base font-bold text-zinc-300">Cardova</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-500">
-              <Link to="/" className="hover:text-zinc-300 transition-colors">Home</Link>
-              <a href="#pricing" className="hover:text-zinc-300 transition-colors">Pricing</a>
-              <Link to="/directory" className="hover:text-zinc-300 transition-colors">Directory</Link>
-              <Link to="/register" className="hover:text-zinc-300 transition-colors">Sign Up</Link>
-              <Link to="/login" className="hover:text-zinc-300 transition-colors">Log In</Link>
-              <Link to="/terms" className="hover:text-zinc-300 transition-colors">Terms</Link>
-              <Link to="/privacy" className="hover:text-zinc-300 transition-colors">Privacy</Link>
-            </div>
-            <p className="text-xs text-zinc-600">
-              &copy; {new Date().getFullYear()} Cardova. All rights reserved.
-            </p>
-          </div>
-        </div>
+      <footer className="lb-foot">
+        <span>Cardova · {PUBLIC_HOST}</span>
+        <nav>
+          <Link to="/directory">Directory</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/login">Log in</Link>
+        </nav>
       </footer>
-    </>
+    </div>
   );
 }
