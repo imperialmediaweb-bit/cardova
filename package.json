@@ -12,9 +12,11 @@
     "build:web": "npm run build --workspace=apps/web",
     "lint": "eslint . --ext .ts,.tsx",
     "format": "prettier --write .",
-    "test": "npm run test -w @cardova/api"
+    "test": "npm run test -w @cardova/api",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "eslint": "^8.57.0",
