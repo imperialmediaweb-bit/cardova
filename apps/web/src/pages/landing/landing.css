@@ -38,15 +38,16 @@
 
 /* concrete pores, drawn once and laid over the whole wall */
 .lb-grain {
-  position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply; z-index: 0;
+  position: absolute; inset: 0; pointer-events: none; opacity: .35; z-index: 0;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .45  0 0 0 0 .43  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 /* daylight from the lobby window, drifting slowly across the concrete */
 .lb-light {
-  position: fixed; inset: -10% -20%; pointer-events: none; z-index: 0; mix-blend-mode: soft-light;
-  background: repeating-linear-gradient(115deg, transparent 0 140px, rgba(255, 253, 245, .55) 140px 190px, transparent 190px 260px, rgba(255, 253, 245, .35) 260px 285px, transparent 285px 420px);
-  filter: blur(14px);
+  position: fixed; inset: -10% -20%; pointer-events: none; z-index: 0; opacity: .5;
+  /* soft-edged beams drawn without filter/blend so the GPU only moves one layer */
+  background: repeating-linear-gradient(115deg, transparent 0 120px, rgba(255, 253, 245, .5) 160px, transparent 210px, transparent 260px, rgba(255, 253, 245, .3) 272px, transparent 290px, transparent 420px);
+  will-change: transform;
   animation: lb-drift 26s ease-in-out infinite alternate;
 }
 @keyframes lb-drift { from { transform: translate3d(-4%, 0, 0); } to { transform: translate3d(4%, 1%, 0); } }
@@ -350,4 +351,41 @@
 @media (max-width: 1000px) {
   .lb-shop { grid-template-columns: 1fr; }
   .lb-shop-photo { min-height: 0; aspect-ratio: 4 / 3; }
+}
+
+/* words pressed into the concrete: a light emboss, not a dark blur */
+.lb-h2 .lb-l, .lb-auth-foot .lb-l { text-shadow: 0 1px 0 rgba(255, 255, 255, .45); }
+
+/* ---------- phone polish ---------- */
+@media (max-width: 720px) {
+  .lb-nav-in { padding: 12px 16px; }
+  .lb-nav .cv-mark { gap: 7px; padding: 5px 6px 5px 10px; }
+  .lb-nav .cv-mark__name { font-size: 14px; }
+  .lb-nav .cv-mark__lead { width: 16px; }
+  .lb-nav .cv-mark__tag { font-size: 10px; padding: 3px 5px 2px; }
+  .lb-links { gap: 12px; font-size: 14px; }
+  .lb-links .lb-signup { padding: 8px 12px; }
+
+  /* the lobby itself behind the board, as in the mockup */
+  .lb-hero { padding: 84px 14px 28px; background: linear-gradient(180deg, rgba(198, 198, 193, 0) 55%, var(--wall) 100%), url('/img/lobby-hero.webp') 18% 0 / auto 100% no-repeat; }
+  .lb-hero .lb-felt { padding: 26px 18px 18px; }
+  .lb-hero .lb-h1 { font-size: 38px; margin-bottom: 18px; letter-spacing: .07em; }
+  .lb-qr { display: none; }
+  .lb-hero .lb-row { flex-wrap: nowrap; font-size: 13.5px; letter-spacing: .06em; margin-bottom: 8px; line-height: 1.3; }
+  .lb-hero .lb-row .lb-lead { display: block; min-width: 10px; }
+  .lb-hero .lb-row > span:last-child { width: auto; font-size: inherit; color: inherit; white-space: nowrap; }
+  .lb-hero-note { font-size: 14px; margin-top: 16px; padding: 0 4px; }
+
+  .lb-strip { margin-top: 36px; padding: 11px 0; }
+  .lb-sec { padding-top: 72px; padding-left: 16px; padding-right: 16px; }
+  .lb-h2 { font-size: 30px; }
+  .lb-meet { gap: 28px; }
+  .lb-phone { width: 240px; height: 490px; }
+  .lb-steps { margin-top: 72px; }
+  .lb-step-n { font-size: 64px; }
+}
+@media (max-width: 720px) {
+  .lb-nav { background: rgba(214, 214, 209, .88); box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
+  .lb-phone { width: 280px; height: 560px; transform: none !important; }
+  .lb-phone-wrap { perspective: none; margin-top: 8px; }
 }

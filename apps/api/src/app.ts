@@ -103,7 +103,9 @@ app.use('/api/whitelabel', whiteLabelRouter);
 // Serve frontend static files in production
 if (env.NODE_ENV === 'production') {
   const webDist = path.resolve(__dirname, '../../web/dist');
-  app.use(express.static(webDist));
+  // Hashed build files never change: let browsers keep them for a year.
+  app.use('/assets', express.static(path.join(webDist, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(express.static(webDist, { maxAge: '1d', index: false }));
 
   // SPA fallback: any non-API route serves index.html
   app.get('*', (_req, res, next) => {
