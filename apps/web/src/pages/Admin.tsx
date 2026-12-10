@@ -87,7 +87,7 @@ export default function Admin() {
             <Shield className="w-5 h-5 text-red-400" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-zinc-100">Admin Panel</h1>
+            <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100">Admin Panel</h1>
             <p className="text-sm text-zinc-500">Manage users and view platform stats</p>
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function Admin() {
         ) : stats && (
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
             <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="bg-blue-500/20 text-blue-400" />
-            <StatCard label="Pro Users" value={stats.proUsers} icon={Crown} color="bg-brand-500/20 text-brand-400" />
+            <StatCard label="Pro Users" value={stats.proUsers} icon={Crown} color="bg-brass-500/20 text-brass-400" />
             <StatCard label="Total Cards" value={stats.totalCards} icon={BarChart3} color="bg-green-500/20 text-green-400" />
             <StatCard label="Total Views" value={stats.totalViews.toLocaleString()} icon={Eye} color="bg-purple-500/20 text-purple-400" />
             <StatCard label="Revenue" value={`$${stats.totalRevenue.toFixed(0)}`} icon={DollarSign} color="bg-yellow-500/20 text-yellow-400" />
@@ -117,7 +117,7 @@ export default function Admin() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search by name or email..."
-                  className="pl-9 pr-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 w-64"
+                  className="pl-9 pr-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 w-64"
                 />
               </div>
               <Button type="submit" size="sm">Search</Button>
@@ -163,7 +163,7 @@ export default function Admin() {
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2">
                             {u.isPro && (
-                              <span className="px-2 py-0.5 bg-brand-500/20 text-brand-400 text-xs font-medium rounded-full">Pro</span>
+                              <span className="px-2 py-0.5 bg-brass-500/20 text-brass-400 text-xs font-medium rounded-full">Pro</span>
                             )}
                             {u.role === 'admin' && (
                               <span className="px-2 py-0.5 bg-red-500/20 text-red-400 text-xs font-medium rounded-full">Admin</span>
@@ -183,7 +183,7 @@ export default function Admin() {
                               disabled={toggleProMutation.isPending}
                               className={`px-2 py-1 rounded text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                                 u.isPro
-                                  ? 'bg-brand-500/20 text-brand-400 hover:bg-brand-500/30'
+                                  ? 'bg-brass-500/20 text-brass-400 hover:bg-brass-500/30'
                                   : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
                               }`}
                               title={u.isPro ? 'Remove Pro' : 'Make Pro'}

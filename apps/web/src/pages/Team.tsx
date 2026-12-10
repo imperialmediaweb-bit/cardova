@@ -114,7 +114,7 @@ export default function Team() {
       <Navbar />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-zinc-100">Team</h1>
+          <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100">Team</h1>
           <p className="text-sm text-zinc-500 mt-1">Bring your colleagues' cards together under one team</p>
         </div>
 
@@ -154,8 +154,8 @@ export default function Team() {
 
             <section className="p-6 bg-zinc-900/50 border border-zinc-800 rounded-xl">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-brand-400" />
+                <div className="w-10 h-10 rounded-lg bg-brass-500/10 flex items-center justify-center">
+                  <Users className="w-5 h-5 text-brass-400" />
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-zinc-100">Create a team</h2>
@@ -187,7 +187,7 @@ export default function Team() {
               ) : (
                 <p className="text-sm text-zinc-400">
                   Teams are part of Pro.{' '}
-                  <Link to="/billing" className="text-brand-400 hover:text-brand-300">Upgrade to create one</Link>.
+                  <Link to="/billing" className="text-brass-400 hover:text-brass-300">Upgrade to create one</Link>.
                   You can still join a team when someone invites you.
                 </p>
               )}
@@ -280,7 +280,7 @@ function TeamView(props: TeamViewProps) {
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-200 truncate">
                 {member.name}
-                {member.id === team.owner.id && <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-500/10 text-brand-400">OWNER</span>}
+                {member.id === team.owner.id && <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-brass-500/10 text-brass-400">OWNER</span>}
               </p>
               <p className="text-xs text-zinc-500 truncate">{member.email}</p>
               {member.cards.length > 0 && (
@@ -291,7 +291,7 @@ function TeamView(props: TeamViewProps) {
                       href={publicCardUrl(card.username)}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-brand-400 hover:text-brand-300"
+                      className="text-xs text-brass-400 hover:text-brass-300"
                     >
                       /{card.username}
                     </a>
@@ -331,9 +331,9 @@ function InviteList(props: {
   busy: boolean;
 }) {
   return (
-    <section className="bg-zinc-900/50 border border-brand-500/30 rounded-xl divide-y divide-zinc-800">
+    <section className="bg-zinc-900/50 border border-brass-500/30 rounded-xl divide-y divide-zinc-800">
       <h2 className="px-6 py-4 text-sm font-semibold text-zinc-200 flex items-center gap-2">
-        <Mail className="w-4 h-4 text-brand-400" />
+        <Mail className="w-4 h-4 text-brass-400" />
         Team invitations
       </h2>
       {props.invites.map((invite) => (

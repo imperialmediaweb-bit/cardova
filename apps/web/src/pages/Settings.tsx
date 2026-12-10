@@ -118,13 +118,13 @@ export default function Settings() {
       <Navbar />
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <h1 className="text-2xl font-bold text-zinc-100 mb-8">Account Settings</h1>
+        <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100 mb-8">Account Settings</h1>
 
         {/* Profile */}
         <section className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 mb-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-brand-500/20 flex items-center justify-center">
-              <User className="w-5 h-5 text-brand-400" />
+            <div className="w-10 h-10 rounded-xl bg-brass-500/20 flex items-center justify-center">
+              <User className="w-5 h-5 text-brass-400" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-zinc-100">Profile</h2>

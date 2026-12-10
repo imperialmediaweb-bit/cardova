@@ -56,7 +56,7 @@ function Section({
           <div className="flex items-center gap-2">
             <p className="text-sm font-medium text-zinc-200">{title}</p>
             {badge && (
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brass-500/20 text-brass-400 border border-brass-500/30">
                 {badge}
               </span>
             )}
@@ -232,17 +232,17 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           onClick={() => updateField('cardType', 'personal')}
           className={`flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${
             !isBusiness
-              ? 'border-brand-500 bg-brand-500/5'
+              ? 'border-brass-500 bg-brass-500/5'
               : 'border-zinc-800 hover:border-zinc-700'
           }`}
         >
           <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-            !isBusiness ? 'bg-brand-500/20 text-brand-400' : 'bg-zinc-800 text-zinc-500'
+            !isBusiness ? 'bg-brass-500/20 text-brass-400' : 'bg-zinc-800 text-zinc-500'
           }`}>
             <User className="w-4 h-4" />
           </div>
           <div className="text-left">
-            <p className={`text-sm font-semibold ${!isBusiness ? 'text-brand-400' : 'text-zinc-400'}`}>Personal</p>
+            <p className={`text-sm font-semibold ${!isBusiness ? 'text-brass-400' : 'text-zinc-400'}`}>Personal</p>
             <p className="text-[11px] text-zinc-500">Individual card</p>
           </div>
         </button>
@@ -252,17 +252,17 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           onClick={() => updateField('cardType', 'business')}
           className={`flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${
             isBusiness
-              ? 'border-brand-500 bg-brand-500/5'
+              ? 'border-brass-500 bg-brass-500/5'
               : 'border-zinc-800 hover:border-zinc-700'
           }`}
         >
           <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-            isBusiness ? 'bg-brand-500/20 text-brand-400' : 'bg-zinc-800 text-zinc-500'
+            isBusiness ? 'bg-brass-500/20 text-brass-400' : 'bg-zinc-800 text-zinc-500'
           }`}>
             <Building2 className="w-4 h-4" />
           </div>
           <div className="text-left">
-            <p className={`text-sm font-semibold ${isBusiness ? 'text-brand-400' : 'text-zinc-400'}`}>Business</p>
+            <p className={`text-sm font-semibold ${isBusiness ? 'text-brass-400' : 'text-zinc-400'}`}>Business</p>
             <p className="text-[11px] text-zinc-500">Company card</p>
           </div>
         </button>
@@ -273,7 +273,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
         <button
           type="button"
           onClick={() => setShowAIBusinessModal(true)}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-brand-500/10 via-purple-500/10 to-pink-500/10 border border-brand-500/20 rounded-xl text-sm font-medium text-brand-300 hover:from-brand-500/20 hover:via-purple-500/20 hover:to-pink-500/20 transition-all"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl text-sm font-medium text-brass-200 hover:from-brass-500/20 hover:to-brass-500/[0.06] transition-all"
         >
           <Zap className="w-4 h-4" />
           AI Business Setup — Generate everything
@@ -333,7 +333,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
                   type="button"
                   onClick={handleImproveBio}
                   disabled={improving}
-                  className="flex items-center gap-1 text-xs text-purple-400 hover:text-purple-300 font-medium disabled:opacity-50"
+                  className="flex items-center gap-1 text-xs text-brass-300 hover:text-brass-200 font-medium disabled:opacity-50"
                 >
                   <Wand2 className={`w-3 h-3 ${improving ? 'animate-spin' : ''}`} />
                   {improving ? 'Improving...' : 'Improve'}
@@ -343,7 +343,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
               <button
                 type="button"
                 onClick={() => setShowAIModal(true)}
-                className="flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 font-medium"
+                className="flex items-center gap-1 text-xs text-brass-400 hover:text-brass-300 font-medium"
               >
                 <Sparkles className="w-3 h-3" />
                 Generate
@@ -356,7 +356,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
             placeholder={isBusiness ? 'Tell people about your business...' : 'Tell people about yourself...'}
             rows={3}
             maxLength={500}
-            className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-colors resize-none text-sm"
+            className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent transition-colors resize-none text-sm"
           />
           <p className="text-[11px] text-zinc-600 text-right">{form.bio?.length || 0}/500</p>
         </div>
@@ -457,7 +457,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
               value={form.customDomain || ''}
               onChange={(e) => updateField('customDomain', e.target.value || null)}
               placeholder="cards.yourbusiness.com"
-              className="flex-1 min-w-0 px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-colors text-sm"
+              className="flex-1 min-w-0 px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent transition-colors text-sm"
             />
             <Button
               type="button"
@@ -474,7 +474,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           <p className="text-[11px] text-zinc-500">
             Add a <span className="font-mono text-zinc-400">CNAME</span> record for your domain pointing to <span className="font-mono text-zinc-400">{PUBLIC_HOST}</span>, then click Verify DNS.
             Once verified, opening your domain shows this card.
-            {!user?.isPro && <span className="text-brand-400"> Requires Pro.</span>}
+            {!user?.isPro && <span className="text-brass-400"> Requires Pro.</span>}
           </p>
         </div>
 
@@ -488,7 +488,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
               value={form.webhookUrl || ''}
               onChange={(e) => updateField('webhookUrl', e.target.value || null)}
               placeholder="https://your-server.com/webhook"
-              className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-colors text-sm"
+              className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent transition-colors text-sm"
             />
           </div>
         </div>
@@ -510,7 +510,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
                       updateField('webhookEvents', events.filter((ev) => ev !== event));
                     }
                   }}
-                  className="rounded border-zinc-600 bg-zinc-800 text-brand-500 focus:ring-brand-500"
+                  className="rounded border-zinc-600 bg-zinc-800 text-brass-500 focus:ring-brass-500"
                 />
                 {event}
               </label>
@@ -568,7 +568,7 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
 
       {/* Save Button - Sticky */}
       <div className="sticky bottom-4 z-10">
-        <Button onClick={handleSave} isLoading={saving} disabled={saving} className="w-full shadow-xl shadow-brand-500/10">
+        <Button onClick={handleSave} isLoading={saving} disabled={saving} className="w-full shadow-xl shadow-brass-500/10">
           <Save className="w-4 h-4 mr-2" />
           Save Card
         </Button>

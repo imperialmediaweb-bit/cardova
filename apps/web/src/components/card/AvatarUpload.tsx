@@ -71,7 +71,7 @@ export default function AvatarUpload({ cardId, avatarUrl, onUpload }: AvatarUplo
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="text-sm text-brand-400 hover:text-brand-300 font-medium"
+          className="text-sm text-brass-400 hover:text-brass-300 font-medium"
         >
           {uploading ? 'Uploading...' : 'Upload photo'}
         </button>

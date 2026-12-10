@@ -98,7 +98,7 @@ export default function GalleryEditor({ cardId, value, onChange }: GalleryEditor
                     onChange={(e) => updateCaption(item.id, e.target.value)}
                     placeholder="Caption..."
                     maxLength={200}
-                    className="flex-1 px-2 py-1 bg-zinc-800 border border-zinc-600 rounded text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                    className="flex-1 px-2 py-1 bg-zinc-800 border border-zinc-600 rounded text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-brass-500"
                     autoFocus
                   />
                   <button
@@ -117,7 +117,7 @@ export default function GalleryEditor({ cardId, value, onChange }: GalleryEditor
         {value.length < 20 && (
           <label className="aspect-square rounded-lg border border-dashed border-zinc-700 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-zinc-600 hover:bg-zinc-800/30 transition-colors">
             {uploading ? (
-              <div className="w-5 h-5 border-2 border-brand-400 border-t-transparent rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-brass-400 border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
                 <Plus className="w-5 h-5 text-zinc-500" />

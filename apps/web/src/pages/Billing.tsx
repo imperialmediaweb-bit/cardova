@@ -41,7 +41,7 @@ export default function Billing() {
       <Navbar />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-        <h1 className="text-2xl font-bold text-zinc-100 mb-2">Billing & Subscription</h1>
+        <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100 mb-2">Billing & Subscription</h1>
         <p className="text-zinc-400 mb-8">Manage your plan</p>
 
         {/* Current Plan */}
@@ -49,7 +49,7 @@ export default function Billing() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                user?.isPro ? 'bg-gradient-to-br from-brand-500 to-purple-500' : 'bg-zinc-800'
+                user?.isPro ? 'bg-gradient-to-br from-brass-300 to-brass-600' : 'bg-zinc-800'
               }`}>
                 {user?.isPro ? (
                   <Crown className="w-6 h-6 text-white" />
@@ -70,7 +70,7 @@ export default function Billing() {
             </div>
             {user?.isPro && (
               <div className="flex items-center gap-3">
-                <span className="px-3 py-1 bg-brand-500/20 text-brand-400 text-sm font-medium rounded-full">
+                <span className="px-3 py-1 bg-brass-500/20 text-brass-400 text-sm font-medium rounded-full">
                   Active
                 </span>
                 <Button
@@ -112,9 +112,9 @@ export default function Billing() {
             </div>
 
             {/* Pro */}
-            <div className="bg-zinc-900/50 border-2 border-brand-500/50 rounded-2xl p-6 relative">
+            <div className="bg-zinc-900/50 border-2 border-brass-500/50 rounded-2xl p-6 relative">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <span className="px-3 py-1 bg-brand-500 text-white text-xs font-bold rounded-full flex items-center gap-1">
+                <span className="px-3 py-1 bg-brass-400 text-zinc-950 text-xs font-bold rounded-full flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
                   RECOMMENDED
                 </span>
@@ -127,7 +127,7 @@ export default function Billing() {
               <ul className="space-y-3 mb-6">
                 {proFeatures.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-sm text-zinc-300">
-                    <Check className="w-4 h-4 text-brand-400 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-brass-400 flex-shrink-0" />
                     {f}
                   </li>
                 ))}

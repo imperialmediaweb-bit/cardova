@@ -62,7 +62,7 @@ export default function Leads() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-zinc-100">Leads</h1>
+            <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100">Leads</h1>
             <p className="text-sm text-zinc-500 mt-1">Messages from your card visitors</p>
           </div>
           {statsData && statsData.unread > 0 && (
@@ -86,7 +86,7 @@ export default function Leads() {
                   onClick={() => { setCardId(card.id); setPage(1); }}
                   className={`flex items-center gap-2 flex-shrink-0 px-3 py-2 rounded-xl border text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-brand-500/10 border-brand-500/50 text-brand-300'
+                      ? 'bg-brass-500/10 border-brass-500/50 text-brass-300'
                       : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                   }`}
                   title={label}
@@ -104,7 +104,7 @@ export default function Leads() {
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl">
               <div className="flex items-center gap-2 mb-1">
-                <Users className="w-4 h-4 text-brand-400" />
+                <Users className="w-4 h-4 text-brass-400" />
                 <span className="text-xs text-zinc-500">Total Leads</span>
               </div>
               <p className="text-xl font-bold text-zinc-100">{statsData.total}</p>
@@ -132,12 +132,12 @@ export default function Leads() {
         ) : leadsData && leadsData.leads.length > 0 ? (
           <div className="space-y-3">
             {leadsData.leads.map((lead: Lead) => (
-              <div key={lead.id} className={`bg-zinc-900/50 border rounded-xl p-4 transition-colors ${lead.isRead ? 'border-zinc-800' : 'border-brand-500/30 bg-brand-500/5'}`}>
+              <div key={lead.id} className={`bg-zinc-900/50 border rounded-xl p-4 transition-colors ${lead.isRead ? 'border-zinc-800' : 'border-brass-500/30 bg-brass-500/5'}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <p className="text-sm font-semibold text-zinc-200">{lead.name}</p>
-                      {!lead.isRead && <span className="w-2 h-2 rounded-full bg-brand-400 flex-shrink-0" />}
+                      {!lead.isRead && <span className="w-2 h-2 rounded-full bg-brass-400 flex-shrink-0" />}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-zinc-500 mb-2">
                       <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{lead.email}</span>
@@ -168,7 +168,7 @@ export default function Leads() {
             {leadsData.pages > 1 && (
               <div className="flex justify-center gap-2 pt-4">
                 {Array.from({ length: leadsData.pages }, (_, i) => (
-                  <button key={i + 1} onClick={() => setPage(i + 1)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${page === i + 1 ? 'bg-brand-500 text-white' : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'}`}>
+                  <button key={i + 1} onClick={() => setPage(i + 1)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${page === i + 1 ? 'bg-brass-400 text-zinc-950' : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'}`}>
                     {i + 1}
                   </button>
                 ))}

@@ -43,10 +43,10 @@ export default function ViewsChart({ data }: ViewsChartProps) {
           <Line
             type="monotone"
             dataKey="count"
-            stroke="#6366f1"
+            stroke="#d4ae63"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: '#6366f1' }}
+            activeDot={{ r: 4, fill: '#d4ae63' }}
           />
         </LineChart>
       </ResponsiveContainer>

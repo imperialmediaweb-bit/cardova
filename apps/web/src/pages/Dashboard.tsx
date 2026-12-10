@@ -37,7 +37,7 @@ export default function Dashboard() {
   const { data: analyticsData, isLoading: analyticsLoading } = useQuery({
     queryKey: ['analytics', activeCardId],
     queryFn: () => analyticsApi.getViews(activeCardId ?? undefined).then((res) => res.data.data),
-    // Wait for a card to be selected; a brand-new account has none yet and would 404.
+    // Wait for a card to be selected; a brass-new account has none yet and would 404.
     enabled: !!activeCardId,
   });
 
@@ -250,7 +250,7 @@ export default function Dashboard() {
                     key={card.id}
                     className={`group flex items-center gap-1 flex-shrink-0 pl-3 pr-1.5 py-1.5 rounded-xl border transition-all ${
                       isActive
-                        ? 'bg-brand-500/10 border-brand-500/50'
+                        ? 'bg-brass-500/10 border-brass-500/50'
                         : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
                     }`}
                   >
@@ -258,7 +258,7 @@ export default function Dashboard() {
                       type="button"
                       onClick={() => setActiveCardId(card.id)}
                       className={`flex items-center gap-2 min-w-0 py-1 text-sm font-medium transition-colors ${
-                        isActive ? 'text-brand-300' : 'text-zinc-400 hover:text-zinc-200'
+                        isActive ? 'text-brass-300' : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                       title={label}
                     >
@@ -285,7 +285,7 @@ export default function Dashboard() {
                   type="button"
                   onClick={handleCreateCard}
                   disabled={creatingCard}
-                  className="flex items-center gap-1.5 flex-shrink-0 px-3 py-2.5 rounded-xl border border-dashed border-zinc-700 text-sm font-medium text-zinc-400 hover:border-brand-500/50 hover:text-brand-300 hover:bg-brand-500/5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 flex-shrink-0 px-3 py-2.5 rounded-xl border border-dashed border-zinc-700 text-sm font-medium text-zinc-400 hover:border-brass-500/50 hover:text-brass-300 hover:bg-brass-500/5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Plus className={`w-3.5 h-3.5 ${creatingCard ? 'animate-pulse' : ''}`} />
                   New Card
@@ -301,7 +301,7 @@ export default function Dashboard() {
               ) : (
                 <Link
                   to="/billing"
-                  className="flex items-center gap-1.5 flex-shrink-0 px-3 py-2.5 rounded-xl border border-dashed border-brand-500/40 text-sm font-medium text-brand-300 hover:bg-brand-500/10 transition-all"
+                  className="flex items-center gap-1.5 flex-shrink-0 px-3 py-2.5 rounded-xl border border-dashed border-brass-500/40 text-sm font-medium text-brass-300 hover:bg-brass-500/10 transition-all"
                   title="Pro accounts can create up to 10 cards"
                 >
                   <Crown className="w-3.5 h-3.5" />
@@ -326,7 +326,7 @@ export default function Dashboard() {
                     {displayCard.displayName || 'Your Card'}
                   </h1>
                   {user?.isPro && (
-                    <span className="px-2 py-0.5 text-[10px] font-bold bg-brand-500/20 text-brand-400 border border-brand-500/30 rounded-full flex-shrink-0">
+                    <span className="px-2 py-0.5 text-[10px] font-bold bg-brass-500/20 text-brass-400 border border-brass-500/30 rounded-full flex-shrink-0">
                       PRO
                     </span>
                   )}
@@ -387,7 +387,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl">
                 <div className="flex items-center gap-2 mb-1">
-                  <Eye className="w-4 h-4 text-brand-400" />
+                  <Eye className="w-4 h-4 text-brass-400" />
                   <span className="text-xs text-zinc-500">Total Views</span>
                 </div>
                 <p className="text-xl font-bold text-zinc-100">{viewsTotal.toLocaleString()}</p>
@@ -411,13 +411,13 @@ export default function Dashboard() {
               {!user?.isPro ? (
                 <button
                   onClick={handleUpgrade}
-                  className="p-4 bg-gradient-to-br from-brand-500/10 to-purple-500/10 border border-brand-500/30 rounded-xl text-left hover:from-brand-500/20 hover:to-purple-500/20 transition-all group"
+                  className="p-4 bg-gradient-to-br from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl text-left hover:from-brass-500/20 hover:to-brass-500/[0.06] transition-all group"
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <Crown className="w-4 h-4 text-brand-400" />
-                    <span className="text-xs text-brand-400/70">Upgrade</span>
+                    <Crown className="w-4 h-4 text-brass-400" />
+                    <span className="text-xs text-brass-400/70">Upgrade</span>
                   </div>
-                  <p className="text-sm font-bold text-brand-300 flex items-center gap-1">
+                  <p className="text-sm font-bold text-brass-300 flex items-center gap-1">
                     Get Pro — $19
                     <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </p>
@@ -425,7 +425,7 @@ export default function Dashboard() {
               ) : (
                 <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl">
                   <div className="flex items-center gap-2 mb-1">
-                    <Sparkles className="w-4 h-4 text-purple-400" />
+                    <Sparkles className="w-4 h-4 text-brass-300" />
                     <span className="text-xs text-zinc-500">AI Credits</span>
                   </div>
                   <p className="text-xl font-bold text-zinc-100">
@@ -439,13 +439,13 @@ export default function Dashboard() {
 
         {/* Welcome / Onboarding Banner */}
         {showWelcome && displayCard && !displayCard.bio && Object.keys(displayCard.socialLinks || {}).length === 0 && (
-          <div className="flex items-start gap-3 mb-6 p-4 bg-gradient-to-br from-brand-500/10 to-purple-500/10 border border-brand-500/30 rounded-xl">
-            <p className="flex-1 text-sm text-brand-200">
+          <div className="flex items-start gap-3 mb-6 p-4 bg-gradient-to-br from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl">
+            <p className="flex-1 text-sm text-brass-200">
               👋 Welcome! Get started: add your bio, pick a theme, add social links, then share your card.
             </p>
             <button
               onClick={() => setShowWelcome(false)}
-              className="p-1 rounded-lg text-brand-300/70 hover:text-brand-200 hover:bg-brand-500/10 transition-colors flex-shrink-0"
+              className="p-1 rounded-lg text-brass-300/70 hover:text-brass-200 hover:bg-brass-500/10 transition-colors flex-shrink-0"
               title="Dismiss"
             >
               <X className="w-4 h-4" />
@@ -502,7 +502,7 @@ export default function Dashboard() {
                   href={`/${displayCard.username}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 font-medium transition-colors"
+                  className="flex items-center gap-1 text-xs text-brass-400 hover:text-brass-300 font-medium transition-colors"
                 >
                   Open full page
                   <ExternalLink className="w-3 h-3" />
@@ -544,7 +544,7 @@ export default function Dashboard() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl">
                     <div className="flex items-center gap-2 mb-1">
-                      <QrCode className="w-4 h-4 text-brand-400" />
+                      <QrCode className="w-4 h-4 text-brass-400" />
                       <span className="text-xs text-zinc-500">QR Scans — 30 Days</span>
                     </div>
                     <p className="text-xl font-bold text-zinc-100">{analyticsData.qrScans?.last30 ?? 0}</p>
@@ -588,13 +588,13 @@ export default function Dashboard() {
                             <div key={s.source} className="py-2.5 px-3 rounded-lg hover:bg-zinc-800/50 transition-colors">
                               <div className="flex items-center justify-between mb-1.5">
                                 <span className="text-sm text-zinc-300 flex items-center gap-2">
-                                  {s.source === 'qr' && <QrCode className="w-3.5 h-3.5 text-brand-400" />}
+                                  {s.source === 'qr' && <QrCode className="w-3.5 h-3.5 text-brass-400" />}
                                   {s.label}
                                 </span>
                                 <span className="text-sm font-medium text-zinc-400">{s.count} <span className="text-zinc-600">({pct}%)</span></span>
                               </div>
                               <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-                                <div className="h-full bg-brand-500/70 rounded-full" style={{ width: `${pct}%` }} />
+                                <div className="h-full bg-brass-500/70 rounded-full" style={{ width: `${pct}%` }} />
                               </div>
                             </div>
                           );

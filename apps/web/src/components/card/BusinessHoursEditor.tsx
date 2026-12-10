@@ -77,14 +77,14 @@ export default function BusinessHoursEditor({ value, onChange }: BusinessHoursEd
                   type="time"
                   value={hour.open}
                   onChange={(e) => updateHour(index, 'open', e.target.value)}
-                  className="px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-brass-500"
                 />
                 <span className="text-zinc-500 text-xs">to</span>
                 <input
                   type="time"
                   value={hour.close}
                   onChange={(e) => updateHour(index, 'close', e.target.value)}
-                  className="px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-brass-500"
                 />
               </div>
             )}
@@ -93,7 +93,7 @@ export default function BusinessHoursEditor({ value, onChange }: BusinessHoursEd
               type="button"
               onClick={() => updateHour(index, 'closed', !hour.closed)}
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors flex-shrink-0 ${
-                !hour.closed ? 'bg-brand-500' : 'bg-zinc-700'
+                !hour.closed ? 'bg-brass-500' : 'bg-zinc-700'
               }`}
             >
               <span
