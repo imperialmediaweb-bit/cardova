@@ -59,7 +59,7 @@ export class TeamService {
     return { message: 'Member removed' };
   }
 
-  static async updateTeam(ownerId: string, data: { name?: string; maxCards?: number }) {
+  static async updateTeam(ownerId: string, data: { name?: string }) {
     const team = await prisma.team.findUnique({ where: { ownerId } });
     if (!team) throw new AppError('Team not found', 404);
     return prisma.team.update({ where: { id: team.id }, data });
