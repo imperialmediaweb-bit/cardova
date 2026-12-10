@@ -9,6 +9,7 @@ import Button from '../components/ui/Button';
 import { publicApi, ClickType } from '../api/public';
 import { leadsApi } from '../api/leads';
 import type { ServiceItem, CustomLink, BusinessHour, GalleryItem } from '../api/card';
+import { publicCardUrl } from '../config/site';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -106,7 +107,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
 
   const handleShare = async () => {
     track('share');
-    const url = card?.customDomain ? `https://${card.customDomain}` : `https://cardova.net/${username}`;
+    const url = card?.customDomain ? `https://${card.customDomain}` : publicCardUrl(username || '');
     if (navigator.share) {
       try {
         await navigator.share({ title: card?.displayName, url });
@@ -261,7 +262,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
         <meta property="og:title" content={card.displayName} />
         <meta property="og:description" content={card.bio || `${card.title || ''} ${card.company ? `at ${card.company}` : ''}`.trim() || 'Digital business card on Cardova'} />
         {imgSrc && <meta property="og:image" content={imgSrc} />}
-        <meta property="og:url" content={`https://cardova.net/${card.username}`} />
+        <meta property="og:url" content={publicCardUrl(card.username)} />
         <meta property="og:type" content="profile" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={card.displayName} />

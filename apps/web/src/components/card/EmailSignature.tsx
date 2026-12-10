@@ -3,6 +3,7 @@ import { Copy, Check, Mail } from 'lucide-react';
 import Button from '../ui/Button';
 import type { CardData } from '../../api/card';
 import toast from 'react-hot-toast';
+import { publicCardUrl } from '../../config/site';
 
 interface EmailSignatureProps {
   card: CardData;
@@ -13,7 +14,7 @@ export default function EmailSignature({ card }: EmailSignatureProps) {
 
   const generateHTML = () => {
     // src=email attributes visits from the signature in Analytics.
-    const cardUrl = `https://cardova.net/${card.username}?src=email`;
+    const cardUrl = publicCardUrl(card.username, 'email');
     const apiUrl = import.meta.env.VITE_API_URL || '';
     const avatarSrc = card.avatarUrl ? (card.avatarUrl.startsWith('http') ? card.avatarUrl : `${apiUrl}${card.avatarUrl}`) : '';
 

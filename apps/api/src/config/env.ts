@@ -24,6 +24,8 @@ const envSchema = z.object({
   SMTP_PASS: z.string().optional(),
   EMAIL_FROM: z.string().default('noreply@cardova.app'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
+  /** Hostname that serves public cards (cardova.net/username). */
+  PUBLIC_CARD_HOST: z.string().default('cardova.net'),
   PORT: z.coerce.number().default(3000),
   NODE_ENV: z.preprocess(
     (val) => (val === '' || val === undefined ? 'production' : val),
@@ -40,7 +42,7 @@ function validateEnv(): Env {
     const missing = Object.entries(errors)
       .map(([key, msgs]) => `  ${key}: ${msgs?.join(', ')}`)
       .join('\n');
-    console.error('❌ Environment validation failed:\n' + missing);
+    console.error('Environment validation failed:\n' + missing);
     process.exit(1);
   }
   return result.data;

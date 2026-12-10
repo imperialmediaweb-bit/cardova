@@ -20,15 +20,16 @@ import ProtectedRoute from './components/layout/ProtectedRoute';
 import AdminRoute from './components/layout/AdminRoute';
 import { useAuthStore } from './stores/authStore';
 import { authApi } from './api/auth';
+import { PUBLIC_HOST } from './config/site';
 
 /**
  * Hosts the app itself lives on. Any other hostname is a customer's verified
- * custom domain (CNAME → cardova.net) and renders that customer's card only.
+ * custom domain (CNAME → PUBLIC_HOST) and renders that customer's card only.
  */
 function isAppHost(host: string): boolean {
   const h = host.toLowerCase();
   if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]') return true;
-  if (h === 'cardova.net' || h === 'www.cardova.net' || h.endsWith('.cardova.net')) return true;
+  if (h === PUBLIC_HOST || h.endsWith(`.${PUBLIC_HOST}`)) return true;
   if (h.endsWith('.railway.app')) return true;
   const extra = (import.meta.env.VITE_APP_HOSTS as string | undefined)?.split(',').map((s) => s.trim().toLowerCase()) ?? [];
   return extra.includes(h);
