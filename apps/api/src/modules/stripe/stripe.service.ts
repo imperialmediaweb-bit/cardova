@@ -76,19 +76,26 @@ export class StripeService {
         const userId = session.metadata?.userId;
         if (!userId) break;
 
-        const updatedUser = await prisma.user.update({
-          where: { id: userId },
-          data: { isPro: true },
+        // Stripe retries deliveries; a session that was already recorded is a no-op.
+        const alreadyRecorded = await prisma.payment.findUnique({
+          where: { stripeSessionId: session.id },
         });
+        if (alreadyRecorded) break;
 
-        await prisma.payment.create({
-          data: {
-            userId,
-            stripeSessionId: session.id,
-            amount: session.amount_total || 0,
-            type: session.metadata?.plan === 'monthly' ? 'MONTHLY' : 'LIFETIME',
-          },
-        });
+        const [updatedUser] = await prisma.$transaction([
+          prisma.user.update({
+            where: { id: userId },
+            data: { isPro: true },
+          }),
+          prisma.payment.create({
+            data: {
+              userId,
+              stripeSessionId: session.id,
+              amount: session.amount_total || 0,
+              type: session.metadata?.plan === 'monthly' ? 'MONTHLY' : 'LIFETIME',
+            },
+          }),
+        ]);
 
         // Send pro upgrade email (fire and forget)
         sendProUpgradeEmail(updatedUser.email, updatedUser.name).catch(() => {});
