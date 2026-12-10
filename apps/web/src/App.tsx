@@ -11,6 +11,7 @@ import Settings from './pages/Settings';
 import Billing from './pages/Billing';
 import Admin from './pages/Admin';
 import Leads from './pages/Leads';
+import Team from './pages/Team';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Directory from './pages/Directory';
@@ -98,6 +99,14 @@ function App() {
         element={
           <ProtectedRoute>
             <Leads />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/team"
+        element={
+          <ProtectedRoute>
+            <Team />
           </ProtectedRoute>
         }
       />
