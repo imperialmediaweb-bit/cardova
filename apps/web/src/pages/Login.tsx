@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { LogIn } from 'lucide-react';
-import Navbar from '../components/layout/Navbar';
-import Input from '../components/ui/Input';
-import Button from '../components/ui/Button';
+import AuthShell, { Field } from './landing/AuthShell';
 import { authApi } from '../api/auth';
 import { useAuthStore } from '../stores/authStore';
 import toast from 'react-hot-toast';
@@ -47,81 +44,66 @@ export default function Login() {
   return (
     <>
       <Helmet><title>Log In — Cardova</title></Helmet>
-      <Navbar />
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-zinc-100">Welcome back</h1>
-            <p className="text-zinc-400 mt-2">Log in to manage your digital card</p>
+      <AuthShell
+        title="Welcome back"
+        lede="Log in to update your card, see who viewed it and answer your leads."
+        aside={{ href: '/register', label: 'Sign up' }}
+        footer={<>Don't have an account? <Link to="/register">Sign up</Link></>}
+      >
+        <form onSubmit={handleSubmit}>
+          <Field
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            error={errors.email}
+            required
+          />
+          <Field
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Your password"
+            error={errors.password}
+            required
+          />
+          <div className="lb-auth-row" data-in>
+            <Link to="/forgot-password">Forgot password?</Link>
           </div>
+          <button type="submit" className="lb-btn-brass" disabled={loading} data-in>
+            {loading ? 'Logging in…' : 'Log In'}
+          </button>
+        </form>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              error={errors.email}
-              required
-            />
-            <Input
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              error={errors.password}
-              required
-            />
-
-            <div className="flex justify-end">
-              <Link to="/forgot-password" className="text-sm text-brand-400 hover:text-brand-300">
-                Forgot password?
-              </Link>
-            </div>
-
-            <Button type="submit" isLoading={loading} className="w-full">
-              <LogIn className="w-4 h-4 mr-2" />
-              Log In
-            </Button>
-          </form>
-
-          {/* Demo Accounts */}
-          <div className="mt-6 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl space-y-2">
-            <p className="text-[11px] text-zinc-600 uppercase tracking-wider font-medium mb-3">Try a demo account</p>
-            {[
-              { emoji: '👩', label: 'Personal Card', sublabel: 'Free tier — Sarah Chen', email: 'sarah@demo.cardova.app', password: 'Demo123!', badge: 'Free', badgeColor: 'text-zinc-400 bg-zinc-800' },
-              { emoji: '🍝', label: 'Bella Cucina', sublabel: 'Restaurant business card', email: 'bella@demo.cardova.app', password: 'Demo123!', badge: 'Pro', badgeColor: 'text-brand-400 bg-brand-500/10' },
-              { emoji: '🚀', label: 'Luminous Digital', sublabel: 'Agency business card', email: 'luminous@demo.cardova.app', password: 'Demo123!', badge: 'Pro', badgeColor: 'text-brand-400 bg-brand-500/10' },
-            ].map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                onClick={() => { setEmail(account.email); setPassword(account.password); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-zinc-800/50 transition-colors text-left group"
-              >
-                <span className="text-lg">{account.emoji}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-zinc-300 group-hover:text-zinc-100 transition-colors">{account.label}</p>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${account.badgeColor}`}>{account.badge}</span>
-                  </div>
-                  <p className="text-[11px] text-zinc-600">{account.sublabel}</p>
-                </div>
-                <span className="text-[10px] text-zinc-700 group-hover:text-brand-400 transition-colors font-medium">click to fill</span>
-              </button>
-            ))}
-          </div>
-
-          <p className="text-center text-sm text-zinc-400 mt-6">
-            Don't have an account?{' '}
-            <Link to="/register" className="text-brand-400 hover:text-brand-300 font-medium">
-              Sign up
-            </Link>
-          </p>
+        <div className="lb-demo" data-in>
+          <p className="lb-demo-h">Try a demo account</p>
+          {DEMO_ACCOUNTS.map((a) => (
+            <button
+              key={a.email}
+              type="button"
+              className={email === a.email ? 'on' : ''}
+              onClick={() => { setEmail(a.email); setPassword(a.password); }}
+              aria-label={`Fill in the ${a.name} demo account (${a.kind}, ${a.plan})`}
+            >
+              <span>{a.name}</span>
+              <span className="lb-lead" aria-hidden="true" />
+              <span className="tier"><span className="kind">{a.kind} · </span>{a.plan}</span>
+              <span className="fill">{email === a.email ? 'Filled' : 'Fill in'}</span>
+            </button>
+          ))}
         </div>
-      </div>
+      </AuthShell>
     </>
   );
 }
+
+// The three public demo accounts (created on startup). The admin account is never listed here.
+const DEMO_ACCOUNTS = [
+  { name: 'Sarah Chen', kind: 'Personal', plan: 'Free', email: 'sarah@demo.cardova.app', password: 'Demo123!' },
+  { name: 'Bella Cucina', kind: 'Restaurant', plan: 'Pro', email: 'bella@demo.cardova.app', password: 'Demo123!' },
+  { name: 'Luminous Digital', kind: 'Agency', plan: 'Pro', email: 'luminous@demo.cardova.app', password: 'Demo123!' },
+];
