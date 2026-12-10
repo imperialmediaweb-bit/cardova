@@ -5,6 +5,12 @@ import { env } from '../../config/env';
 import { AppError } from '../../middleware/errorHandler';
 import { sendProUpgradeEmail } from '../../utils/email';
 
+/** A lifetime purchase keeps Pro regardless of what happens to any subscription. */
+async function hasLifetimePurchase(userId: string): Promise<boolean> {
+  const lifetime = await prisma.payment.findFirst({ where: { userId, type: 'LIFETIME' } });
+  return lifetime !== null;
+}
+
 export class StripeService {
   static async createCheckout(userId: string, plan: 'monthly' | 'lifetime') {
     if (!stripe) throw new AppError('Stripe is not configured', 503);
@@ -125,9 +131,10 @@ export class StripeService {
 
         if (subUser) {
           const isActive = updatedSub.status === 'active' || updatedSub.status === 'trialing';
+          const keepPro = isActive || (await hasLifetimePurchase(subUser.id));
           await prisma.user.update({
             where: { id: subUser.id },
-            data: { isPro: isActive },
+            data: { isPro: keepPro },
           });
         }
         break;
@@ -140,7 +147,7 @@ export class StripeService {
           where: { stripeCustomerId: customerId },
         });
 
-        if (user) {
+        if (user && !(await hasLifetimePurchase(user.id))) {
           await prisma.user.update({
             where: { id: user.id },
             data: { isPro: false },
