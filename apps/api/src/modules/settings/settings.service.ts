@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { hashToken } from '../../utils/tokenHash';
 import { sendVerificationEmail } from '../../utils/email';
 import { UpdateProfileInput, ChangePasswordInput } from './settings.schema';
 
@@ -30,7 +31,11 @@ export class SettingsService {
       data: {
         ...(data.name !== undefined && { name: data.name }),
         ...(data.email !== undefined && { email: data.email }),
-        ...(emailChanged && { emailVerified: false, verifyToken, verifyTokenExpiry }),
+        ...(emailChanged && verifyToken && {
+          emailVerified: false,
+          verifyToken: hashToken(verifyToken),
+          verifyTokenExpiry,
+        }),
       },
       select: {
         id: true,
@@ -66,7 +71,7 @@ export class SettingsService {
       data: { password: hashed },
     });
 
-    // Invalidate all refresh tokens except current session
+    // Invalidate every session; the client signs in again with the new password
     await prisma.refreshToken.deleteMany({ where: { userId } });
 
     return { message: 'Password changed successfully' };
