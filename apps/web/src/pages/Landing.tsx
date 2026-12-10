@@ -285,6 +285,7 @@ export default function Landing() {
         <section className="lb-sec">
           <h2 className="lb-h2"><Pressed text="Built for the shop on the corner" /></h2>
           <p className="lb-lede">Switch any card to business mode and it becomes a one-page site: what you offer, what it costs, when you are open and how to reach you. This is the real demo card of Bella Cucina.</p>
+          <div className="lb-shop">
           <Board className="lb-menu-board">
             <div className="lb-menu">
               <div className="lb-felt" style={{ boxShadow: 'none', borderRadius: 0 }}>
@@ -301,6 +302,11 @@ export default function Landing() {
               </div>
             </div>
           </Board>
+            <figure className="lb-shop-photo" data-board="">
+              <img src="/img/nfc-counter.webp" alt="A customer taps a phone on a small NFC tag on a restaurant counter" loading="lazy" width="768" height="1152" />
+              <figcaption>One tap on the counter opens the card.</figcaption>
+            </figure>
+          </div>
         </section>
 
         {/* Every way to share */}
