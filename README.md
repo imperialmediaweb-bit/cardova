@@ -73,6 +73,26 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook
 # Copy the webhook signing secret to STRIPE_WEBHOOK_SECRET in .env
 ```
 
+## Testing
+
+The API suite runs against a real PostgreSQL database and wipes it, so point it at a dedicated test database:
+
+```bash
+createdb cardova_test
+cd apps/api && DATABASE_URL=postgresql://USER:PASS@localhost:5432/cardova_test npx prisma db push && cd ../..
+TEST_DATABASE_URL=postgresql://USER:PASS@localhost:5432/cardova_test npm test
+```
+
+It covers sign-up, email verification, refresh-token rotation, password reset, plan limits, ownership checks,
+leads, team invitations, demo-account protection, Stripe webhooks and outgoing webhooks.
+
+End-to-end browser checks run the production build (API serving the web app):
+
+```bash
+npm run build:api && npm run build:web
+E2E_DATABASE_URL=postgresql://USER:PASS@localhost:5432/cardova_test npm run test:e2e
+```
+
 ## Railway Deployment
 
 ### 1. Create Railway Project
@@ -131,6 +151,7 @@ The build command in `apps/api/railway.toml` runs `prisma migrate deploy` automa
 | `SMTP_PASS` | SMTP auth password / app password | Yes |
 | `EMAIL_FROM` | Sender address (e.g., `Cardova <noreply@cardova.net>`) | Yes |
 | `CLIENT_URL` | Frontend URL (e.g., `https://cardova.net`) | Yes |
+| `PUBLIC_CARD_HOST` | Hostname for public card links and QR codes (default `cardova.net`) | No |
 | `PORT` | Server port (default: `3000`) | No |
 | `NODE_ENV` | `development` or `production` | No |
 

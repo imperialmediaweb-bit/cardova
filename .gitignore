@@ -8,3 +8,7 @@ dist
 # TypeScript build output in source dirs
 apps/web/src/**/*.js
 apps/api/src/**/*.js
+
+# Test output
+test-results
+playwright-report
