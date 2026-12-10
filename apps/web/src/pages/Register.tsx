@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { UserPlus } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
@@ -9,7 +9,9 @@ import { authApi } from '../api/auth';
 import toast from 'react-hot-toast';
 
 export default function Register() {
-  const [name, setName] = useState('');
+  // A name typed on the landing page board arrives here prefilled.
+  const location = useLocation();
+  const [name, setName] = useState<string>((location.state as { name?: string } | null)?.name ?? '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
