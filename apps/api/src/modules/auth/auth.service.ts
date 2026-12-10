@@ -6,6 +6,7 @@ import { emailQueue } from '../../jobs/emailQueue';
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from '../../utils/email';
 import { AppError } from '../../middleware/errorHandler';
 import { hashToken } from '../../utils/tokenHash';
+import { isDemoEmail } from '../../utils/demoAccounts';
 import { RegisterInput, LoginInput } from './auth.schema';
 
 const SALT_ROUNDS = 12;
@@ -167,8 +168,8 @@ export class AuthService {
 
   static async forgotPassword(email: string) {
     const user = await prisma.user.findUnique({ where: { email } });
-    // Always return success to prevent email enumeration
-    if (!user) {
+    // Always return success to prevent email enumeration. Shared demo logins are never reset.
+    if (!user || isDemoEmail(user.email)) {
       return { message: 'If that email exists, a reset link has been sent.' };
     }
 
