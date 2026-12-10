@@ -22,5 +22,5 @@ export const emailQueue = env.REDIS_URL
   : null;
 
 if (!emailQueue) {
-  console.warn('⚠️  REDIS_URL not set — email queue disabled, emails sent synchronously');
+  console.warn('REDIS_URL not set — email queue disabled, emails sent synchronously');
 }

@@ -255,25 +255,25 @@ async function main() {
   }
 
   console.log('');
-  console.log('✅ Seed complete!');
+  console.log('Seed complete!');
   console.log('');
   console.log('═══════════════════════════════════════');
   console.log('  Demo Accounts (password: Demo123!)');
   console.log('═══════════════════════════════════════');
   console.log('');
-  console.log('  👤 Admin (Pro)');
+  console.log('  Admin (Pro)');
   console.log('     admin@cardova.app / Admin123!');
   console.log('     Card: /admin');
   console.log('');
-  console.log('  👩 Personal Card (Free)');
+  console.log('  Personal Card (Free)');
   console.log('     sarah@demo.cardova.app');
   console.log('     Card: /sarahchen');
   console.log('');
-  console.log('  🍝 Restaurant Business (Pro)');
+  console.log('  Restaurant Business (Pro)');
   console.log('     bella@demo.cardova.app');
   console.log('     Card: /bellacucina');
   console.log('');
-  console.log('  🚀 Digital Agency Business (Pro)');
+  console.log('  Digital Agency Business (Pro)');
   console.log('     luminous@demo.cardova.app');
   console.log('     Card: /luminous');
   console.log('');

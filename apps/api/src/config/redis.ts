@@ -14,8 +14,8 @@ if (redis) {
   });
 
   redis.on('connect', () => {
-    console.log('✅ Redis connected');
+    console.log('Redis connected');
   });
 } else {
-  console.warn('⚠️  REDIS_URL not set — Redis disabled');
+  console.warn('REDIS_URL not set — Redis disabled');
 }

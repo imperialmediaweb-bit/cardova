@@ -9,5 +9,5 @@ export const stripe = env.STRIPE_SECRET_KEY
   : null;
 
 if (!stripe) {
-  console.warn('⚠️  STRIPE_SECRET_KEY not set — Stripe disabled');
+  console.warn('STRIPE_SECRET_KEY not set — Stripe disabled');
 }
