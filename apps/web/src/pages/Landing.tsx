@@ -540,7 +540,7 @@ export default function Landing() {
               </div>
               <span className="text-base font-bold text-zinc-300">Cardova</span>
             </div>
-            <div className="flex gap-6 text-sm text-zinc-500">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-500">
               <Link to="/" className="hover:text-zinc-300 transition-colors">Home</Link>
               <a href="#pricing" className="hover:text-zinc-300 transition-colors">Pricing</a>
               <Link to="/directory" className="hover:text-zinc-300 transition-colors">Directory</Link>

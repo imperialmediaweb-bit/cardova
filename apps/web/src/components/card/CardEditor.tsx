@@ -423,6 +423,9 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           </div>
           <button
             type="button"
+            role="switch"
+            aria-checked={!!form.leadFormEnabled}
+            aria-label="Lead Capture Form"
             onClick={() => updateField('leadFormEnabled', !form.leadFormEnabled)}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
               form.leadFormEnabled ? 'bg-green-500' : 'bg-zinc-700'
