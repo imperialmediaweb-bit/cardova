@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "prisma db push --accept-data-loss --skip-generate && node dist/index.js",
+    "start": "node scripts/migrate.mjs && node dist/index.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate:deploy": "node scripts/migrate.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -49,7 +49,7 @@ cp apps/web/.env.example apps/web/.env
 
 ```bash
 cd apps/api
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 npx prisma generate
 ```
 
@@ -79,7 +79,7 @@ The API suite runs against a real PostgreSQL database and wipes it, so point it 
 
 ```bash
 createdb cardova_test
-cd apps/api && DATABASE_URL=postgresql://USER:PASS@localhost:5432/cardova_test npx prisma db push && cd ../..
+cd apps/api && DATABASE_URL=postgresql://USER:PASS@localhost:5432/cardova_test npx prisma migrate deploy && cd ../..
 TEST_DATABASE_URL=postgresql://USER:PASS@localhost:5432/cardova_test npm test
 ```
 
@@ -108,7 +108,9 @@ E2E_DATABASE_URL=postgresql://USER:PASS@localhost:5432/cardova_test npm run test
 3. Railway will detect the `railway.toml` and use it for build/start commands
 4. Add environment variables (see [Environment Variables](#environment-variables))
 
-The build command in `apps/api/railway.toml` runs `prisma migrate deploy` automatically on every deploy.
+The start command in `railway.toml` runs `apps/api/scripts/migrate.mjs` on every deploy. It applies pending migrations with `prisma migrate deploy`; a database created before migrations existed is synced once without allowing data loss and then baselined.
+
+To change the schema: edit `apps/api/prisma/schema.prisma`, run `npx prisma migrate dev --name <change>` locally and commit the new folder in `apps/api/prisma/migrations`.
 
 ### 3. Deploy Web Service
 
