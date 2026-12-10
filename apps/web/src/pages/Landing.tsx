@@ -146,11 +146,11 @@ const faqs = [
   },
   {
     question: 'What do I get with Pro?',
-    answer: 'Pro unlocks unlimited AI bio generations, AI bio improvement, 6 premium themes (including Neon, Sunset, Ocean), and removes the "Powered by Cardova" badge from your card.',
+    answer: 'Pro unlocks up to 10 cards, your own custom domain, teams, unlimited AI bio generations, AI bio improvement, 6 premium themes (including Neon, Sunset, Ocean), and removes the "Powered by Cardova" badge from your card.',
   },
   {
     question: 'Can I use my own domain?',
-    answer: 'Not yet, but it\'s on our roadmap. Currently all cards are hosted at cardova.net/username.',
+    answer: 'Yes, on Pro. Point a CNAME record for your domain to cardova.net, verify it from the card editor, and your domain opens your card. Every card is also available at cardova.net/username.',
   },
   {
     question: 'How does the AI bio generator work?',
@@ -166,7 +166,7 @@ const faqs = [
   },
   {
     question: 'Can I have multiple cards?',
-    answer: 'Currently each account supports one card. Multi-card support for teams and agencies is coming soon — join our waitlist to be notified.',
+    answer: 'Free accounts include one card. Pro accounts can create up to 10 cards — for example a personal card and one for each business — each with its own link, QR code, analytics and leads.',
   },
 ];
 
@@ -183,6 +183,9 @@ const pricingFeatures = {
   ],
   pro: [
     'Everything in Free',
+    'Up to 10 cards',
+    'Custom domain',
+    'Teams',
     '6 themes (+ Neon, Sunset, Ocean)',
     'Unlimited AI bio generations',
     'AI bio improvement',
