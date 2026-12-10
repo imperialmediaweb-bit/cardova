@@ -62,7 +62,7 @@
 body.app-felt {
   background:
     radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .035), transparent 60%),
-    repeating-linear-gradient(180deg, #141413 0 5px, #0c0c0b 5px 6px) fixed;
+    repeating-linear-gradient(180deg, #141413 0 5px, #0c0c0b 5px 6px);
 }
 /* big panels get a brass frame, small cards a brass hairline */
 body.app-felt .rounded-2xl.border-zinc-800:is(.bg-zinc-900\/50, .bg-zinc-900) {

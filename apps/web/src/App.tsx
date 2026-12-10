@@ -1,22 +1,22 @@
 import { Routes, Route } from 'react-router-dom';
-import { useEffect } from 'react';
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import VerifyEmail from './pages/VerifyEmail';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Dashboard from './pages/Dashboard';
-import Settings from './pages/Settings';
-import Billing from './pages/Billing';
-import Admin from './pages/Admin';
-import Leads from './pages/Leads';
-import Team from './pages/Team';
-import Terms from './pages/Terms';
-import Privacy from './pages/Privacy';
-import Directory from './pages/Directory';
-import PublicCard from './pages/PublicCard';
-import NotFound from './pages/NotFound';
+import { lazy, Suspense, useEffect } from 'react';
+const Landing = lazy(() => import('./pages/Landing'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Billing = lazy(() => import('./pages/Billing'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Leads = lazy(() => import('./pages/Leads'));
+const Team = lazy(() => import('./pages/Team'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Directory = lazy(() => import('./pages/Directory'));
+const PublicCard = lazy(() => import('./pages/PublicCard'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import AdminRoute from './components/layout/AdminRoute';
 import { useAuthStore } from './stores/authStore';
@@ -57,10 +57,11 @@ function App() {
   }, [setAuth, logout, customHost]);
 
   if (customHost) {
-    return <PublicCard domain={host} />;
+    return <Suspense fallback={<PageFallback />}><PublicCard domain={host} /></Suspense>;
   }
 
   return (
+    <Suspense fallback={<PageFallback />}>
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
@@ -122,7 +123,13 @@ function App() {
       <Route path="/:username" element={<PublicCard />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   );
 }
 
 export default App;
+
+// Shown for a split second while a page's code downloads.
+function PageFallback() {
+  return <div className="min-h-screen bg-zinc-950" aria-busy="true" />;
+}
