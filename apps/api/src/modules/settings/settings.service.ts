@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { hashToken } from '../../utils/tokenHash';
+import { assertNotDemoAccount } from '../../utils/demoAccounts';
 import { sendVerificationEmail } from '../../utils/email';
 import { UpdateProfileInput, ChangePasswordInput } from './settings.schema';
 
@@ -14,6 +15,7 @@ export class SettingsService {
     if (!user) throw new AppError('User not found', 404);
 
     if (data.email && data.email !== user.email) {
+      assertNotDemoAccount(user.email);
       const existing = await prisma.user.findUnique({ where: { email: data.email } });
       if (existing) throw new AppError('Email already in use', 409);
     }
@@ -61,6 +63,7 @@ export class SettingsService {
   static async changePassword(userId: string, data: ChangePasswordInput) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new AppError('User not found', 404);
+    assertNotDemoAccount(user.email);
 
     const valid = await bcrypt.compare(data.currentPassword, user.password);
     if (!valid) throw new AppError('Current password is incorrect', 400);
@@ -80,6 +83,7 @@ export class SettingsService {
   static async deleteAccount(userId: string, password: string) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new AppError('User not found', 404);
+    assertNotDemoAccount(user.email);
 
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) throw new AppError('Password is incorrect', 400);
