@@ -26,7 +26,7 @@ export class TeamController {
   }
 
   static async updateTeam(req: Request, res: Response) {
-    const data = z.object({ name: z.string().min(1).max(100).optional(), maxCards: z.number().min(1).max(100).optional() }).parse(req.body);
+    const data = z.object({ name: z.string().min(1).max(100).optional() }).parse(req.body);
     const team = await TeamService.updateTeam(req.user!.userId, data);
     res.json({ success: true, data: team });
   }
