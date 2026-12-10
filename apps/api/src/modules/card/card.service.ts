@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { RESERVED_USERNAMES, UpdateCardInput } from './card.schema';
@@ -43,6 +44,17 @@ async function generateUniqueUsername(base: string): Promise<string> {
   return `${slug.slice(0, 16)}-${Date.now()}`;
 }
 
+/**
+ * Runs fn in a transaction holding a per-user advisory lock, so concurrent
+ * requests cannot bypass the card limit or create duplicate default cards.
+ */
+function withUserCardLock<T>(userId: string, fn: (tx: Prisma.TransactionClient) => Promise<T>) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'cards:' + userId}))`;
+    return fn(tx);
+  });
+}
+
 export class CardService {
   /** Returns every card owned by the user, creating a default one on first access. */
   static async listCards(userId: string) {
@@ -54,15 +66,19 @@ export class CardService {
     if (cards.length > 0) return cards;
 
     // First visit: bootstrap a default card so the dashboard is never empty.
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new AppError('User not found', 404);
+    return withUserCardLock(userId, async (tx) => {
+      const existing = await tx.card.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
+      if (existing.length > 0) return existing;
 
-    const username = await generateUniqueUsername(user.name);
-    const card = await prisma.card.create({
-      data: { userId, username, displayName: user.name },
+      const user = await tx.user.findUnique({ where: { id: userId } });
+      if (!user) throw new AppError('User not found', 404);
+
+      const username = await generateUniqueUsername(user.name);
+      const card = await tx.card.create({
+        data: { userId, username, displayName: user.name },
+      });
+      return [card];
     });
-
-    return [card];
   }
 
   /**
@@ -82,26 +98,28 @@ export class CardService {
 
   /** Creates an additional card, enforcing the plan's card limit. */
   static async createCard(userId: string, displayName?: string) {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new AppError('User not found', 404);
+    return withUserCardLock(userId, async (tx) => {
+      const user = await tx.user.findUnique({ where: { id: userId } });
+      if (!user) throw new AppError('User not found', 404);
 
-    const limit = user.isPro ? PRO_CARD_LIMIT : FREE_CARD_LIMIT;
-    const count = await prisma.card.count({ where: { userId } });
+      const limit = user.isPro ? PRO_CARD_LIMIT : FREE_CARD_LIMIT;
+      const count = await tx.card.count({ where: { userId } });
 
-    if (count >= limit) {
-      throw new AppError(
-        user.isPro
-          ? `You've reached the maximum of ${PRO_CARD_LIMIT} cards.`
-          : `Free accounts are limited to ${FREE_CARD_LIMIT} card. Upgrade to Pro to create up to ${PRO_CARD_LIMIT}.`,
-        403,
-      );
-    }
+      if (count >= limit) {
+        throw new AppError(
+          user.isPro
+            ? `You've reached the maximum of ${PRO_CARD_LIMIT} cards.`
+            : `Free accounts are limited to ${FREE_CARD_LIMIT} card. Upgrade to Pro to create up to ${PRO_CARD_LIMIT}.`,
+          403,
+        );
+      }
 
-    const name = displayName?.trim() || user.name;
-    const username = await generateUniqueUsername(name);
+      const name = displayName?.trim() || user.name;
+      const username = await generateUniqueUsername(name);
 
-    return prisma.card.create({
-      data: { userId, username, displayName: name },
+      return tx.card.create({
+        data: { userId, username, displayName: name },
+      });
     });
   }
 
@@ -160,16 +178,18 @@ export class CardService {
 
   /** Deletes a card. The account's last remaining card cannot be removed. */
   static async deleteCard(userId: string, cardId: string) {
-    const card = await prisma.card.findFirst({ where: { id: cardId, userId } });
-    if (!card) throw new AppError('Card not found', 404);
+    return withUserCardLock(userId, async (tx) => {
+      const card = await tx.card.findFirst({ where: { id: cardId, userId } });
+      if (!card) throw new AppError('Card not found', 404);
 
-    const count = await prisma.card.count({ where: { userId } });
-    if (count <= 1) {
-      throw new AppError('You must keep at least one card.', 400);
-    }
+      const count = await tx.card.count({ where: { userId } });
+      if (count <= 1) {
+        throw new AppError('You must keep at least one card.', 400);
+      }
 
-    await prisma.card.delete({ where: { id: card.id } });
-    return { message: 'Card deleted' };
+      await tx.card.delete({ where: { id: card.id } });
+      return { message: 'Card deleted' };
+    });
   }
 
   static async updateAvatarUrl(userId: string, cardId: string, avatarUrl: string) {
