@@ -24,6 +24,10 @@ import { directoryRouter } from './modules/directory/directory.router';
 
 const app = express();
 
+// Railway (and most hosts) put one proxy in front of the app; without this every
+// visitor shares the proxy's IP and therefore one rate-limit bucket.
+app.set('trust proxy', 1);
+
 // Security
 app.use(helmet({
   contentSecurityPolicy: env.NODE_ENV === 'production' ? false : undefined,
@@ -46,9 +50,10 @@ app.use('/api', globalLimiter);
 // Auth rate limiting (stricter)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20, // 20 auth attempts per 15 min
+  max: env.AUTH_RATE_LIMIT_MAX, // default 20 auth attempts per 15 min
+  // Session checks run on every page load and are not password attempts.
   // The integration suite logs in far more often than a real visitor.
-  skip: () => env.NODE_ENV === 'test',
+  skip: (req) => env.NODE_ENV === 'test' || req.path === '/me' || req.path === '/refresh',
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Too many attempts, please try again later.' },

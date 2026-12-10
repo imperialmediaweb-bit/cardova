@@ -26,6 +26,8 @@ const envSchema = z.object({
   CLIENT_URL: z.string().default('http://localhost:5173'),
   /** Hostname that serves public cards (cardova.net/username). */
   PUBLIC_CARD_HOST: z.string().default('cardova.net'),
+  // Login/register attempts allowed per IP every 15 minutes.
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   PORT: z.coerce.number().default(3000),
   NODE_ENV: z.preprocess(
     (val) => (val === '' || val === undefined ? 'production' : val),
