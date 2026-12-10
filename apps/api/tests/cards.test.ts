@@ -1,0 +1,116 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { app } from '../src/app';
+import { prisma } from '../src/config/prisma';
+import { createUser, resetDatabase } from './helpers';
+
+beforeAll(resetDatabase);
+afterAll(() => prisma.$disconnect());
+
+async function firstCardId(auth: { Authorization: string }): Promise<string> {
+  const res = await request(app).get('/api/card').set(auth).expect(200);
+  return res.body.data[0].id;
+}
+
+describe('default card', () => {
+  it('creates exactly one default card even when the dashboard loads in parallel', async () => {
+    const user = await createUser();
+    await Promise.all([1, 2, 3, 4].map(() => request(app).get('/api/card').set(user.auth)));
+    expect(await prisma.card.count({ where: { userId: user.id } })).toBe(1);
+  });
+});
+
+describe('plan limits', () => {
+  it('keeps a free account at one card under parallel create requests', async () => {
+    const user = await createUser();
+    await firstCardId(user.auth);
+
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () => request(app).post('/api/card').set(user.auth).send({})),
+    );
+    expect(results.every((r) => r.status === 403)).toBe(true);
+    expect(await prisma.card.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  it('lets a Pro account create up to ten cards and no more', async () => {
+    const user = await createUser({ isPro: true });
+    await firstCardId(user.auth);
+
+    const results = await Promise.all(
+      Array.from({ length: 12 }, (_, i) => request(app).post('/api/card').set(user.auth).send({ displayName: `Card ${i}` })),
+    );
+    expect(results.filter((r) => r.status === 201 || r.status === 200)).toHaveLength(9);
+    expect(await prisma.card.count({ where: { userId: user.id } })).toBe(10);
+  });
+
+  it('keeps Pro themes for Pro accounts', async () => {
+    const free = await createUser();
+    const cardId = await firstCardId(free.auth);
+    const res = await request(app).put(`/api/card/${cardId}`).set(free.auth).send({ theme: 'neon' });
+    expect(res.status).toBe(403);
+  });
+
+  it('refuses to delete the last remaining card', async () => {
+    const user = await createUser();
+    const cardId = await firstCardId(user.auth);
+    await request(app).delete(`/api/card/${cardId}`).set(user.auth).expect(400);
+  });
+});
+
+describe('ownership', () => {
+  it("hides another user's card behind 404 on every card route", async () => {
+    const owner = await createUser({ isPro: true });
+    const intruder = await createUser({ isPro: true });
+    const cardId = await firstCardId(owner.auth);
+    await firstCardId(intruder.auth);
+
+    await request(app).get(`/api/card/${cardId}`).set(intruder.auth).expect(404);
+    await request(app).put(`/api/card/${cardId}`).set(intruder.auth).send({ displayName: 'Hacked' }).expect(404);
+    await request(app).delete(`/api/card/${cardId}`).set(intruder.auth).expect(404);
+    await request(app).get(`/api/card/${cardId}/qr`).set(intruder.auth).expect(404);
+    await request(app).get(`/api/card/${cardId}/vcf`).set(intruder.auth).expect(404);
+    await request(app).get('/api/analytics/views').query({ cardId }).set(intruder.auth).expect(404);
+    await request(app).get('/api/leads').query({ cardId }).set(intruder.auth).expect(404);
+
+    const card = await prisma.card.findUniqueOrThrow({ where: { id: cardId } });
+    expect(card.displayName).not.toBe('Hacked');
+  });
+
+  it('keeps the admin area for admins only', async () => {
+    const user = await createUser();
+    const admin = await createUser({ role: 'admin' });
+    await request(app).get('/api/admin/stats').set(user.auth).expect(403);
+    await request(app).get('/api/admin/stats').set(admin.auth).expect(200);
+  });
+});
+
+describe('public card', () => {
+  it('exposes the published card without private fields', async () => {
+    const user = await createUser();
+    const cardId = await firstCardId(user.auth);
+    await request(app)
+      .put(`/api/card/${cardId}`)
+      .set(user.auth)
+      .send({ webhookUrl: 'https://hooks.example.com/cardova' })
+      .expect(200);
+    const card = await prisma.card.findUniqueOrThrow({ where: { id: cardId } });
+
+    const res = await request(app).get(`/api/public/${card.username}`).expect(200);
+    const body = JSON.stringify(res.body);
+    expect(res.body.data.username).toBe(card.username);
+    expect(body).not.toContain(user.email);
+    expect(body).not.toContain(user.id);
+    expect(body).not.toContain('hooks.example.com');
+  });
+
+  it('records a view with its source', async () => {
+    const user = await createUser();
+    const cardId = await firstCardId(user.auth);
+    const card = await prisma.card.findUniqueOrThrow({ where: { id: cardId } });
+
+    await request(app).get(`/api/public/${card.username}`).query({ src: 'qr' }).expect(200);
+    await expect
+      .poll(() => prisma.cardView.count({ where: { cardId, source: 'qr' } }))
+      .toBe(1);
+  });
+});
