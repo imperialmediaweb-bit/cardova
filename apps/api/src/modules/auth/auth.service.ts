@@ -5,6 +5,7 @@ import { signAccessToken, signRefreshToken } from '../../utils/jwt';
 import { emailQueue } from '../../jobs/emailQueue';
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from '../../utils/email';
 import { AppError } from '../../middleware/errorHandler';
+import { hashToken } from '../../utils/tokenHash';
 import { RegisterInput, LoginInput } from './auth.schema';
 
 const SALT_ROUNDS = 12;
@@ -25,7 +26,7 @@ export class AuthService {
         email: data.email,
         password: hashedPassword,
         name: data.name,
-        verifyToken,
+        verifyToken: hashToken(verifyToken),
         verifyTokenExpiry,
       },
     });
@@ -41,7 +42,7 @@ export class AuthService {
   }
 
   static async verifyEmail(token: string) {
-    const user = await prisma.user.findFirst({ where: { verifyToken: token } });
+    const user = await prisma.user.findFirst({ where: { verifyToken: hashToken(token) } });
     if (!user) {
       throw new AppError('Invalid verification token', 400);
     }
@@ -89,7 +90,7 @@ export class AuthService {
 
     await prisma.refreshToken.create({
       data: {
-        token: refreshTokenValue,
+        token: hashToken(refreshTokenValue),
         userId: user.id,
         expiresAt,
       },
@@ -112,19 +113,22 @@ export class AuthService {
 
   static async refresh(refreshToken: string) {
     const storedToken = await prisma.refreshToken.findUnique({
-      where: { token: refreshToken },
+      where: { token: hashToken(refreshToken) },
       include: { user: true },
     });
 
     if (!storedToken || storedToken.expiresAt < new Date()) {
       if (storedToken) {
-        await prisma.refreshToken.delete({ where: { id: storedToken.id } });
+        await prisma.refreshToken.deleteMany({ where: { id: storedToken.id } });
       }
       throw new AppError('Invalid or expired refresh token', 401);
     }
 
-    // Rotate: delete old, create new
-    await prisma.refreshToken.delete({ where: { id: storedToken.id } });
+    // Rotate: delete old, create new. A concurrent refresh with the same token loses the race.
+    const { count } = await prisma.refreshToken.deleteMany({ where: { id: storedToken.id } });
+    if (count === 0) {
+      throw new AppError('Invalid or expired refresh token', 401);
+    }
 
     const tokenPayload = { userId: storedToken.user.id, email: storedToken.user.email };
     const newAccessToken = signAccessToken(tokenPayload);
@@ -135,7 +139,7 @@ export class AuthService {
 
     await prisma.refreshToken.create({
       data: {
-        token: newRefreshToken,
+        token: hashToken(newRefreshToken),
         userId: storedToken.user.id,
         expiresAt,
       },
@@ -157,7 +161,7 @@ export class AuthService {
   }
 
   static async logout(refreshToken: string) {
-    await prisma.refreshToken.deleteMany({ where: { token: refreshToken } });
+    await prisma.refreshToken.deleteMany({ where: { token: hashToken(refreshToken) } });
     return { message: 'Logged out successfully' };
   }
 
@@ -173,7 +177,7 @@ export class AuthService {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { resetToken, resetTokenExpiry },
+      data: { resetToken: hashToken(resetToken), resetTokenExpiry },
     });
 
     // Send email via queue if Redis available, otherwise send directly
@@ -189,7 +193,7 @@ export class AuthService {
   static async resetPassword(token: string, newPassword: string) {
     const user = await prisma.user.findFirst({
       where: {
-        resetToken: token,
+        resetToken: hashToken(token),
         resetTokenExpiry: { gt: new Date() },
       },
     });
@@ -226,7 +230,7 @@ export class AuthService {
     const verifyTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
     await prisma.user.update({
       where: { id: user.id },
-      data: { verifyToken, verifyTokenExpiry },
+      data: { verifyToken: hashToken(verifyToken), verifyTokenExpiry },
     });
 
     if (emailQueue) {
