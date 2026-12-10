@@ -35,4 +35,24 @@ export class TeamController {
     const result = await TeamService.deleteTeam(req.user!.userId);
     res.json({ success: true, data: result });
   }
+
+  static async listInvites(req: Request, res: Response) {
+    const invites = await TeamService.listInvites(req.user!.userId);
+    res.json({ success: true, data: invites });
+  }
+
+  static async acceptInvite(req: Request, res: Response) {
+    const result = await TeamService.acceptInvite(req.user!.userId, req.params.inviteId);
+    res.json({ success: true, data: result });
+  }
+
+  static async declineInvite(req: Request, res: Response) {
+    const result = await TeamService.declineInvite(req.user!.userId, req.params.inviteId);
+    res.json({ success: true, data: result });
+  }
+
+  static async leaveTeam(req: Request, res: Response) {
+    const result = await TeamService.leaveTeam(req.user!.userId);
+    res.json({ success: true, data: result });
+  }
 }

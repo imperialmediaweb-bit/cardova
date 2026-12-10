@@ -29,6 +29,7 @@ model User {
   teamId           String?
   team             Team?     @relation("TeamMembers", fields: [teamId], references: [id])
   ownedTeam        Team?     @relation("TeamOwner")
+  teamInvites      TeamInvite[]
 }
 
 model RefreshToken {
@@ -132,8 +133,22 @@ model Team {
   members   User[]   @relation("TeamMembers")
   maxCards  Int      @default(5)
   plan      String   @default("team")
+  invites   TeamInvite[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// A pending invitation; the invited user joins only after accepting it.
+model TeamInvite {
+  id        String   @id @default(cuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([teamId, userId])
+  @@index([userId])
 }
 
 model WhiteLabel {
