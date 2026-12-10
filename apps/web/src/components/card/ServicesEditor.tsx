@@ -54,7 +54,7 @@ export default function ServicesEditor({ value, onChange, onAIGenerate }: Servic
         <button
           type="button"
           onClick={onAIGenerate}
-          className="flex items-center gap-1.5 text-xs text-brand-400 hover:text-brand-300 font-medium"
+          className="flex items-center gap-1.5 text-xs text-brass-400 hover:text-brass-300 font-medium"
         >
           <Sparkles className="w-3 h-3" />
           Generate with AI
@@ -76,8 +76,8 @@ export default function ServicesEditor({ value, onChange, onAIGenerate }: Servic
               className="w-full flex items-center gap-3 px-4 py-3 hover:bg-zinc-800/50 transition-colors text-left"
             >
               <GripVertical className="w-4 h-4 text-zinc-600 flex-shrink-0" />
-              <div className="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
-                <IconComponent className="w-4 h-4 text-brand-400" />
+              <div className="w-8 h-8 rounded-lg bg-brass-500/10 flex items-center justify-center flex-shrink-0">
+                <IconComponent className="w-4 h-4 text-brass-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-zinc-200 truncate">
@@ -114,7 +114,7 @@ export default function ServicesEditor({ value, onChange, onAIGenerate }: Servic
                     placeholder="Brief description of this service..."
                     rows={2}
                     maxLength={300}
-                    className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-colors resize-none text-sm"
+                    className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent transition-colors resize-none text-sm"
                   />
                 </div>
                 <Input
@@ -135,7 +135,7 @@ export default function ServicesEditor({ value, onChange, onAIGenerate }: Servic
                           onClick={() => updateService(service.id, 'icon', icon)}
                           className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
                             service.icon === icon
-                              ? 'bg-brand-500/20 text-brand-400 ring-1 ring-brand-500/30'
+                              ? 'bg-brass-500/20 text-brass-400 ring-1 ring-brass-500/30'
                               : 'bg-zinc-800 text-zinc-400 hover:text-zinc-300'
                           }`}
                         >

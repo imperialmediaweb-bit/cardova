@@ -34,12 +34,12 @@ export default function ForgotPassword() {
         <div className="w-full max-w-md">
           {sent ? (
             <div className="text-center">
-              <div className="w-16 h-16 bg-brand-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Mail className="w-8 h-8 text-brand-400" />
+              <div className="w-16 h-16 bg-brass-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Mail className="w-8 h-8 text-brass-400" />
               </div>
               <h1 className="text-2xl font-bold text-zinc-100 mb-2">Check your email</h1>
               <p className="text-zinc-400">If an account exists with that email, we sent a password reset link.</p>
-              <Link to="/login" className="inline-block mt-6 text-brand-400 hover:text-brand-300 font-medium text-sm">
+              <Link to="/login" className="inline-block mt-6 text-brass-400 hover:text-brass-300 font-medium text-sm">
                 Back to login
               </Link>
             </div>
@@ -63,7 +63,7 @@ export default function ForgotPassword() {
                 </Button>
               </form>
               <p className="text-center text-sm text-zinc-400 mt-6">
-                <Link to="/login" className="text-brand-400 hover:text-brand-300 font-medium">
+                <Link to="/login" className="text-brass-400 hover:text-brass-300 font-medium">
                   Back to login
                 </Link>
               </p>

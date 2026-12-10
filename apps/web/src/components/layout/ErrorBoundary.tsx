@@ -58,7 +58,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             )}
             <button
               onClick={this.handleReload}
-              className="px-6 py-3 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-xl transition-colors"
+              className="px-6 py-3 bg-brass-400 hover:bg-brass-300 text-zinc-950 font-semibold rounded-xl transition-colors"
             >
               Reload
             </button>

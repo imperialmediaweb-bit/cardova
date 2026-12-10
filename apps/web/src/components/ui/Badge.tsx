@@ -9,7 +9,7 @@ interface BadgeProps {
 export default function Badge({ variant = 'default', children, className = '' }: BadgeProps) {
   const variants = {
     default: 'bg-zinc-800 text-zinc-300 border-zinc-700',
-    pro: 'bg-brand-500/20 text-brand-400 border-brand-500/30',
+    pro: 'bg-brass-500/20 text-brass-400 border-brass-500/30',
     success: 'bg-green-500/20 text-green-400 border-green-500/30',
     warning: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
   };

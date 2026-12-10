@@ -12,8 +12,8 @@ export default function StatsCards({ total, last30Days, topReferrer }: StatsCard
       label: 'Total Views',
       value: total.toLocaleString(),
       icon: Eye,
-      color: 'text-brand-400',
-      bg: 'bg-brand-500/10',
+      color: 'text-brass-400',
+      bg: 'bg-brass-500/10',
     },
     {
       label: 'Last 30 Days',

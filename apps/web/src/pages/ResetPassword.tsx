@@ -47,7 +47,7 @@ export default function ResetPassword() {
           <div className="text-center">
             <h1 className="text-2xl font-bold text-zinc-100 mb-2">Invalid Reset Link</h1>
             <p className="text-zinc-400 mb-4">This password reset link is invalid or has expired.</p>
-            <Link to="/forgot-password" className="text-brand-400 hover:text-brand-300 font-medium">
+            <Link to="/forgot-password" className="text-brass-400 hover:text-brass-300 font-medium">
               Request a new link
             </Link>
           </div>

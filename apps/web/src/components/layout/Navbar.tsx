@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import BrandMark from '../brand/BrandMark';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, LayoutDashboard, Settings, CreditCard, Shield, Menu, X, MessageSquare, Users } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { authApi } from '../../api/auth';
@@ -9,6 +9,7 @@ import Badge from '../ui/Badge';
 export default function Navbar() {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -31,7 +32,7 @@ export default function Navbar() {
   ] : [];
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-lg">
+    <nav className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-lg shadow-[0_1px_0_rgba(180,138,62,0.18)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center" aria-label="Cardova home">
@@ -47,7 +48,12 @@ export default function Navbar() {
                   <Link
                     key={link.to}
                     to={link.to}
-                    className="flex items-center gap-2 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-100 rounded-lg hover:bg-zinc-800 transition-colors"
+                    aria-current={pathname.startsWith(link.to) ? 'page' : undefined}
+                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
+                      pathname.startsWith(link.to)
+                        ? 'text-brass-200 bg-brass-500/10'
+                        : 'text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800'
+                    }`}
                   >
                     <link.icon className="w-4 h-4" />
                     {link.label}

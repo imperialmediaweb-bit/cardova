@@ -87,7 +87,7 @@ export default function Privacy() {
 
           <section>
             <h2 className="text-lg font-semibold text-zinc-200 mb-3">11. Contact</h2>
-            <p>For privacy-related questions, contact us at <a href="mailto:privacy@cardova.app" className="text-brand-400 hover:text-brand-300">privacy@cardova.app</a>.</p>
+            <p>For privacy-related questions, contact us at <a href="mailto:privacy@cardova.app" className="text-brass-400 hover:text-brass-300">privacy@cardova.app</a>.</p>
           </section>
         </div>
 

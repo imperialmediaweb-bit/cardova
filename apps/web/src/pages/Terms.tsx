@@ -67,7 +67,7 @@ export default function Terms() {
 
           <section>
             <h2 className="text-lg font-semibold text-zinc-200 mb-3">10. Contact</h2>
-            <p>For questions about these terms, contact us at <a href="mailto:support@cardova.app" className="text-brand-400 hover:text-brand-300">support@cardova.app</a>.</p>
+            <p>For questions about these terms, contact us at <a href="mailto:support@cardova.app" className="text-brass-400 hover:text-brass-300">support@cardova.app</a>.</p>
           </section>
         </div>
 

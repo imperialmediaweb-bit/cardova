@@ -167,7 +167,7 @@ export default function AIBioModal({
                   <button
                     key={tmpl.id}
                     onClick={() => handleSelectTemplate(tmpl.id)}
-                    className="text-left p-3 rounded-xl border border-zinc-700 hover:border-brand-500 hover:bg-zinc-800/50 transition-all group"
+                    className="text-left p-3 rounded-xl border border-zinc-700 hover:border-brass-500 hover:bg-zinc-800/50 transition-all group"
                   >
                     <span className="text-lg">{tmpl.emoji}</span>
                     <p className="text-sm font-medium text-zinc-200 mt-1">{tmpl.label}</p>
@@ -183,7 +183,7 @@ export default function AIBioModal({
                     setPlaceholderValues({});
                     setPreviewBio('');
                   }}
-                  className="text-xs text-brand-400 hover:text-brand-300 font-medium"
+                  className="text-xs text-brass-400 hover:text-brass-300 font-medium"
                 >
                   &larr; Back to templates
                 </button>
@@ -277,11 +277,11 @@ export default function AIBioModal({
                     onClick={() => setTone(t.value)}
                     className={`p-2 rounded-lg border text-center transition-all ${
                       tone === t.value
-                        ? 'border-brand-500 bg-brand-500/10 ring-1 ring-brand-500/20'
+                        ? 'border-brass-500 bg-brass-500/10 ring-1 ring-brass-500/20'
                         : 'border-zinc-700 hover:border-zinc-600'
                     }`}
                   >
-                    <p className={`text-xs font-medium ${tone === t.value ? 'text-brand-400' : 'text-zinc-300'}`}>
+                    <p className={`text-xs font-medium ${tone === t.value ? 'text-brass-400' : 'text-zinc-300'}`}>
                       {t.label}
                     </p>
                     <p className="text-[10px] text-zinc-500 mt-0.5">{t.desc}</p>

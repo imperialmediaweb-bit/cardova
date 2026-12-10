@@ -82,7 +82,7 @@ export default function Directory() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by name, company, or keyword..."
-                className="w-full pl-10 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent"
               />
             </div>
             <div className="relative">
@@ -91,7 +91,7 @@ export default function Directory() {
                 value={professionInput}
                 onChange={(e) => setProfessionInput(e.target.value)}
                 placeholder="Profession..."
-                className="w-full sm:w-44 pl-10 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full sm:w-44 pl-10 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent"
               />
             </div>
             <div className="relative">
@@ -100,12 +100,12 @@ export default function Directory() {
                 value={locationInput}
                 onChange={(e) => setLocationInput(e.target.value)}
                 placeholder="Location..."
-                className="w-full sm:w-44 pl-10 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full sm:w-44 pl-10 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent"
               />
             </div>
             <button
               type="submit"
-              className="px-6 py-3 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-xl transition-colors"
+              className="px-6 py-3 bg-brass-400 hover:bg-brass-300 text-zinc-950 font-semibold rounded-xl transition-colors"
             >
               Search
             </button>
@@ -159,7 +159,7 @@ export default function Directory() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-brand-500 text-white text-lg font-bold">
+                        <div className="w-full h-full flex items-center justify-center bg-brass-400 text-zinc-950 text-lg font-bold">
                           {card.displayName.charAt(0).toUpperCase()}
                         </div>
                       )}

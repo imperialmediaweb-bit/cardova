@@ -76,7 +76,7 @@ export default function VerifyEmail() {
               <XCircle className="w-16 h-16 text-red-400 mx-auto mb-4" />
               <h1 className="text-2xl font-bold text-zinc-100 mb-2">Verification Failed</h1>
               <p className="text-zinc-400 mb-6">{message}</p>
-              <Link to="/register" className="text-brand-400 hover:text-brand-300 font-medium">
+              <Link to="/register" className="text-brass-400 hover:text-brass-300 font-medium">
                 Try registering again
               </Link>
 

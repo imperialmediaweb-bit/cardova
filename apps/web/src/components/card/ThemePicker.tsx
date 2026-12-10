@@ -40,7 +40,7 @@ export default function ThemePicker({ value, onChange }: ThemePickerProps) {
             onClick={() => handleSelect(theme)}
             className={`relative p-4 rounded-xl border-2 transition-all ${
               value === theme.id
-                ? 'border-brand-500 ring-2 ring-brand-500/20'
+                ? 'border-brass-500 ring-2 ring-brass-500/20'
                 : theme.pro && !user?.isPro
                   ? 'border-zinc-800 opacity-60 hover:opacity-80'
                   : 'border-zinc-700 hover:border-zinc-600'
@@ -50,7 +50,7 @@ export default function ThemePicker({ value, onChange }: ThemePickerProps) {
             <p className="text-sm font-medium text-zinc-200">{theme.name}</p>
             <p className="text-xs text-zinc-500">{theme.description}</p>
             {value === theme.id && (
-              <div className="absolute top-2 right-2 w-5 h-5 bg-brand-500 rounded-full flex items-center justify-center">
+              <div className="absolute top-2 right-2 w-5 h-5 bg-brass-500 rounded-full flex items-center justify-center">
                 <Check className="w-3 h-3 text-white" />
               </div>
             )}

@@ -112,7 +112,7 @@ export default function CustomLinksEditor({ value, onChange }: CustomLinksEditor
                           onClick={() => updateLink(link.id, 'icon', icon)}
                           className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
                             link.icon === icon
-                              ? 'bg-brand-500/20 text-brand-400 ring-1 ring-brand-500/30'
+                              ? 'bg-brass-500/20 text-brass-400 ring-1 ring-brass-500/30'
                               : 'bg-zinc-800 text-zinc-400 hover:text-zinc-300'
                           }`}
                         >
