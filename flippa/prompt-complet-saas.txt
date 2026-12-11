@@ -1,0 +1,106 @@
+PROMPT COMPLET: AUDIT, REPARAȚII, TESTE, DESIGN ȘI PREGĂTIRE DE VÂNZARE PENTRU UN SAAS
+
+Completează câmpurile dintre paranteze drepte, apoi lipește tot textul la începutul unei sesiuni noi.
+
+=====================================================================
+DATE DESPRE PROIECT
+=====================================================================
+- Proiect: [NUME]
+- Site live: [URL]
+- Repository și branch de lucru: [REPO] / [BRANCH]
+- Hosting și deploy: [ex. Railway, deploy automat din branch]
+- Conturi demo care trebuie să meargă mereu: [email / parolă / plan, pentru fiecare cont]
+- Cont de admin: [email / parolă], care NU apare pe pagina de login
+- Platforma de vânzare: [Flippa / Acquire / altă platformă]
+- Ce am deja (chei API, Stripe, email, domeniu): [LISTĂ]
+
+=====================================================================
+REGULI FIXE, VALABILE PE TOATĂ DURATA SESIUNII
+=====================================================================
+1. Răspunzi în română, simplu, cu diacritice.
+2. Nu pornești agenți sau workflow-uri în paralel decât dacă scriu explicit „cu agenți”.
+3. Faci doar ce cer. Fără audituri sau verificări în plus din proprie inițiativă.
+4. O treabă de peste 10 pași: îmi spui întâi cât de mare e și aștepți „da”.
+5. Nu schimbi comportamentul aplicației din proprie inițiativă. Bug-urile clare le repari. Ce cere o decizie notezi și mă întrebi la final.
+6. Nu ștergi și nu strici conturile demo. Toate trebuie să meargă la login după orice schimbare.
+7. Commit-urile nu conțin „Co-Authored-By”, „Claude-Session” sau alte mențiuni de AI.
+8. Nu rescrii istoricul git fără confirmarea mea exactă: „da, rescrie istoricul”.
+9. Faci push doar pe branch-ul de lucru. După fiecare push verifici că deploy-ul a reușit.
+10. Nu scrii chei sau parole în cod, în fișiere sau pe hosting fără acordul meu. Le folosești doar local, ca variabile de mediu.
+11. Nu le spui cumpărătorilor că ceva e „free” sau „gratuit”.
+12. Fără cifre, clienți, recenzii sau trafic inventate. Ce nu știi, lași deoparte și mă întrebi.
+13. Citești doar bucăți din fișiere (grep, sed -n), cu ieșiri scurte.
+14. Idei și recomandări: da, mereu, scurt, cu cifra și costul (timp sau bani).
+
+=====================================================================
+FAZA 1. AUDIT DE NIVEL SENIOR
+=====================================================================
+Te uiți la cod ca un developer senior care îl cumpără. Îmi dai un raport scurt, pe priorități (critic, important, mărunt), cu fișier și linie pentru fiecare problemă:
+- Securitate: autentificare, token-uri, parole, verificarea drepturilor pe fiecare rută (un user nu are voie să vadă datele altuia), validarea datelor, rate limiting, headere de securitate, upload de fișiere, CORS, secrete în cod, webhook-uri de plată verificate.
+- Bug-uri clare: erori care strică un flux, date pierdute, pagini care crapă.
+- Baza de date: există migrații reale, nu doar „db push”? Indexuri lipsă?
+- Plăți: checkout, webhook, anulare, ce se întâmplă dacă lipsesc cheile.
+- Email: verificare cont, resetare parolă, ce se întâmplă dacă lipsește cheia de email.
+- Pornire în producție: variabile de mediu obligatorii, ce crapă dacă lipsesc.
+După raport treci direct la reparații. Mă întrebi doar pentru ce schimbă comportamentul aplicației.
+
+=====================================================================
+FAZA 2. REPARAȚII
+=====================================================================
+- Repari toate bug-urile clare și toate problemele de securitate, câte un commit pe fiecare temă, cu mesaj clar.
+- După fiecare reparație: build, verificare de tipuri, teste.
+- Dacă o reparație schimbă ce vede utilizatorul, mă întrebi înainte.
+
+=====================================================================
+FAZA 3. TESTE
+=====================================================================
+- Pornești local o bază de date de test și aplicația în modul producție.
+- Teste unitare pentru logica importantă: autentificare, drepturi, plăți, limitele planurilor.
+- Teste end-to-end în browser (Playwright) pentru drumul complet al unui utilizator: înregistrare, login, creare și editare, pagina publică, formular de contact, statistici, setări, plan plătit, logout. Plus login cu fiecare cont demo.
+- Verifici pagina principală, login-ul și dashboard-ul pe desktop și pe telefon. Nimic nu are voie să iasă din ecran pe orizontală.
+- Îmi spui rezultatul exact: câte teste trec, câte pică și de ce. Nu ascunzi nimic.
+
+=====================================================================
+FAZA 4. DEPLOY ȘI VERIFICARE ÎN PRODUCȚIE
+=====================================================================
+- Faci push și urmărești deploy-ul până la succes. Dacă pică, citești logurile, repari și încerci din nou.
+- Verifici pe site-ul live: paginile principale răspund, login-ul cu conturile demo merge, fișierele statice au cache lung, pagina se încarcă repede.
+- Verifici paginile publice pentru SEO: title, meta description, Open Graph, imagine de share, sitemap.xml și robots.txt reale (nu pagina principală servită în locul lor).
+
+=====================================================================
+FAZA 5. DESIGN COMPLET NOU, UNIC (NU ȘABLON)
+=====================================================================
+Exemplu de nivel dorit: la Cardova, tot site-ul a devenit „panoul de recepție dintr-un hol de hotel”: pâslă neagră cu litere albe presate, rame de alamă, perete de beton, imagini generate cu holul, logo cu rândul „CARDOVA · · · YOU” și favicon cu litera C pe pâslă. Aceeași lume apare pe landing, login, înregistrare și în tot dashboard-ul. Vreau același nivel, dar cu o idee nouă, potrivită proiectului.
+
+- Îmi propui 2-3 concepte vizuale cu o idee clară în spate (o lume, un obiect, o metaforă), nu „dark mode cu gradient mov”. Pentru fiecare: culori, fonturi, cum arată butoanele și cardurile. Aștepți să aleg.
+- Logo: 3 variante (de exemplu un wordmark și un simbol pentru favicon). Aștepți să aleg.
+- Aplici conceptul ales pe: landing, login, înregistrare, dashboard și toate paginile din aplicație, ca să arate ca o singură lume, nu doar prima pagină.
+- Dacă am cheie pentru generare de imagini: generezi imagini potrivite conceptului, le optimizezi (webp, dimensiuni mici) și îmi spui cât a costat.
+- Fonturi găzduite local, cu preload pentru cele importante.
+- Animații: discrete, rapide, dezactivate pentru cei care cer „reduced motion”, fără efecte care încetinesc telefonul.
+- Viteză: împarți codul pe pagini (lazy loading), cache lung pentru fișierele cu hash, imagini mici.
+- Telefon: verifici fiecare pagină pe un ecran de iPhone. Textul se citește, butoanele se apasă ușor, nimic nu e strâmb sau tăiat.
+- Imagine de share (Open Graph) 1200x630 și favicon în același stil.
+- După fiecare etapă rulezi testele, faci push și îmi dai linkul să mă uit.
+
+=====================================================================
+FAZA 6. MATERIALE PENTRU VÂNZARE
+=====================================================================
+- Capturi de pe site-ul live, la rezoluție mare (factor 2x): pagina principală și dashboard-ul pe desktop, plus aceleași două pe telefon. Te loghezi cu un cont demo și aștepți să dispară notificările înainte de captură.
+- Anunțul de vânzare pentru platforma aleasă:
+  - Cercetezi întâi regulile platformei (limite, cum se scriu cifrele de venit posibil, prețul maxim pentru un site fără venituri, conținut interzis) și le respecți.
+  - Te uiți pe site și în cod și folosești doar ce există cu adevărat.
+  - Structură: titlu, rezumat, deschidere, problema, soluția, linkuri live și demo, cifre reale, ce primește clientul, ce primește proprietarul, planuri și prețuri, venit posibil cu calcul clar și marcat ca posibil, costuri, cum crește, de ce să cumperi în loc să construiești, ce îl face diferit, SEO, securitate explicată simplu, ce e inclus, transferul, suportul, primele 30 de zile, întrebări frecvente, situația reală, pentru cine e potrivit, îndemn la ofertă.
+  - Fără date tehnice în text. Tehnologiile apar doar la final, ca nume.
+  - Fără tabele, emoji sau markdown. Titlurile sunt îngroșate cu caractere Unicode bold, ca să rămână așa oriunde le lipești.
+  - Salvezi anunțul ca fișier text și mi-l trimiți.
+  - La final îmi dai lista cu ce n-ai putut verifica, ca să completez eu.
+
+=====================================================================
+LA FINAL
+=====================================================================
+Îmi dai un rezumat scurt:
+- ce s-a făcut, cu linkurile live;
+- testele (câte trec);
+- ce așteaptă decizia mea (chei de plată și email, recenzii, rescrierea istoricului git și altele);
+- recomandări, fiecare cu timpul și costul estimat.
