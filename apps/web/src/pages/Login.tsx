@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import AuthShell, { Field } from './landing/AuthShell';
+import { authApi } from '../api/auth';
+import { useAuthStore } from '../stores/authStore';
+import toast from 'react-hot-toast';
+
+export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const navigate = useNavigate();
+  const { setAuth } = useAuthStore();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+    setLoading(true);
+
+    try {
+      const res = await authApi.login({ email, password });
+      const { accessToken, user } = res.data.data;
+      setAuth(user, accessToken);
+      toast.success('Welcome back!');
+      navigate('/dashboard');
+    } catch (err: any) {
+      const msg = err.response?.data?.message || 'Login failed';
+      if (err.response?.data?.errors) {
+        setErrors(
+          Object.fromEntries(
+            Object.entries(err.response.data.errors).map(([k, v]) => [k, (v as string[])[0]]),
+          ),
+        );
+      } else {
+        toast.error(msg);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <Helmet><title>Log In — Cardova</title></Helmet>
+      <AuthShell
+        title="Welcome back"
+        lede="Log in to update your card, see who viewed it and answer your leads."
+        aside={{ href: '/register', label: 'Sign up' }}
+        footer={<>Don't have an account? <Link to="/register">Sign up</Link></>}
+      >
+        <form onSubmit={handleSubmit}>
+          <Field
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            error={errors.email}
+            required
+          />
+          <Field
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Your password"
+            error={errors.password}
+            required
+          />
+          <div className="lb-auth-row" data-in>
+            <Link to="/forgot-password">Forgot password?</Link>
+          </div>
+          <button type="submit" className="lb-btn-brass" disabled={loading} data-in>
+            {loading ? 'Logging in…' : 'Log In'}
+          </button>
+        </form>
+
+        <div className="lb-demo" data-in>
+          <p className="lb-demo-h">Try a demo account</p>
+          {DEMO_ACCOUNTS.map((a) => (
+            <button
+              key={a.email}
+              type="button"
+              className={email === a.email ? 'on' : ''}
+              onClick={() => { setEmail(a.email); setPassword(a.password); }}
+              aria-label={`Fill in the ${a.name} demo account (${a.kind}, ${a.plan})`}
+            >
+              <span>{a.name}</span>
+              <span className="lb-lead" aria-hidden="true" />
+              <span className="tier"><span className="kind">{a.kind} · </span>{a.plan}</span>
+              <span className="fill">{email === a.email ? 'Filled' : 'Fill in'}</span>
+            </button>
+          ))}
+        </div>
+      </AuthShell>
+    </>
+  );
+}
+
+// The three public demo accounts (created on startup). The admin account is never listed here.
+const DEMO_ACCOUNTS = [
+  { name: 'Sarah Chen', kind: 'Personal', plan: 'Free', email: 'sarah@demo.cardova.app', password: 'Demo123!' },
+  { name: 'Bella Cucina', kind: 'Restaurant', plan: 'Pro', email: 'bella@demo.cardova.app', password: 'Demo123!' },
+  { name: 'Luminous Digital', kind: 'Agency', plan: 'Pro', email: 'luminous@demo.cardova.app', password: 'Demo123!' },
+];

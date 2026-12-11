@@ -1,0 +1,232 @@
+TITLE
+Cardova: Digital Business Card SaaS with QR, NFC, Lead Inbox, AI Bio Writer and Stripe Billing
+
+SUMMARY
+A finished, live SaaS for digital business cards at cardova.net. Users get a personal or business card at their own short link, share it by QR code, NFC tap, link or email signature, and collect leads and view analytics. It includes Stripe billing (one-time Pro or monthly), AI writing tools, teams, custom domains and an admin panel. Pre-revenue, with modern code, tested and ready for a new owner to launch and market.
+
+DESCRIPTION
+
+Paper business cards end up in a drawer. A link that captures leads ends up in a pipeline.
+
+Cardova is a complete digital business card platform, live today at cardova.net. It is not a template or a half-built MVP. Sign-up, card editor, public cards, lead capture, analytics, payments, teams, custom domains and an admin panel all work. You can log in to a demo account in under a minute and see it for yourself.
+
+It also has a look of its own. The design is built around a hotel lobby letter board: black felt, white pressed letters and brass frames. Most card apps look the same. This one does not.
+
+
+THE PROBLEM
+
+- Paper cards get lost, go out of date and cannot be tracked.
+- People meet at events, in shops and online, and contact details get lost between those places.
+- Freelancers and small businesses want a simple page with their contacts, services and hours, without building a website.
+- They also want to know who actually looked, and to get messages without giving out a personal email.
+
+
+THE SOLUTION
+
+Cardova gives every user a card at their own address, like cardova.net/yourname. They share it the way they meet people: QR code, NFC tap, short link or email signature. Visitors save the contact to their phone in one tap. Messages from the card's contact form land in a Leads inbox. Every view is counted by source, and every link click is logged.
+
+
+SEE IT LIVE
+
+- Website: cardova.net
+- Pricing: cardova.net/#pricing
+- Sign-up: cardova.net/register
+- Demo accounts: cardova.net/login lists three demo accounts (a personal card, a restaurant and an agency). Click one to log in and explore the full dashboard.
+
+
+WHAT YOU ARE BUYING, IN NUMBERS
+
+- 2 card types: personal and business
+- 4 ways to share: QR, NFC, short link, email signature
+- 2 paid options: $19 lifetime Pro or $4.99 per month
+- Up to 10 cards per Pro account
+- 5 AI writing tools (bio writer, bio improver, services writer, business content writer, LinkedIn import)
+- 3 ready demo accounts
+- 1 premium .net domain
+
+
+WHAT CUSTOMERS GET
+
+- A personal or business card with photo, title, bio and links
+- A small business page: services, opening hours, a gallery and links on the same card
+- One-tap contact saving: visitors download a vCard straight to their phone
+- QR code download as PNG for print, slides or a shop window
+- NFC: write the card to an NFC sticker from a phone, and one tap opens it
+- Email signature that links to the card and counts clicks
+- Lead form with a Leads inbox in the dashboard
+- Analytics: views by source (QR, link, email), views over time, link clicks
+- Themes and premium themes on Pro
+- Custom domain on Pro
+- Teams on Pro
+- AI help to write the bio, services and business text, or import from LinkedIn
+- A public directory page
+- Password reset and email verification
+
+
+WHAT THE OWNER GETS
+
+- Admin panel with platform stats and full user management (view, edit, delete users)
+- Stripe billing built in, for one-time and monthly payments
+- White-label base for selling the platform to agencies under their own brand
+- Works with two AI providers, so you can choose
+- Demo accounts that reset themselves, ready for sales calls
+
+
+MONETIZATION
+
+- Starter plan: $0, 1 card, QR, NFC and link sharing, lead form and analytics
+- Pro lifetime: $19 one-time, up to 10 cards, premium themes, custom domain and teams
+- Pro monthly: $4.99 per month, same Pro features
+
+Prices are set in the code and can be changed by the new owner.
+
+
+POTENTIAL REVENUE: WORKINGS AND ASSUMPTIONS
+
+The business has no revenue today. The figures below are potential revenue only. They are examples to show how the maths works, not a forecast or a guarantee.
+
+- Assume 2,000 sign-ups in a year from marketing.
+- Assume 3% buy Pro lifetime: 60 x $19 = $1,140 potential revenue.
+- Assume 2% choose Pro monthly: 40 x $4.99 = about $200 per month, or about $2,400 per year in potential revenue if they stay.
+- Total for that example year: about $3,540 in potential revenue.
+
+The real result depends entirely on the new owner's marketing, pricing and retention. A higher price, agency deals or NFC card bundles would change these numbers.
+
+
+WHY THE MARGINS CAN BE HIGH
+
+- One web service and one PostgreSQL database run the whole product.
+- There is no per-card hosting cost worth talking about. A card is a database row and a page.
+- AI tools use your own API key, so you pay per use and can cap or price them.
+- Stripe takes its standard fee per payment. There are no other platform fees in the product.
+
+
+HOW TO GROW IT
+
+- Sell NFC stickers or NFC cards bundled with Pro.
+- Offer the white-label module to marketing agencies and print shops.
+- Run short videos showing a tap on a phone. The product demos itself in seconds.
+- Target niches: restaurants, real estate agents, salons, freelancers, event staff.
+- Write SEO pages for "digital business card for [profession]".
+- List on Product Hunt and SaaS directories.
+- Add a team plan with a higher price for companies.
+
+
+WHY BUY INSTEAD OF BUILD
+
+- Auth, payments, analytics, leads, teams, custom domains, AI tools and admin are already done and tested.
+- A custom design is already made, with its own logo, images and social share image.
+- It is deployed and live on its own domain.
+- Building the same with a developer would take months and a large budget.
+- You can start marketing on day one.
+
+
+WHAT MAKES IT DIFFERENT
+
+- A memorable brand: the letter-board design and the line "Put your name on the board"
+- Pay once option: many rivals only sell subscriptions
+- Leads and analytics even on the $0 plan, which helps sign-ups
+- Business cards with services, hours and a gallery, not only a contact list
+- AI built in to fill a card fast
+
+
+SEO AND GEO
+
+- Meta description on the site
+- Open Graph and Twitter card tags with a custom 1200 x 630 share image
+- Every user card is a public page at its own address, which can be indexed
+- A public directory of cards
+- Clear, plain-language product text that AI assistants can read and quote
+
+There is no sitemap or structured data yet. That is a quick, early win for a new owner.
+
+
+SECURITY
+
+- Passwords are stored encrypted, never in plain text
+- Secure log-in sessions
+- Email verification and password reset
+- Protection against spam and abuse
+- A security review was done before listing, and the issues found were fixed
+
+
+INCLUDED IN THE SALE
+
+- The domain cardova.net
+- Full source code, with its history
+- The live site, moved to your own hosting account
+- All design files used on the site: logo, icon, images and share image
+- Demo accounts
+
+
+HOW THE TRANSFER WORKS
+
+- Payment through Flippa escrow
+- Domain pushed to your registrar account
+- Code transferred to your account
+- Hosting moved to your account
+- You add your own Stripe, email and AI keys, and the app is yours
+
+
+TRANSFER AND SUPPORT
+
+- Help with the full transfer until the site runs on your accounts
+- [X] days of support after the sale for questions about the code and setup
+
+
+YOUR FIRST 30 DAYS AFTER PURCHASE
+
+- Week 1: take over the domain, code and hosting. Add your Stripe, email and AI keys. Make a test purchase.
+- Week 2: set your prices, add a sitemap, and set up analytics.
+- Week 3: pick one niche, make 5 short demo videos and post them.
+- Week 4: reach out to 20 local businesses or one agency with the white-label offer.
+
+
+FREQUENTLY ASKED QUESTIONS
+
+Does it have revenue or users?
+No. It is a pre-revenue product. You are buying working software, a brand and a domain, ready to market.
+
+Do I need to code?
+Not to run it. You add your own keys for payments, email and AI, which is a settings task. New features need a developer.
+
+What are the running costs?
+Hosting for one web service and one database, the domain renewal, plus Stripe fees and AI usage only when used.
+
+Can I change the prices?
+Yes. Prices are in the code and in your Stripe account.
+
+Can I rebrand it?
+Yes. You own the code and the design. The white-label module is a base for selling it to agencies under their own brand.
+
+Is the code tested?
+Yes. The main user journey, from sign-up to a shared card, is checked by automated tests.
+
+What do I need to take payments?
+A Stripe account. Add your keys and the checkout for lifetime and monthly Pro works.
+
+
+HONEST STATUS
+
+- Revenue: none
+- Paying customers: none
+- Traffic: no significant traffic yet
+- Status: live and working, ready for launch and marketing
+- Payments and outgoing email need the buyer's own Stripe and email provider keys to go live
+
+
+WHO THIS IS PERFECT FOR
+
+- A marketer who wants a ready product to push
+- An agency or print shop that wants its own digital card product
+- An NFC card seller who wants software to bundle
+- A first-time SaaS buyer who wants a clean, tested code base at a small price
+- A developer who wants a head start instead of months of building
+
+
+MAKE AN OFFER
+
+Log in to a demo account at cardova.net/login, click through the dashboard and open a public card on your phone. If you like what you see, send an offer or a question through Flippa. Cardova is ready for someone to put their name on the board.
+
+
+Built with: React, TypeScript, Node.js, PostgreSQL, Stripe, Anthropic and OpenAI
