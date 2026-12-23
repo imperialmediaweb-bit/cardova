@@ -22,7 +22,15 @@ function useAdminAction(success: string, detailRemains = true) {
   });
 }
 
-function CompanyDetail({ id, onClosed }: { id: string; onClosed: () => void }) {
+function CompanyDetail({
+  id,
+  onRenamed,
+  onClosed,
+}: {
+  id: string;
+  onRenamed: (name: string) => void;
+  onClosed: () => void;
+}) {
   const { data: company } = useQuery({
     queryKey: ['admin-company', id],
     queryFn: () => adminApi.getCompany(id).then((r) => r.data.data),
@@ -40,7 +48,10 @@ function CompanyDetail({ id, onClosed }: { id: string; onClosed: () => void }) {
         className="flex items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          update.mutate(() => adminApi.updateCompany(id, { name: (name ?? company.name).trim() }));
+          const newName = (name ?? company.name).trim();
+          update.mutate(() => adminApi.updateCompany(id, { name: newName }), {
+            onSuccess: () => onRenamed(newName),
+          });
         }}
       >
         <div className="flex-1">
@@ -231,7 +242,13 @@ export default function CompaniesPanel() {
         </div>
       )}
       <Modal isOpen={!!open} onClose={() => setOpen(null)} title={open?.name ?? ''}>
-        {open && <CompanyDetail id={open.id} onClosed={() => setOpen(null)} />}
+        {open && (
+          <CompanyDetail
+            id={open.id}
+            onRenamed={(name) => setOpen({ ...open, name })}
+            onClosed={() => setOpen(null)}
+          />
+        )}
       </Modal>
     </div>
   );
