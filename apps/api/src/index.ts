@@ -329,10 +329,14 @@ async function main() {
     startEmailWorker();
 
     // Start server
-    app.listen(env.PORT, () => {
+    const server = app.listen(env.PORT, () => {
       console.log(`Cardova API running on port ${env.PORT}`);
       console.log(`   Environment: ${env.NODE_ENV}`);
     });
+    // Node drops idle connections after 5 s, sometimes just as the proxy sends the next
+    // request on one. Outlast the proxy so it is always the side that closes.
+    server.keepAliveTimeout = 120_000;
+    server.headersTimeout = 125_000;
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);

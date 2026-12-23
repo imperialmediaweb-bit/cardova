@@ -34,6 +34,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                 background: '#18181b',
                 color: '#fafafa',
                 borderRadius: '8px',
+                // Messages sit over the menu: let clicks through, and never stay up under the mouse.
+                pointerEvents: 'none',
               },
             }}
           />

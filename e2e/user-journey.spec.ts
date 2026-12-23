@@ -349,8 +349,16 @@ test('billing shows a clear message when payments are not configured', async () 
   await page.goto('/billing');
   await expect(page.getByRole('heading', { name: 'Billing & Subscription' })).toBeVisible();
   await page.getByRole('button', { name: 'Get Plus' }).click();
-  await expect(page.getByRole('status').first()).toBeVisible();
+  const message = page.getByRole('status').first();
+  await expect(message).toBeVisible();
   await expect(page).toHaveURL(/billing/);
+  // It goes away by itself even with the mouse resting on it (once it has slid into place).
+  await page.waitForTimeout(500);
+  const box = (await message.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+    steps: 5,
+  });
+  await expect(message).toBeHidden({ timeout: 8000 });
 });
 
 test('an admin finds the user and moves them to Plus', async () => {
