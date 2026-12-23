@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, it } from 'vitest';
 import request from 'supertest';
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
@@ -60,75 +60,6 @@ describe('leads', () => {
     await request(app).delete(`/api/leads/${leadId}`).set(intruder.auth).expect(404);
     await request(app).put(`/api/leads/${leadId}/read`).set(owner.auth).expect(200);
     await request(app).delete(`/api/leads/${leadId}`).set(owner.auth).expect(200);
-  });
-});
-
-describe('teams', () => {
-  it('requires a plan with teams to create a team', async () => {
-    const free = await createUser();
-    await request(app).post('/api/team').set(free.auth).send({ name: 'Crew' }).expect(403);
-  });
-
-  it('adds a member only after they accept, and gives no hint about unknown emails', async () => {
-    const owner = await createUser({ plan: 'plus' });
-    const invitee = await createUser();
-    await request(app).post('/api/team').set(owner.auth).send({ name: 'Crew' }).expect(201);
-
-    const known = await request(app)
-      .post('/api/team/invite')
-      .set(owner.auth)
-      .send({ email: invitee.email });
-    const unknown = await request(app)
-      .post('/api/team/invite')
-      .set(owner.auth)
-      .send({ email: 'ghost@example.com' });
-    expect(known.status).toBe(200);
-    expect(unknown.status).toBe(200);
-    expect(known.body.data.message.replace(invitee.email, 'X')).toBe(
-      unknown.body.data.message.replace('ghost@example.com', 'X'),
-    );
-
-    const pending = await prisma.user.findUniqueOrThrow({ where: { id: invitee.id } });
-    expect(pending.teamId).toBeNull();
-
-    const invites = await request(app).get('/api/team/invites').set(invitee.auth).expect(200);
-    expect(invites.body.data).toHaveLength(1);
-    expect(invites.body.data[0].teamName).toBe('Crew');
-
-    await request(app)
-      .post(`/api/team/invites/${invites.body.data[0].id}/accept`)
-      .set(invitee.auth)
-      .expect(200);
-    const joined = await prisma.user.findUniqueOrThrow({ where: { id: invitee.id } });
-    expect(joined.teamId).not.toBeNull();
-
-    await request(app).post('/api/team/leave').set(invitee.auth).expect(200);
-    await request(app).post('/api/team/leave').set(owner.auth).expect(400);
-  });
-
-  it("does not let someone accept another user's invitation", async () => {
-    const owner = await createUser({ plan: 'plus' });
-    const invitee = await createUser();
-    const stranger = await createUser();
-    await request(app).post('/api/team').set(owner.auth).send({ name: 'Private' }).expect(201);
-    await request(app)
-      .post('/api/team/invite')
-      .set(owner.auth)
-      .send({ email: invitee.email })
-      .expect(200);
-    const invite = await prisma.teamInvite.findFirstOrThrow({ where: { userId: invitee.id } });
-
-    await request(app).post(`/api/team/invites/${invite.id}/accept`).set(stranger.auth).expect(404);
-    await request(app).delete(`/api/team/invites/${invite.id}`).set(stranger.auth).expect(404);
-    await request(app).delete(`/api/team/invites/${invite.id}`).set(invitee.auth).expect(200);
-  });
-
-  it('ignores attempts to raise the member limit', async () => {
-    const owner = await createUser({ plan: 'plus' });
-    await request(app).post('/api/team').set(owner.auth).send({ name: 'Limited' }).expect(201);
-    await request(app).put('/api/team').set(owner.auth).send({ maxCards: 100 });
-    const team = await prisma.team.findUniqueOrThrow({ where: { ownerId: owner.id } });
-    expect(team.maxCards).toBe(5);
   });
 });
 

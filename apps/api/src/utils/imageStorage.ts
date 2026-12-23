@@ -5,7 +5,7 @@ import { env } from '../config/env';
 import { AppError } from '../middleware/errorHandler';
 
 interface StoreImageOptions {
-  folder: 'avatars' | 'gallery';
+  folder: 'avatars' | 'gallery' | 'logos';
   /** File name without extension, used when images are stored on disk. */
   filename: string;
   cloudinary: UploadApiOptions;

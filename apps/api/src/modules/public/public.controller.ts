@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Card, Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { onlineCardWhere } from '../card/online';
 import { hasFeature } from '../plans/features';
 import { dispatchCardWebhook } from '../../utils/webhooks';
 
@@ -29,22 +30,32 @@ const clickSchema = z.object({
   target: z.string().max(300).optional().default(''),
 });
 
-type PublicCard = Card & { user: { name: string; plan: { features: string[] } } };
-
 const publicInclude = {
   user: { select: { name: true, plan: { select: { features: true } } } },
-} as const;
+  companyRecord: true,
+} satisfies Prisma.CardInclude;
+
+type PublicCard = Prisma.CardGetPayload<{ include: typeof publicInclude }>;
 
 function serialize(card: PublicCard) {
+  // Company branding lasts as long as the owner's plan includes the workspace.
+  const company = hasFeature(card.user.plan, 'teams') ? card.companyRecord : null;
+  const branding = company?.applyBranding ? company : null;
   return {
     username: card.username,
     displayName: card.displayName,
     title: card.title,
-    company: card.company,
+    company: branding?.name ?? card.company,
     location: card.location,
     bio: card.bio,
     avatarUrl: card.avatarUrl,
-    theme: card.theme,
+    theme: company?.cardTheme ?? card.theme,
+    branding: branding && {
+      name: branding.name,
+      website: branding.website,
+      logoUrl: branding.logoUrl,
+      color: branding.primaryColor,
+    },
     socialLinks: card.socialLinks,
     showBadge: !hasFeature(card.user.plan, 'no_badge'),
     cardType: card.cardType,
@@ -94,10 +105,11 @@ export class PublicController {
   static async getCard(req: Request, res: Response) {
     const { username } = req.params;
 
-    const card = await prisma.card.findUnique({ where: { username }, include: publicInclude });
-    if (!card || !card.isPublished || card.overLimit) {
-      throw new AppError('Card not found', 404);
-    }
+    const card = await prisma.card.findFirst({
+      where: { ...onlineCardWhere, username },
+      include: publicInclude,
+    });
+    if (!card) throw new AppError('Card not found', 404);
 
     recordView(req, card);
     res.json({ success: true, data: serialize(card) });
@@ -114,8 +126,7 @@ export class PublicController {
     const card = await prisma.card.findFirst({
       where: {
         domainVerified: true,
-        isPublished: true,
-        overLimit: false,
+        ...onlineCardWhere,
         // A lapsed plan stops serving the card on its domain.
         user: { plan: { features: { has: 'custom_domain' } } },
         OR: [{ customDomain: host }, { customDomain: `www.${host}` }],
@@ -134,11 +145,11 @@ export class PublicController {
     const parsed = clickSchema.safeParse(req.body);
     if (!parsed.success) throw new AppError('Invalid click payload', 400);
 
-    const card = await prisma.card.findUnique({
-      where: { username },
-      select: { id: true, isPublished: true, overLimit: true },
+    const card = await prisma.card.findFirst({
+      where: { ...onlineCardWhere, username },
+      select: { id: true },
     });
-    if (!card || !card.isPublished || card.overLimit) throw new AppError('Card not found', 404);
+    if (!card) throw new AppError('Card not found', 404);
 
     const data: Prisma.CardClickUncheckedCreateInput = {
       cardId: card.id,

@@ -5,6 +5,10 @@ export const FEATURES = [
   'bio_improve',
   'custom_domain',
   'teams',
+  'multi_admin',
+  'departments',
+  'locations',
+  'advanced_permissions',
   'white_label',
   'no_badge',
 ] as const;

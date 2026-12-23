@@ -1,15 +1,13 @@
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { findAccessibleCard } from '../card/cardAccess';
+import { onlineCardWhere } from '../card/online';
 import { dispatchCardWebhook } from '../../utils/webhooks';
 
 export class LeadsService {
   /** Resolves the target card, defaulting to the user's first card. */
-  private static async resolveCard(userId: string, cardId?: string) {
-    const card = cardId
-      ? await prisma.card.findFirst({ where: { id: cardId, userId } })
-      : await prisma.card.findFirst({ where: { userId }, orderBy: { createdAt: 'asc' } });
-    if (!card) throw new AppError('Card not found', 404);
-    return card;
+  private static resolveCard(userId: string, cardId?: string) {
+    return findAccessibleCard(userId, cardId, 'leads');
   }
 
   // Submit lead (public - no auth needed)
@@ -17,8 +15,8 @@ export class LeadsService {
     username: string,
     data: { name: string; email: string; phone?: string; message?: string },
   ) {
-    const card = await prisma.card.findUnique({ where: { username } });
-    if (!card || !card.isPublished || card.overLimit || !card.leadFormEnabled) {
+    const card = await prisma.card.findFirst({ where: { ...onlineCardWhere, username } });
+    if (!card || !card.leadFormEnabled) {
       throw new AppError('Card not found or lead form not enabled', 404);
     }
     const lead = await prisma.lead.create({

@@ -1,5 +1,5 @@
 import { prisma } from '../../config/prisma';
-import { AppError } from '../../middleware/errorHandler';
+import { findAccessibleCard } from '../card/cardAccess';
 
 const SOURCE_LABELS: Record<string, string> = {
   direct: 'Direct / Link',
@@ -29,10 +29,7 @@ function dayKey(d: Date) {
 
 export class AnalyticsService {
   static async getViews(userId: string, cardId?: string) {
-    const card = cardId
-      ? await prisma.card.findFirst({ where: { id: cardId, userId } })
-      : await prisma.card.findFirst({ where: { userId }, orderBy: { createdAt: 'asc' } });
-    if (!card) throw new AppError('Card not found', 404);
+    const card = await findAccessibleCard(userId, cardId, 'analytics');
 
     // Window = the 30 UTC calendar days ending today, matching the zero-filled series below
     // (so no view can land on a day that is missing from the chart).

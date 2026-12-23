@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createPlanSchema, updatePlanSchema } from '../plans/plan.schema';
 import { PlanService } from '../plans/plan.service';
 import { StripeService } from '../stripe/stripe.service';
+import { AdminCompanyService } from './company.service';
 import { AdminService } from './admin.service';
 import { CouponService, createCouponSchema } from './coupon.service';
 
@@ -75,5 +76,41 @@ export class AdminController {
 
   static async deactivateCoupon(req: Request, res: Response) {
     res.json({ success: true, data: await CouponService.deactivate(req.params.couponId) });
+  }
+
+  static async listCompanies(req: Request, res: Response) {
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+    res.json({ success: true, data: await AdminCompanyService.list(page, search) });
+  }
+
+  static async getCompany(req: Request, res: Response) {
+    res.json({ success: true, data: await AdminCompanyService.get(req.params.companyId) });
+  }
+
+  static async updateCompany(req: Request, res: Response) {
+    const data = z
+      .object({ name: z.string().trim().min(1).max(100), suspended: z.boolean() })
+      .partial()
+      .parse(req.body);
+    const company = await AdminCompanyService.update(req.params.companyId, data);
+    res.json({ success: true, data: company });
+  }
+
+  static async deleteCompany(req: Request, res: Response) {
+    res.json({ success: true, data: await AdminCompanyService.remove(req.params.companyId) });
+  }
+
+  static async setEmployeeActive(req: Request, res: Response) {
+    const { active } = z.object({ active: z.boolean() }).parse(req.body);
+    const { companyId, memberId } = req.params;
+    const company = await AdminCompanyService.setEmployeeActive(companyId, memberId, active);
+    res.json({ success: true, data: company });
+  }
+
+  static async removeEmployee(req: Request, res: Response) {
+    const { companyId, memberId } = req.params;
+    const company = await AdminCompanyService.removeEmployee(companyId, memberId);
+    res.json({ success: true, data: company });
   }
 }

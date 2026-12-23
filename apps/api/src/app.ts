@@ -19,7 +19,7 @@ import { settingsRouter } from './modules/settings/settings.router';
 import { adminRouter } from './modules/admin/admin.router';
 import { leadsRouter } from './modules/leads/leads.router';
 import { planRouter } from './modules/plans/plan.router';
-import { teamRouter } from './modules/team/team.router';
+import { companyRouter } from './modules/company/company.router';
 import { whiteLabelRouter } from './modules/whitelabel/whitelabel.router';
 import { directoryRouter } from './modules/directory/directory.router';
 
@@ -103,7 +103,7 @@ app.use('/api/settings', settingsRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/leads', leadsRouter);
 app.use('/api/directory', directoryRouter);
-app.use('/api/team', teamRouter);
+app.use('/api/company', companyRouter);
 app.use('/api/whitelabel', whiteLabelRouter);
 
 // Serve frontend static files in production

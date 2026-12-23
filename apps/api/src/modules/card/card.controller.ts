@@ -12,10 +12,12 @@ const createCardSchema = z.object({
 });
 
 export class CardController {
-  /** GET /api/card — all cards owned by the authenticated user. */
+  /** GET /api/card — the user's cards and the company cards assigned to them. */
   static async listCards(req: Request, res: Response) {
-    const cards = await CardService.listCards(req.user!.userId);
-    res.json({ success: true, data: cards });
+    const { userId } = req.user!;
+    const cards = await CardService.listCards(userId);
+    const slotsUsed = await CardService.countSlots(userId);
+    res.json({ success: true, data: cards, slotsUsed });
   }
 
   /** POST /api/card — create an additional card. */
@@ -50,8 +52,8 @@ export class CardController {
     }
 
     const { cardId } = req.params;
-    // Verify ownership before writing anything to storage.
-    await CardService.getCard(req.user!.userId, cardId);
+    // Check access before writing anything to storage.
+    await CardService.getCard(req.user!.userId, cardId, 'edit');
 
     const avatarUrl = await storeImage(req.file, {
       folder: 'avatars',
@@ -74,7 +76,7 @@ export class CardController {
     }
 
     const { cardId } = req.params;
-    await CardService.getCard(req.user!.userId, cardId);
+    await CardService.getCard(req.user!.userId, cardId, 'edit');
 
     const uploadedAt = Date.now();
     const imageUrl = await storeImage(req.file, {

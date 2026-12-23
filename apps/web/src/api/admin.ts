@@ -1,4 +1,5 @@
 import { client } from './client';
+import type { Member } from './company';
 import type { Plan } from './plans';
 import type { Subscription } from './stripe';
 
@@ -81,7 +82,57 @@ export interface CouponInput {
   expiresAt?: string;
 }
 
+export interface AdminCompany {
+  id: string;
+  name: string;
+  website: string;
+  suspended: boolean;
+  createdAt: string;
+  owner: {
+    id: string;
+    name: string;
+    email: string;
+    plan: { name: string; cardLimit: number | null };
+  };
+  members: number;
+  cards: number;
+  invites: number;
+}
+
+export interface AdminCompanyDetail extends AdminCompany {
+  leads: number;
+  employeeList: Member[];
+  cardList: {
+    id: string;
+    username: string;
+    displayName: string;
+    isPublished: boolean;
+    overLimit: boolean;
+  }[];
+}
+
+type CompanyResponse = { success: boolean; data: AdminCompanyDetail };
+
 export const adminApi = {
+  listCompanies: (page: number, search?: string) =>
+    client.get<{
+      success: boolean;
+      data: { companies: AdminCompany[]; total: number; page: number; pages: number };
+    }>('/admin/companies', { params: { page, search } }),
+
+  getCompany: (id: string) => client.get<CompanyResponse>(`/admin/companies/${id}`),
+
+  updateCompany: (id: string, data: { name?: string; suspended?: boolean }) =>
+    client.put<CompanyResponse>(`/admin/companies/${id}`, data),
+
+  deleteCompany: (id: string) => client.delete(`/admin/companies/${id}`),
+
+  setEmployeeActive: (companyId: string, memberId: string, active: boolean) =>
+    client.put<CompanyResponse>(`/admin/companies/${companyId}/members/${memberId}`, { active }),
+
+  removeEmployee: (companyId: string, memberId: string) =>
+    client.delete<CompanyResponse>(`/admin/companies/${companyId}/members/${memberId}`),
+
   setRenewal: (userId: string, cancel: boolean) =>
     client.put<{ success: boolean }>(`/admin/users/${userId}/subscription`, { cancel }),
 

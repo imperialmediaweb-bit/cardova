@@ -1,6 +1,7 @@
 import type { CorsOptions } from 'cors';
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
+import { onlineCardWhere } from '../modules/card/online';
 
 /**
  * CORS origin check. Always allows the app's own origin; additionally allows
@@ -21,8 +22,7 @@ async function isVerifiedCustomDomain(host: string): Promise<boolean> {
     const card = await prisma.card.findFirst({
       where: {
         domainVerified: true,
-        isPublished: true,
-        overLimit: false,
+        ...onlineCardWhere,
         user: { plan: { features: { has: 'custom_domain' } } },
         OR: [{ customDomain: bare }, { customDomain: `www.${bare}` }],
       },

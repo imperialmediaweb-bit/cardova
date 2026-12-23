@@ -8,50 +8,48 @@ datasource db {
 }
 
 model User {
-  id               String    @id @default(cuid())
-  email            String    @unique
-  password         String
-  name             String
-  emailVerified    Boolean   @default(false)
-  verifyToken      String?
+  id                String         @id @default(cuid())
+  email             String         @unique
+  password          String
+  name              String
+  emailVerified     Boolean        @default(false)
+  verifyToken       String?
   verifyTokenExpiry DateTime?
-  resetToken       String?
-  resetTokenExpiry DateTime?
-  role             String    @default("user")
-  planId           String    @default("free")
-  plan             Plan      @relation(fields: [planId], references: [id])
-  subscription     Subscription?
-  aiCreditsUsed    Int       @default(0)
-  stripeCustomerId String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  cards            Card[]
-  payments         Payment[]
-  refreshTokens    RefreshToken[]
-  teamId           String?
-  team             Team?     @relation("TeamMembers", fields: [teamId], references: [id])
-  ownedTeam        Team?     @relation("TeamOwner")
-  teamInvites      TeamInvite[]
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  role              String         @default("user")
+  planId            String         @default("free")
+  plan              Plan           @relation(fields: [planId], references: [id])
+  subscription      Subscription?
+  aiCreditsUsed     Int            @default(0)
+  stripeCustomerId  String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  cards             Card[]
+  payments          Payment[]
+  refreshTokens     RefreshToken[]
+  ownedCompany      Company?
+  membership        CompanyMember?
 
   @@index([planId])
 }
 
 /// A subscription plan, managed from the admin panel. Prices are in cents.
 model Plan {
-  id            String   @id
+  id            String         @id
   name          String
-  description   String   @default("")
-  monthlyPrice  Int      @default(0)
-  annualPrice   Int      @default(0)
+  description   String         @default("")
+  monthlyPrice  Int            @default(0)
+  annualPrice   Int            @default(0)
   /// Null means unlimited.
   cardLimit     Int?
   /// Keys from src/modules/plans/features.ts.
   features      String[]
   /// Inactive plans cannot be bought; existing subscribers keep them.
-  active        Boolean  @default(true)
-  sortOrder     Int      @default(0)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  active        Boolean        @default(true)
+  sortOrder     Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   users         User[]
   subscriptions Subscription[]
 }
@@ -87,39 +85,48 @@ model RefreshToken {
 }
 
 model Card {
-  id            String   @id @default(cuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  username      String   @unique
-  displayName   String
-  title         String   @default("")
-  company       String   @default("")
-  location      String   @default("")
-  bio           String   @default("")
-  avatarUrl     String?
-  theme         String   @default("minimal")
-  isPublished   Boolean  @default(true)
-  socialLinks   Json     @default("{}")
-  cardType      String   @default("personal")
-  services      Json     @default("[]")
-  customLinks   Json     @default("[]")
-  businessHours Json     @default("[]")
-  gallery       Json     @default("[]")
-  customDomain  String?
-  domainVerified Boolean @default(false)
-  webhookUrl    String?
-  webhookEvents Json     @default("[]")
-  leadFormEnabled Boolean @default(false)
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username        String          @unique
+  displayName     String
+  title           String          @default("")
+  company         String          @default("")
+  location        String          @default("")
+  bio             String          @default("")
+  avatarUrl       String?
+  theme           String          @default("minimal")
+  isPublished     Boolean         @default(true)
+  socialLinks     Json            @default("{}")
+  cardType        String          @default("personal")
+  services        Json            @default("[]")
+  customLinks     Json            @default("[]")
+  businessHours   Json            @default("[]")
+  gallery         Json            @default("[]")
+  customDomain    String?
+  domainVerified  Boolean         @default(false)
+  webhookUrl      String?
+  webhookEvents   Json            @default("[]")
+  leadFormEnabled Boolean         @default(false)
   /// Above the plan's card limit: kept in the account, not shown publicly.
-  overLimit     Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  views         CardView[]
-  clicks        CardClick[]
-  leads         Lead[]
+  overLimit       Boolean         @default(false)
+  /// Set on company cards. They belong to the company owner's account and use its card slots.
+  companyId       String?
+  companyRecord   Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  /// Employee the company card is assigned to.
+  memberId        String?
+  member          CompanyMember?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  invites         CompanyInvite[]
+  views           CardView[]
+  clicks          CardClick[]
+  leads           Lead[]
 
   @@index([userId])
   @@index([customDomain])
+  @@index([companyId])
+  @@index([memberId])
 }
 
 model CardView {
@@ -161,52 +168,132 @@ model Lead {
 }
 
 model Payment {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Stripe invoice id (checkout session id for purchases made before plans existed).
-  stripeId        String   @unique
-  amount          Int
-  type            String
-  createdAt       DateTime @default(now())
+  stripeId  String   @unique
+  amount    Int
+  type      String
+  createdAt DateTime @default(now())
 
   @@index([userId])
-}
-
-model Team {
-  id        String   @id @default(cuid())
-  name      String
-  ownerId   String   @unique
-  owner     User     @relation("TeamOwner", fields: [ownerId], references: [id])
-  members   User[]   @relation("TeamMembers")
-  maxCards  Int      @default(5)
-  plan      String   @default("team")
-  invites   TeamInvite[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 /// A pending invitation; the invited user joins only after accepting it.
-model TeamInvite {
-  id        String   @id @default(cuid())
-  teamId    String
-  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-
-  @@unique([teamId, userId])
-  @@index([userId])
+model WhiteLabel {
+  id           String   @id @default(cuid())
+  domain       String   @unique
+  brandName    String
+  logoUrl      String?
+  primaryColor String   @default("#6366f1")
+  ownerId      String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
-model WhiteLabel {
-  id          String  @id @default(cuid())
-  domain      String  @unique
-  brandName   String
-  logoUrl     String?
-  primaryColor String @default("#6366f1")
-  ownerId     String
-  isActive    Boolean @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+/// A company workspace. Its owner's plan decides the card slots and features.
+model Company {
+  id            String          @id @default(cuid())
+  name          String
+  website       String          @default("")
+  ownerId       String          @unique
+  owner         User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  logoUrl       String?
+  primaryColor  String?
+  /// Theme forced on every company card; null lets each card keep its own.
+  cardTheme     String?
+  /// Shows the logo, color and company name on company cards.
+  applyBranding Boolean         @default(true)
+  /// Set by a site admin: the workspace is locked and its cards are offline.
+  suspended     Boolean         @default(false)
+  members       CompanyMember[]
+  invites       CompanyInvite[]
+  departments   Department[]
+  locations     Location[]
+  cards         Card[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+/// A person in a company, the owner included. One company per account.
+model CompanyMember {
+  id           String      @id @default(cuid())
+  companyId    String
+  company      Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId       String      @unique
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  jobTitle     String      @default("")
+  /// owner | admin | employee
+  role         String      @default("employee")
+  /// Keys from src/modules/company/permissions.ts.
+  permissions  String[]
+  /// Limits an admin to their own department or location: company | department | location
+  scope        String      @default("company")
+  active       Boolean     @default(true)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  locationId   String?
+  location     Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  cards        Card[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([companyId])
+}
+
+/// Pending invitation. Only hashes of the join links are stored.
+model CompanyInvite {
+  id             String      @id @default(cuid())
+  companyId      String
+  company        Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  email          String
+  name           String      @default("")
+  jobTitle       String      @default("")
+  role           String      @default("employee")
+  permissions    String[]
+  scope          String      @default("company")
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  locationId     String?
+  location       Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  /// Card handed over when the invitation is accepted.
+  cardId         String?
+  card           Card?       @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  /// Link the inviter can copy and share.
+  linkTokenHash  String?     @unique
+  /// Link sent by email; opening it proves the address belongs to the reader.
+  emailTokenHash String?     @unique
+  expiresAt      DateTime
+  createdAt      DateTime    @default(now())
+
+  @@unique([companyId, email])
+  @@index([email])
+}
+
+model Department {
+  id        String          @id @default(cuid())
+  companyId String
+  company   Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  members   CompanyMember[]
+  invites   CompanyInvite[]
+  createdAt DateTime        @default(now())
+
+  @@unique([companyId, name])
+}
+
+model Location {
+  id        String          @id @default(cuid())
+  companyId String
+  company   Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  address   String          @default("")
+  members   CompanyMember[]
+  invites   CompanyInvite[]
+  createdAt DateTime        @default(now())
+
+  @@unique([companyId, name])
 }

@@ -43,7 +43,10 @@ if (smtpTransporter) {
   console.log('Email: Using SMTP');
 }
 
-if (!resendClient && !smtpTransporter) {
+/** False when emails can only be written to the log. */
+export const emailConfigured = !!(resendClient || smtpTransporter);
+
+if (!emailConfigured) {
   console.warn('Email not configured — emails will be logged to console');
 }
 
@@ -150,6 +153,29 @@ export async function sendUpgradeEmail(
         <div style="text-align: center;">
           <a href="${env.CLIENT_URL}/dashboard" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Go to Dashboard</a>
         </div>
+      `,
+    ),
+  );
+}
+
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+export async function sendCompanyInviteEmail(
+  email: string,
+  invite: { companyName: string; inviterName: string; link: string },
+): Promise<void> {
+  const company = escapeHtml(invite.companyName);
+  await sendEmail(
+    email,
+    `Join ${invite.companyName.replace(/[\r\n]+/g, ' ')} on Cardova`,
+    emailTemplate(
+      `Join ${company}`,
+      `
+        <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 24px; text-align: center;">${escapeHtml(invite.inviterName)} invited you to ${company} on Cardova, where you will have your own digital business card.</p>
+        <div style="text-align: center;">
+          <a href="${invite.link}" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Join ${company}</a>
+        </div>
+        <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0; text-align: center;">This link expires in 14 days. If you don't know this company, you can ignore this email.</p>
       `,
     ),
   );

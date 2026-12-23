@@ -39,6 +39,9 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
     onChange(updated);
   };
 
+  const access = card.access ?? { manage: true, edit: true, design: true, publish: true };
+  const company = card.companyWorkspace;
+
   const updateField: UpdateField = (key, value) => applyForm({ ...form, [key]: value });
 
   const handleSave = async () => {
@@ -92,55 +95,65 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
 
   return (
     <div className="space-y-4">
-      <CardTypeSelector
-        value={form.cardType}
-        onChange={(cardType) => updateField('cardType', cardType)}
-      />
-
-      {/* AI Business Setup */}
-      {isBusiness && (
-        <button
-          type="button"
-          onClick={() => setShowAIBusinessModal(true)}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl text-sm font-medium text-brass-200 hover:from-brass-500/20 hover:to-brass-500/[0.06] transition-all"
-        >
-          <Zap className="w-4 h-4" />
-          AI Business Setup — Generate everything
-        </button>
+      {company && (
+        <p className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-400">
+          This card belongs to {company.name}.
+          {!access.edit && ' You can view and share it. Ask your company to change its details.'}
+        </p>
       )}
+      <fieldset disabled={!access.edit} className="space-y-4 min-w-0 disabled:opacity-60">
+        <CardTypeSelector
+          value={form.cardType}
+          onChange={(cardType) => updateField('cardType', cardType)}
+        />
 
-      <ProfileSection
-        form={form}
-        updateField={updateField}
-        onAvatarUploaded={handleAvatarUploaded}
-        onGenerateBio={() => setShowAIModal(true)}
-      />
+        {/* AI Business Setup */}
+        {isBusiness && (
+          <button
+            type="button"
+            onClick={() => setShowAIBusinessModal(true)}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl text-sm font-medium text-brass-200 hover:from-brass-500/20 hover:to-brass-500/[0.06] transition-all"
+          >
+            <Zap className="w-4 h-4" />
+            AI Business Setup — Generate everything
+          </button>
+        )}
 
-      {isBusiness && (
-        <BusinessSections
+        <ProfileSection
           form={form}
           updateField={updateField}
-          onAIGenerate={() => setShowAIBusinessModal(true)}
+          onAvatarUploaded={handleAvatarUploaded}
+          onGenerateBio={() => setShowAIModal(true)}
         />
+
+        {isBusiness && (
+          <BusinessSections
+            form={form}
+            updateField={updateField}
+            onAIGenerate={() => setShowAIBusinessModal(true)}
+          />
+        )}
+
+        {/* Social Links */}
+        <EditorSection
+          icon={Globe}
+          title="Social Links"
+          subtitle="Connect your accounts"
+          defaultOpen={false}
+        >
+          <SocialLinksEditor
+            value={form.socialLinks || {}}
+            onChange={(links) => updateField('socialLinks', links)}
+          />
+        </EditorSection>
+      </fieldset>
+
+      {/* Theme, unless the company sets one for every card */}
+      {access.design && !company?.cardTheme && (
+        <EditorSection icon={Palette} title="Theme" subtitle={form.theme} defaultOpen={false}>
+          <ThemePicker value={form.theme} onChange={(theme) => updateField('theme', theme)} />
+        </EditorSection>
       )}
-
-      {/* Theme */}
-      <EditorSection icon={Palette} title="Theme" subtitle={form.theme} defaultOpen={false}>
-        <ThemePicker value={form.theme} onChange={(theme) => updateField('theme', theme)} />
-      </EditorSection>
-
-      {/* Social Links */}
-      <EditorSection
-        icon={Globe}
-        title="Social Links"
-        subtitle="Connect your accounts"
-        defaultOpen={false}
-      >
-        <SocialLinksEditor
-          value={form.socialLinks || {}}
-          onChange={(links) => updateField('socialLinks', links)}
-        />
-      </EditorSection>
 
       <IntegrationsSection
         form={form}
@@ -150,31 +163,35 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
       />
 
       {/* Published Toggle */}
-      <div className="flex items-center justify-between py-3 px-4 bg-zinc-900/50 rounded-xl border border-zinc-800">
-        <div>
-          <p className="text-sm font-medium text-zinc-200">Published</p>
-          <p className="text-[11px] text-zinc-500">
-            Your card is {form.isPublished ? 'visible' : 'hidden'}
-          </p>
+      {access.publish && (
+        <div className="flex items-center justify-between py-3 px-4 bg-zinc-900/50 rounded-xl border border-zinc-800">
+          <div>
+            <p className="text-sm font-medium text-zinc-200">Published</p>
+            <p className="text-[11px] text-zinc-500">
+              Your card is {form.isPublished ? 'visible' : 'hidden'}
+            </p>
+          </div>
+          <Toggle
+            checked={form.isPublished}
+            onChange={(published) => updateField('isPublished', published)}
+          />
         </div>
-        <Toggle
-          checked={form.isPublished}
-          onChange={(published) => updateField('isPublished', published)}
-        />
-      </div>
+      )}
 
       {/* Save Button - Sticky */}
-      <div className="sticky bottom-4 z-10">
-        <Button
-          onClick={handleSave}
-          isLoading={saving}
-          disabled={saving}
-          className="w-full shadow-xl shadow-brass-500/10"
-        >
-          <Save className="w-4 h-4 mr-2" />
-          Save Card
-        </Button>
-      </div>
+      {(access.edit || access.design || access.publish) && (
+        <div className="sticky bottom-4 z-10">
+          <Button
+            onClick={handleSave}
+            isLoading={saving}
+            disabled={saving}
+            className="w-full shadow-xl shadow-brass-500/10"
+          >
+            <Save className="w-4 h-4 mr-2" />
+            Save Card
+          </Button>
+        </div>
+      )}
 
       {/* AI Modals */}
       <AIBioModal

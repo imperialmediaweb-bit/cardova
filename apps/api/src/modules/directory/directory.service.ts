@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+import { onlineCardWhere } from '../card/online';
 
 export class DirectoryService {
   static async search(
@@ -10,8 +11,7 @@ export class DirectoryService {
     limit: number = 20,
   ) {
     const where: Prisma.CardWhereInput = {
-      isPublished: true,
-      overLimit: false,
+      ...onlineCardWhere,
     };
 
     if (query) {

@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
-import { CreditCard, Crown, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { Building2, CreditCard, Crown, EyeOff, Plus, Trash2 } from 'lucide-react';
 import type { CardData } from '../../api/card';
 
 interface CardSwitcherProps {
   cards: CardData[];
+  /** Cards counted against the plan, company cards included. */
+  slotsUsed: number;
   activeCardId: string | undefined;
   /** Name being typed in the editor, shown before it is saved. */
   activeName: string | undefined;
@@ -19,6 +21,7 @@ interface CardSwitcherProps {
 /** Row of the user's cards, with the button that adds another one. */
 export default function CardSwitcher({
   cards,
+  slotsUsed,
   activeCardId,
   activeName,
   cardLimit,
@@ -28,8 +31,7 @@ export default function CardSwitcher({
   onCreate,
   onDelete,
 }: CardSwitcherProps) {
-  const cardCount = cards.length;
-  const canCreateMore = cardLimit === null || cardCount < cardLimit;
+  const canCreateMore = cardLimit === null || slotsUsed < cardLimit;
 
   return (
     <div className="flex items-center gap-3 mb-5">
@@ -61,8 +63,14 @@ export default function CardSwitcher({
                   <CreditCard className="w-3.5 h-3.5 flex-shrink-0 opacity-70" />
                 )}
                 <span className="truncate max-w-[9rem]">{label}</span>
+                {card.companyWorkspace && (
+                  <Building2
+                    className="w-3.5 h-3.5 flex-shrink-0 text-brass-400"
+                    aria-label={`Company card, ${card.companyWorkspace.name}`}
+                  />
+                )}
               </button>
-              {cardCount > 1 && (
+              {cards.length > 1 && card.access?.manage !== false && (
                 <button
                   type="button"
                   onClick={() => onDelete(card.id)}
@@ -101,7 +109,7 @@ export default function CardSwitcher({
         )}
       </div>
       <span className="hidden sm:block flex-shrink-0 text-xs text-zinc-600">
-        {cardLimit === null ? cardCount : `${cardCount}/${cardLimit}`} cards
+        {cardLimit === null ? slotsUsed : `${slotsUsed}/${cardLimit}`} cards
       </span>
     </div>
   );

@@ -10,7 +10,7 @@ import {
   Menu,
   X,
   MessageSquare,
-  Users,
+  Building2,
 } from 'lucide-react';
 import { isPaid } from '../../lib/plan';
 import { useAuthStore } from '../../stores/authStore';
@@ -43,7 +43,7 @@ export default function Navbar() {
     ? [
         { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
         { to: '/leads', icon: MessageSquare, label: 'Leads' },
-        { to: '/team', icon: Users, label: 'Team' },
+        { to: '/company', icon: Building2, label: 'Company' },
         { to: '/billing', icon: CreditCard, label: 'Billing' },
         { to: '/settings', icon: Settings, label: 'Settings' },
         ...(user.role === 'admin' ? [{ to: '/admin', icon: Shield, label: 'Admin' }] : []),

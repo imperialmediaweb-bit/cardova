@@ -2,6 +2,7 @@ import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { setUserPlan } from '../plans/cardLimit';
 import { FREE_PLAN_ID } from '../plans/features';
+import { releaseAccount } from '../company/members.service';
 import { StripeService } from '../stripe/stripe.service';
 
 const planName = { select: { id: true, name: true } } as const;
@@ -193,7 +194,10 @@ export class AdminService {
     if (user.role === 'admin') throw new AppError('Cannot delete admin user', 400);
 
     await StripeService.endForDeletedAccount(userId);
-    await prisma.user.delete({ where: { id: userId } });
+    await prisma.$transaction(async (tx) => {
+      await releaseAccount(tx, userId);
+      await tx.user.delete({ where: { id: userId } });
+    });
     return { message: 'User deleted' };
   }
 }

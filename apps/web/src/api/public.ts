@@ -9,7 +9,16 @@ import type {
   SocialLinks,
 } from './card';
 
+/** Look shared by all cards of a company. */
+export interface CardBranding {
+  name: string;
+  logoUrl: string | null;
+  color: string | null;
+  website?: string;
+}
+
 export interface PublicCardData {
+  branding: CardBranding | null;
   username: string;
   displayName: string;
   title: string;

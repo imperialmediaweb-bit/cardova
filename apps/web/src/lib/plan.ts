@@ -6,7 +6,11 @@ export const FEATURE_LABELS = {
   unlimited_ai: 'Unlimited AI writing',
   bio_improve: 'AI bio improvement',
   custom_domain: 'Custom domain',
-  teams: 'Teams',
+  teams: 'Company and employees',
+  multi_admin: 'Multiple administrators',
+  departments: 'Departments',
+  locations: 'Business locations',
+  advanced_permissions: 'Advanced permissions',
   no_badge: 'No Cardova badge',
   white_label: 'White-label',
 } as const;

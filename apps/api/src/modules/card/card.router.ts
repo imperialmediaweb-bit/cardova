@@ -1,20 +1,8 @@
 import { Router } from 'express';
-import multer from 'multer';
 import { CardController } from './card.controller';
 import { asyncHandler } from '../../middleware/asyncHandler';
 import { authMiddleware } from '../../middleware/auth';
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
-  fileFilter: (_req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
-      cb(null, true);
-    } else {
-      cb(new Error('Only image files are allowed'));
-    }
-  },
-});
+import { imageUpload } from '../../middleware/imageUpload';
 
 const router = Router();
 
@@ -30,12 +18,12 @@ router.put('/:cardId', asyncHandler(CardController.updateCard));
 router.delete('/:cardId', asyncHandler(CardController.deleteCard));
 router.post(
   '/:cardId/upload-avatar',
-  upload.single('avatar'),
+  imageUpload.single('avatar'),
   asyncHandler(CardController.uploadAvatar),
 );
 router.post(
   '/:cardId/upload-gallery',
-  upload.single('image'),
+  imageUpload.single('image'),
   asyncHandler(CardController.uploadGalleryImage),
 );
 router.get('/:cardId/qr', asyncHandler(CardController.getQR));

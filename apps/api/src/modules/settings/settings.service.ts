@@ -6,6 +6,7 @@ import { hashToken } from '../../utils/tokenHash';
 import { assertNotDemoAccount } from '../../utils/demoAccounts';
 import { sendVerificationEmail } from '../../utils/email';
 import { serializeSessionUser, sessionUserSelect } from '../auth/sessionUser';
+import { releaseAccount } from '../company/members.service';
 import { StripeService } from '../stripe/stripe.service';
 import { UpdateProfileInput, ChangePasswordInput } from './settings.schema';
 
@@ -86,7 +87,10 @@ export class SettingsService {
 
     await StripeService.endForDeletedAccount(userId);
     // Delete user and all related data (cascades in Prisma)
-    await prisma.user.delete({ where: { id: userId } });
+    await prisma.$transaction(async (tx) => {
+      await releaseAccount(tx, userId);
+      await tx.user.delete({ where: { id: userId } });
+    });
 
     return { message: 'Account deleted successfully' };
   }

@@ -1,7 +1,9 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import type { ClickType, PublicCardData } from '../../api/public';
 import { assetUrl } from '../../config/site';
+import { brandButton } from '../../lib/company';
 import { getActiveSocials } from '../card/cardDisplay';
+import CompanyLogo from '../card/CompanyLogo';
 import type { PublicCardTheme } from './themes';
 
 interface ProfileHeaderProps {
@@ -18,12 +20,17 @@ export default function ProfileHeader({ card, theme: t, onTrack }: ProfileHeader
 
   return (
     <div className="flex flex-col items-center text-center">
+      <CompanyLogo branding={card.branding} />
+
       {/* Avatar */}
       <div className="w-28 h-28 rounded-full overflow-hidden mb-5 ring-4 ring-white/10">
         {imgSrc ? (
           <img src={imgSrc} alt={card.displayName} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-brand-500 text-white text-3xl font-bold">
+          <div
+            className="w-full h-full flex items-center justify-center bg-brand-500 text-white text-3xl font-bold"
+            style={brandButton(card.branding?.color)}
+          >
             {card.displayName.charAt(0).toUpperCase()}
           </div>
         )}
@@ -77,6 +84,7 @@ export default function ProfileHeader({ card, theme: t, onTrack }: ProfileHeader
           href={phone ? `tel:${phone}` : `mailto:${email}`}
           onClick={() => onTrack('contact', phone ? 'phone' : 'email')}
           className={`mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-colors ${t.contactBtn}`}
+          style={brandButton(card.branding?.color)}
         >
           {phone ? <Phone className="w-4 h-4" /> : <Mail className="w-4 h-4" />}
           {phone ? 'Call Me' : 'Contact Me'}

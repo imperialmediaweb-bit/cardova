@@ -8,7 +8,10 @@ import type {
   ServiceItem,
   SocialLinks,
 } from '../../api/card';
+import type { CardBranding } from '../../api/public';
 import { assetUrl } from '../../config/site';
+import { brandButton } from '../../lib/company';
+import CompanyLogo from './CompanyLogo';
 import { externalUrl, getActiveSocials, getLinkIcon, getServiceIcon } from './cardDisplay';
 import { PREVIEW_BACKDROPS, PREVIEW_THEMES } from './previewThemes';
 
@@ -27,6 +30,7 @@ interface CardPreviewProps {
   customLinks?: CustomLink[];
   businessHours?: BusinessHour[];
   gallery?: GalleryItem[];
+  branding?: CardBranding | null;
 }
 
 export default function CardPreview({
@@ -44,6 +48,7 @@ export default function CardPreview({
   customLinks = [],
   businessHours = [],
   gallery = [],
+  branding,
 }: CardPreviewProps) {
   const imgSrc = avatarUrl ? assetUrl(avatarUrl) : null;
   const activeSocials = getActiveSocials(socialLinks);
@@ -60,13 +65,18 @@ export default function CardPreview({
   return (
     <div className={wrapperClass ? `p-6 rounded-3xl ${wrapperClass}` : ''}>
       <div className={`rounded-2xl p-8 max-w-sm mx-auto ${t.card}`}>
+        <CompanyLogo branding={branding} />
+
         {/* Avatar */}
         <div className="flex flex-col items-center text-center">
           <div className="w-24 h-24 rounded-full overflow-hidden bg-zinc-200 mb-4 ring-4 ring-white/10">
             {imgSrc ? (
               <img src={imgSrc} alt={displayName} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-brand-500 text-white text-2xl font-bold">
+              <div
+                className="w-full h-full flex items-center justify-center bg-brand-500 text-white text-2xl font-bold"
+                style={brandButton(branding?.color)}
+              >
                 {displayName?.charAt(0)?.toUpperCase() || '?'}
               </div>
             )}
@@ -114,6 +124,7 @@ export default function CardPreview({
             <a
               href={socialLinks.email ? `mailto:${socialLinks.email}` : `tel:${socialLinks.phone}`}
               className="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-medium text-sm transition-colors"
+              style={brandButton(branding?.color)}
             >
               <Mail className="w-4 h-4" />
               Contact

@@ -42,7 +42,29 @@ export interface GalleryItem {
   caption?: string;
 }
 
+/** What the signed-in person may do with a card; everything on their own cards. */
+export interface CardAccess {
+  manage: boolean;
+  edit: boolean;
+  design: boolean;
+  publish: boolean;
+  analytics: boolean;
+  leads: boolean;
+}
+
+/** The company a card belongs to. */
+export interface CardCompany {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+  primaryColor: string | null;
+  cardTheme: CardTheme | null;
+  applyBranding: boolean;
+}
+
 export interface CardData {
+  access?: CardAccess;
+  companyWorkspace?: CardCompany | null;
   /** Hidden from the public because the plan includes fewer cards. */
   overLimit?: boolean;
   id: string;
@@ -71,8 +93,14 @@ export interface CardData {
   updatedAt: string;
 }
 
+/** A person's cards, with the slots their plan has in use. */
+export interface CardList {
+  data: CardData[];
+  slotsUsed: number;
+}
+
 export const cardApi = {
-  listCards: () => client.get<{ success: boolean; data: CardData[] }>('/card'),
+  listCards: () => client.get<CardList>('/card'),
 
   createCard: (displayName?: string) =>
     client.post<{ success: boolean; data: CardData }>('/card', { displayName }),

@@ -2,6 +2,7 @@ import dns from 'node:dns/promises';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { hasFeature } from '../plans/features';
+import { findAccessibleCard } from './cardAccess';
 
 /** Where customers must point their CNAME. */
 export const CUSTOM_DOMAIN_TARGET = (
@@ -81,11 +82,7 @@ export async function checkDomainDns(
 
 export class DomainService {
   static async verify(userId: string, cardId: string) {
-    const card = await prisma.card.findFirst({
-      where: { id: cardId, userId },
-      include: { user: { select: { plan: true } } },
-    });
-    if (!card) throw new AppError('Card not found', 404);
+    const card = await findAccessibleCard(userId, cardId, 'manage');
     if (!hasFeature(card.user.plan, 'custom_domain')) {
       throw new AppError('Your plan does not include custom domains', 403);
     }

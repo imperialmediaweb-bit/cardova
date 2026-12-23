@@ -16,6 +16,19 @@ router.put('/users/:userId', asyncHandler(AdminController.updateUser));
 router.delete('/users/:userId', asyncHandler(AdminController.deleteUser));
 router.put('/users/:userId/subscription', asyncHandler(AdminController.setSubscriptionRenewal));
 
+router.get('/companies', asyncHandler(AdminController.listCompanies));
+router.get('/companies/:companyId', asyncHandler(AdminController.getCompany));
+router.put('/companies/:companyId', asyncHandler(AdminController.updateCompany));
+router.delete('/companies/:companyId', asyncHandler(AdminController.deleteCompany));
+router.put(
+  '/companies/:companyId/members/:memberId',
+  asyncHandler(AdminController.setEmployeeActive),
+);
+router.delete(
+  '/companies/:companyId/members/:memberId',
+  asyncHandler(AdminController.removeEmployee),
+);
+
 router.get('/plans', asyncHandler(AdminController.listPlans));
 router.post('/plans', asyncHandler(AdminController.createPlan));
 router.put('/plans/:planId', asyncHandler(AdminController.updatePlan));

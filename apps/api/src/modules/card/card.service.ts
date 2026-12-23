@@ -1,141 +1,98 @@
-import { Prisma } from '@prisma/client';
+import { isDeepStrictEqual } from 'node:util';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { applyCardLimit } from '../plans/cardLimit';
 import { hasFeature } from '../plans/features';
-import { RESERVED_USERNAMES, UpdateCardInput } from './card.schema';
+import { CardAccess, findAccessibleCard, listAccessibleCards, serializeCard } from './cardAccess';
+import { createCardInPlan, generateUniqueUsername, withUserCardLock } from './cardSlots';
+import { UpdateCardInput } from './card.schema';
 import { isValidDomain, normalizeDomain } from './domain.service';
 import { dispatchCardWebhook } from '../../utils/webhooks';
 
 const PREMIUM_THEMES = ['neon', 'sunset', 'ocean'];
 
-/** Leaves room for a "-NNN" suffix while staying under the 30-char username limit. */
-const MAX_SLUG_LENGTH = 24;
+/** Themes that need the premium_themes feature. */
+export const isPremiumTheme = (theme: string) => PREMIUM_THEMES.includes(theme);
 
-/**
- * Generates a URL-safe, globally unique username by slugifying the base name
- * and appending a numeric suffix until no collision remains. The result always
- * satisfies updateCardSchema (3–30 chars, not reserved) so later saves succeed.
- */
-async function generateUniqueUsername(
-  base: string,
-  db: Prisma.TransactionClient = prisma,
-): Promise<string> {
-  let slug = base
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, MAX_SLUG_LENGTH)
-    .replace(/-$/, '');
+/** Right needed to change a field; anything not listed is card content ("edit"). */
+const FIELD_ACCESS: Partial<Record<keyof UpdateCardInput, keyof CardAccess>> = {
+  username: 'manage',
+  customDomain: 'manage',
+  webhookUrl: 'manage',
+  webhookEvents: 'manage',
+  theme: 'design',
+  isPublished: 'publish',
+};
 
-  // Too-short slugs ("jo") would fail the 3-char minimum on save.
-  if (slug.length < 3) slug = slug ? `${slug}-card` : 'user';
-
-  let suffix = 0;
-  // Bounded loop: practically resolves within a few iterations.
-  while (suffix < 1000) {
-    const candidate = suffix === 0 ? slug : `${slug}-${suffix}`;
-    const taken =
-      RESERVED_USERNAMES.includes(candidate) ||
-      (await db.card.findUnique({ where: { username: candidate } }));
-    if (!taken) return candidate;
-    suffix++;
+/** Refuses the update when it changes a field the person has no right to. */
+function assertMayChange(card: ReturnType<typeof serializeCard>, data: UpdateCardInput) {
+  for (const [field, value] of Object.entries(data)) {
+    const need = FIELD_ACCESS[field as keyof UpdateCardInput] ?? 'edit';
+    if (value === undefined || card.access[need]) continue;
+    const current = card[field as keyof UpdateCardInput];
+    if (!isDeepStrictEqual(value || null, current || null)) {
+      throw new AppError(
+        `Your company has not given you permission to change this (${field})`,
+        403,
+      );
+    }
   }
-  // Extremely unlikely fallback — guarantees uniqueness via timestamp.
-  return `${slug.slice(0, 16)}-${Date.now()}`;
-}
-
-/**
- * Runs fn in a transaction holding a per-user advisory lock, so concurrent
- * requests cannot bypass the card limit or create duplicate default cards.
- */
-function withUserCardLock<T>(userId: string, fn: (tx: Prisma.TransactionClient) => Promise<T>) {
-  return prisma.$transaction(
-    async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'cards:' + userId}))`;
-      return fn(tx);
-    },
-    // Requests for the same user queue on the lock, so allow them time to take their turn.
-    { maxWait: 10000, timeout: 15000 },
-  );
 }
 
 export class CardService {
-  /** Returns every card owned by the user, creating a default one on first access. */
+  /**
+   * The user's own cards and the company cards assigned to them, creating a
+   * default one on first access so the dashboard is never empty.
+   */
   static async listCards(userId: string) {
-    const cards = await prisma.card.findMany({
-      where: { userId },
-      orderBy: { createdAt: 'asc' },
-    });
+    const cards = await listAccessibleCards(userId);
+    if (cards.length > 0) return cards.map(serializeCard);
 
-    if (cards.length > 0) return cards;
-
-    // First visit: bootstrap a default card so the dashboard is never empty.
-    return withUserCardLock(userId, async (tx) => {
-      const existing = await tx.card.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
-      if (existing.length > 0) return existing;
-
+    await withUserCardLock(userId, async (tx) => {
+      if (await tx.card.findFirst({ where: { userId, companyId: null } })) return;
       const user = await tx.user.findUnique({ where: { id: userId } });
       if (!user) throw new AppError('User not found', 404);
 
       const username = await generateUniqueUsername(user.name, tx);
-      const card = await tx.card.create({
-        data: { userId, username, displayName: user.name },
-      });
-      return [card];
+      await tx.card.create({ data: { userId, username, displayName: user.name } });
+      // The default card is given even when company cards already fill the plan.
+      await applyCardLimit(userId, tx);
     });
+    return (await listAccessibleCards(userId)).map(serializeCard);
+  }
+
+  /** Card slots of the user's plan in use, company cards included. */
+  static async countSlots(userId: string) {
+    return prisma.card.count({ where: { userId } });
   }
 
   /**
    * Returns one card. When cardId is omitted the user's first card is returned
    * (creating it if the account has none yet).
    */
-  static async getCard(userId: string, cardId?: string) {
-    if (!cardId) {
-      const cards = await CardService.listCards(userId);
-      return cards[0];
-    }
-
-    const card = await prisma.card.findFirst({ where: { id: cardId, userId } });
-    if (!card) throw new AppError('Card not found', 404);
-    return card;
+  static async getCard(userId: string, cardId?: string, need?: keyof CardAccess) {
+    if (!cardId) return (await CardService.listCards(userId))[0];
+    return serializeCard(await findAccessibleCard(userId, cardId, need));
   }
 
   /** Creates an additional card, enforcing the plan's card limit. */
   static async createCard(userId: string, displayName?: string) {
-    return withUserCardLock(userId, async (tx) => {
-      const user = await tx.user.findUnique({ where: { id: userId }, include: { plan: true } });
-      if (!user) throw new AppError('User not found', 404);
-
-      const { name: planName, cardLimit } = user.plan;
-      const count = await tx.card.count({ where: { userId } });
-
-      if (cardLimit !== null && count >= cardLimit) {
-        throw new AppError(
-          `The ${planName} plan includes ${cardLimit} ${cardLimit === 1 ? 'card' : 'cards'}. Upgrade to add more.`,
-          403,
-        );
-      }
-
-      const name = displayName?.trim() || user.name;
-      const username = await generateUniqueUsername(name, tx);
-
-      return tx.card.create({
-        data: { userId, username, displayName: name },
-      });
-    });
+    const card = await withUserCardLock(userId, (tx) => createCardInPlan(tx, userId, displayName));
+    return CardService.getCard(userId, card.id);
   }
 
   static async updateCard(userId: string, cardId: string, data: UpdateCardInput) {
-    const card = await prisma.card.findFirst({ where: { id: cardId, userId } });
-    if (!card) throw new AppError('Card not found', 404);
+    const card = await findAccessibleCard(userId, cardId);
+    assertMayChange(serializeCard(card), data);
 
-    if (data.theme && PREMIUM_THEMES.includes(data.theme)) {
-      const user = await prisma.user.findUnique({ where: { id: userId }, include: { plan: true } });
-      if (!user || !hasFeature(user.plan, 'premium_themes')) {
-        throw new AppError('Your plan does not include this theme', 403);
-      }
+    if (data.theme && isPremiumTheme(data.theme) && !hasFeature(card.user.plan, 'premium_themes')) {
+      throw new AppError('Your plan does not include this theme', 403);
+    }
+
+    // Employees do not see the webhook settings, so what they send back is not a change.
+    if (!card.access.manage) {
+      delete data.webhookUrl;
+      delete data.webhookEvents;
     }
 
     if (data.username && data.username !== card.username) {
@@ -186,31 +143,33 @@ export class CardService {
       cardUsername: updated.username,
       updatedAt: updated.updatedAt.toISOString(),
     });
-    return updated;
+    return CardService.getCard(userId, updated.id);
   }
 
-  /** Deletes a card. The account's last remaining card cannot be removed. */
+  /** Deletes a card. The account's last personal card cannot be removed. */
   static async deleteCard(userId: string, cardId: string) {
-    return withUserCardLock(userId, async (tx) => {
-      const card = await tx.card.findFirst({ where: { id: cardId, userId } });
+    const target = await findAccessibleCard(userId, cardId, 'manage');
+    // Company cards sit in the owner's account, whoever deletes them.
+    return withUserCardLock(target.userId, async (tx) => {
+      const card = await tx.card.findUnique({ where: { id: cardId } });
       if (!card) throw new AppError('Card not found', 404);
 
-      const count = await tx.card.count({ where: { userId } });
-      if (count <= 1) {
-        throw new AppError('You must keep at least one card.', 400);
+      if (!card.companyId) {
+        const count = await tx.card.count({ where: { userId, companyId: null } });
+        if (count <= 1) {
+          throw new AppError('You must keep at least one card.', 400);
+        }
       }
 
       await tx.card.delete({ where: { id: card.id } });
       // A hidden card may now fit in the plan.
-      await applyCardLimit(userId, tx);
+      await applyCardLimit(card.userId, tx);
       return { message: 'Card deleted' };
     });
   }
 
   static async updateAvatarUrl(userId: string, cardId: string, avatarUrl: string) {
-    const card = await prisma.card.findFirst({ where: { id: cardId, userId } });
-    if (!card) throw new AppError('Card not found', 404);
-
+    const card = await findAccessibleCard(userId, cardId, 'edit');
     await prisma.card.update({ where: { id: card.id }, data: { avatarUrl } });
     return { avatarUrl };
   }

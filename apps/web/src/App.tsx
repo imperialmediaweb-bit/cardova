@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 const Landing = lazy(() => import('./pages/Landing'));
 const Login = lazy(() => import('./pages/Login'));
@@ -11,7 +11,9 @@ const Settings = lazy(() => import('./pages/Settings'));
 const Billing = lazy(() => import('./pages/Billing'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Leads = lazy(() => import('./pages/Leads'));
-const Team = lazy(() => import('./pages/Team'));
+const Company = lazy(() => import('./pages/Company'));
+const CompanyCard = lazy(() => import('./pages/CompanyCard'));
+const Join = lazy(() => import('./pages/Join'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Directory = lazy(() => import('./pages/Directory'));
@@ -112,13 +114,24 @@ function App() {
           }
         />
         <Route
-          path="/team"
+          path="/company"
           element={
             <ProtectedRoute>
-              <Team />
+              <Company />
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/company/cards/:cardId"
+          element={
+            <ProtectedRoute>
+              <CompanyCard />
+            </ProtectedRoute>
+          }
+        />
+        {/* Earlier address of the company page. */}
+        <Route path="/team" element={<Navigate to="/company" replace />} />
+        <Route path="/join/:token" element={<Join />} />
         <Route
           path="/admin"
           element={

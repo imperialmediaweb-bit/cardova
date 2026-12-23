@@ -20,6 +20,9 @@ export default function ProfileSection({
   onAvatarUploaded,
   onGenerateBio,
 }: ProfileSectionProps) {
+  // Employees keep the address and the company name their company chose.
+  const addressLocked = form.access?.manage === false;
+  const companyName = form.companyWorkspace?.applyBranding ? form.companyWorkspace.name : null;
   const isBusiness = form.cardType === 'business';
 
   return (
@@ -33,6 +36,7 @@ export default function ProfileSection({
       <Input
         label="Username"
         value={form.username}
+        disabled={addressLocked}
         onChange={(e) => updateField('username', e.target.value.toLowerCase())}
         helperText={`${PUBLIC_HOST}/${form.username}`}
       />
@@ -49,7 +53,8 @@ export default function ProfileSection({
       />
       <Input
         label={isBusiness ? 'Business Name' : 'Company'}
-        value={form.company}
+        value={companyName ?? form.company}
+        disabled={!!companyName}
         onChange={(e) => updateField('company', e.target.value)}
         placeholder={isBusiness ? 'e.g. Luminous Digital Agency' : 'e.g. Stripe'}
       />

@@ -25,6 +25,9 @@ export default function IntegrationsSection({
   onApply,
   onSaved,
 }: IntegrationsSectionProps) {
+  const canManage = form.access?.manage !== false;
+  const canEdit = form.access?.edit !== false;
+
   const handleNFCWrite = async () => {
     if (!window.NDEFReader) {
       toast.error('NFC not supported on this device/browser');
@@ -71,30 +74,36 @@ export default function IntegrationsSection({
     <EditorSection
       icon={Zap}
       title="Integrations"
-      subtitle="NFC, webhooks, lead form & more"
+      subtitle={canManage ? 'NFC, webhooks, lead form & more' : 'NFC, email signature & more'}
       defaultOpen={false}
     >
       {/* Lead Form Toggle */}
-      <div className="flex items-center justify-between py-2">
-        <div>
-          <p className="text-sm font-medium text-zinc-200">Lead Capture Form</p>
-          <p className="text-[11px] text-zinc-500">Show a contact form on your public card</p>
+      {canEdit && (
+        <div className="flex items-center justify-between py-2">
+          <div>
+            <p className="text-sm font-medium text-zinc-200">Lead Capture Form</p>
+            <p className="text-[11px] text-zinc-500">Show a contact form on your public card</p>
+          </div>
+          <Toggle
+            label="Lead Capture Form"
+            checked={!!form.leadFormEnabled}
+            onChange={(enabled) => updateField('leadFormEnabled', enabled)}
+          />
         </div>
-        <Toggle
-          label="Lead Capture Form"
-          checked={!!form.leadFormEnabled}
-          onChange={(enabled) => updateField('leadFormEnabled', enabled)}
-        />
-      </div>
+      )}
 
-      <CustomDomainField
-        form={form}
-        updateField={updateField}
-        onApply={onApply}
-        onSaved={onSaved}
-      />
+      {canManage && (
+        <>
+          <CustomDomainField
+            form={form}
+            updateField={updateField}
+            onApply={onApply}
+            onSaved={onSaved}
+          />
 
-      <WebhookFields form={form} updateField={updateField} />
+          <WebhookFields form={form} updateField={updateField} />
+        </>
+      )}
 
       {/* NFC Write */}
       <button
@@ -107,14 +116,16 @@ export default function IntegrationsSection({
       </button>
 
       {/* LinkedIn Import */}
-      <button
-        type="button"
-        onClick={handleLinkedInImport}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#0077B5]/10 hover:bg-[#0077B5]/20 border border-[#0077B5]/30 rounded-xl text-sm font-medium text-[#0077B5] transition-colors"
-      >
-        <Linkedin className="w-4 h-4" />
-        Import from LinkedIn
-      </button>
+      {canEdit && (
+        <button
+          type="button"
+          onClick={handleLinkedInImport}
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#0077B5]/10 hover:bg-[#0077B5]/20 border border-[#0077B5]/30 rounded-xl text-sm font-medium text-[#0077B5] transition-colors"
+        >
+          <Linkedin className="w-4 h-4" />
+          Import from LinkedIn
+        </button>
+      )}
 
       {/* Email Signature */}
       <div className="space-y-2">

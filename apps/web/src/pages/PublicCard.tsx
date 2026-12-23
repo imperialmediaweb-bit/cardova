@@ -133,7 +133,9 @@ export default function PublicCard({ domain }: PublicCardProps) {
               </button>
             </div>
 
-            {card.leadFormEnabled && <LeadForm username={card.username} theme={t} />}
+            {card.leadFormEnabled && (
+              <LeadForm username={card.username} theme={t} color={card.branding?.color} />
+            )}
 
             {/* Powered by Cardova */}
             {card.showBadge && (

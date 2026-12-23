@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import AuthShell, { Field } from './landing/AuthShell';
 import { authApi } from '../api/auth';
 import { getErrorMessage, getFieldErrors } from '../api/errors';
+import { afterLogin } from '../lib/redirect';
 import { useAuthStore } from '../stores/authStore';
 import toast from 'react-hot-toast';
 
@@ -13,6 +14,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { setAuth } = useAuthStore();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -25,7 +27,7 @@ export default function Login() {
       const { accessToken, user } = res.data.data;
       setAuth(user, accessToken);
       toast.success('Welcome back!');
-      navigate('/dashboard');
+      navigate(afterLogin(params));
     } catch (err) {
       const fieldErrors = getFieldErrors(err);
       if (fieldErrors) setErrors(fieldErrors);

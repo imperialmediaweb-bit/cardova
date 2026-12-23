@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { leadsApi } from '../../api/leads';
+import { brandButton } from '../../lib/company';
 import type { PublicCardTheme } from './themes';
 
 const EMPTY_LEAD = { name: '', email: '', phone: '', message: '' };
@@ -11,10 +12,12 @@ const FIELD_CLASS =
 interface LeadFormProps {
   username: string;
   theme: PublicCardTheme;
+  /** Company color for the button, if any. */
+  color?: string | null;
 }
 
 /** Contact form visitors use to leave their details with the card owner. */
-export default function LeadForm({ username, theme: t }: LeadFormProps) {
+export default function LeadForm({ username, theme: t, color }: LeadFormProps) {
   const [lead, setLead] = useState(EMPTY_LEAD);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -95,6 +98,7 @@ export default function LeadForm({ username, theme: t }: LeadFormProps) {
           type="submit"
           disabled={sending}
           className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors ${t.contactBtn} disabled:opacity-50`}
+          style={brandButton(color)}
         >
           {sending ? 'Sending...' : 'Send Message'}
         </button>

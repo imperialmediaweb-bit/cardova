@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, Crown, DollarSign, Eye, Shield, TrendingUp, Users } from 'lucide-react';
 import { adminApi } from '../api/admin';
+import CompaniesPanel from '../components/admin/CompaniesPanel';
 import CouponsPanel from '../components/admin/CouponsPanel';
 import CustomersPanel from '../components/admin/CustomersPanel';
 import PlansPanel from '../components/admin/PlansPanel';
@@ -11,6 +12,7 @@ import Spinner from '../components/ui/Spinner';
 
 const TABS = [
   { id: 'customers', label: 'Customers', Panel: CustomersPanel },
+  { id: 'companies', label: 'Companies', Panel: CompaniesPanel },
   { id: 'plans', label: 'Plans', Panel: PlansPanel },
   { id: 'coupons', label: 'Coupons', Panel: CouponsPanel },
 ];
@@ -131,7 +133,7 @@ export default function Admin() {
           MRR is monthly recurring revenue and ARR is annual, both before discounts.
         </p>
 
-        <div className="flex gap-1 p-1 bg-zinc-900 rounded-xl w-fit mb-6 border border-zinc-800">
+        <div className="flex gap-1 p-1 bg-zinc-900 rounded-xl w-fit max-w-full overflow-x-auto mb-6 border border-zinc-800">
           {TABS.map((item) => (
             <button
               key={item.id}

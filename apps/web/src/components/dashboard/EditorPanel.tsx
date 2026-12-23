@@ -13,6 +13,11 @@ interface EditorPanelProps {
 
 /** Card editor on the left, live preview on the right. */
 export default function EditorPanel({ card, showBadge, onChange, onSaved }: EditorPanelProps) {
+  const company = card.companyWorkspace;
+  const branding = company?.applyBranding
+    ? { name: company.name, logoUrl: company.logoUrl, color: company.primaryColor }
+    : null;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
       {/* Left: Editor (3 cols) */}
@@ -40,11 +45,11 @@ export default function EditorPanel({ card, showBadge, onChange, onSaved }: Edit
           <CardPreview
             displayName={card.displayName}
             title={card.title}
-            company={card.company}
+            company={branding?.name ?? card.company}
             location={card.location}
             bio={card.bio}
             avatarUrl={card.avatarUrl}
-            theme={card.theme}
+            theme={company?.cardTheme ?? card.theme}
             socialLinks={card.socialLinks}
             showBadge={showBadge}
             cardType={card.cardType}
@@ -52,6 +57,7 @@ export default function EditorPanel({ card, showBadge, onChange, onSaved }: Edit
             customLinks={card.customLinks}
             businessHours={card.businessHours}
             gallery={card.gallery}
+            branding={branding}
           />
         </div>
       </div>

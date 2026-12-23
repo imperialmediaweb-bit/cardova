@@ -14,7 +14,7 @@ import Navbar from '../components/layout/Navbar';
 import Button from '../components/ui/Button';
 import Spinner from '../components/ui/Spinner';
 import { analyticsApi } from '../api/analytics';
-import { cardApi, CardData } from '../api/card';
+import { cardApi, CardData, CardList } from '../api/card';
 import { getErrorMessage } from '../api/errors';
 import { authApi } from '../api/auth';
 import { FREE_PLAN_ID, hasFeature, isPaid } from '../lib/plan';
@@ -40,19 +40,21 @@ export default function Dashboard() {
   const [deletingCardId, setDeletingCardId] = useState<string | null>(null);
 
   const {
-    data: cards,
+    data: cardList,
     isLoading: cardsLoading,
     error: cardsError,
   } = useQuery({
     queryKey: ['cards'],
-    queryFn: () => cardApi.listCards().then((res) => res.data.data),
+    queryFn: () => cardApi.listCards().then((res) => res.data),
   });
+  const cards = cardList?.data;
 
+  const canSeeAnalytics = cards?.find((c) => c.id === activeCardId)?.access?.analytics !== false;
   const { data: analyticsData, isLoading: analyticsLoading } = useQuery({
     queryKey: ['analytics', activeCardId],
     queryFn: () => analyticsApi.getViews(activeCardId ?? undefined).then((res) => res.data.data),
     // Wait for a card to be selected; a brand-new account has none yet and would 404.
-    enabled: !!activeCardId,
+    enabled: !!activeCardId && canSeeAnalytics,
   });
 
   // Pick the first card once cards load, and recover if the active card disappears.
@@ -99,8 +101,10 @@ export default function Dashboard() {
   // Keep the cached card list in step with what the server has persisted, so
   // switching away and back never reloads pre-save data into the editor.
   const handleCardSaved = (saved: SavedCardFields) => {
-    queryClient.setQueryData<CardData[]>(['cards'], (old) =>
-      old?.map((c) => (c.id === saved.id ? { ...c, ...saved } : c)),
+    queryClient.setQueryData<CardList>(
+      ['cards'],
+      (old) =>
+        old && { ...old, data: old.data.map((c) => (c.id === saved.id ? { ...c, ...saved } : c)) },
     );
   };
 
@@ -192,7 +196,10 @@ export default function Dashboard() {
     );
   }
 
-  const hiddenCards = cards?.filter((c) => c.overLimit).length ?? 0;
+  const tab = canSeeAnalytics ? activeTab : 'editor';
+  // A company card shows the badge or not by the company's own plan, which its owner manages.
+  const showBadge = !displayCard?.companyWorkspace && !hasFeature(user, 'no_badge');
+  const hiddenCards = cards?.filter((c) => c.overLimit && c.access?.manage !== false).length ?? 0;
   const viewsLast30 = analyticsData?.views?.reduce((sum, v) => sum + v.count, 0) || 0;
 
   return (
@@ -206,6 +213,7 @@ export default function Dashboard() {
         {cards && (
           <CardSwitcher
             cards={cards}
+            slotsUsed={cardList?.slotsUsed ?? cards.length}
             activeCardId={activeCard?.id}
             activeName={displayCard?.displayName}
             cardLimit={user ? user.plan.cardLimit : 1}
@@ -234,18 +242,21 @@ export default function Dashboard() {
               planName={isPaid(user) && user ? user.plan.name : null}
               sharing={sharing}
             />
-            <StatsBar
-              analytics={analyticsData}
-              viewsLast30={viewsLast30}
-              unlimitedAi={hasFeature(user, 'unlimited_ai')}
-              showUpgrade={!isPaid(user)}
-            />
+            {canSeeAnalytics && (
+              <StatsBar
+                analytics={analyticsData}
+                viewsLast30={viewsLast30}
+                unlimitedAi={hasFeature(user, 'unlimited_ai')}
+                showUpgrade={!isPaid(user)}
+              />
+            )}
           </div>
         )}
 
         {/* Welcome / Onboarding Banner */}
         {showWelcome &&
           displayCard &&
+          displayCard.access?.edit !== false &&
           !displayCard.bio &&
           Object.keys(displayCard.socialLinks || {}).length === 0 && (
             <div className="flex items-start gap-3 mb-6 p-4 bg-gradient-to-br from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl">
@@ -265,32 +276,34 @@ export default function Dashboard() {
 
         {/* Tabs */}
         <div className="flex gap-1 p-1 bg-zinc-900 rounded-xl w-fit mb-6 border border-zinc-800">
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                activeTab === id
-                  ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-300'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </button>
-          ))}
+          {TABS.filter(({ id }) => id !== 'analytics' || canSeeAnalytics).map(
+            ({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  tab === id
+                    ? 'bg-zinc-800 text-zinc-100 shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-300'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {label}
+              </button>
+            ),
+          )}
         </div>
 
-        {activeTab === 'editor' && displayCard && (
+        {tab === 'editor' && displayCard && (
           <EditorPanel
             card={displayCard}
-            showBadge={!hasFeature(user, 'no_badge')}
+            showBadge={showBadge}
             onChange={setCardForm}
             onSaved={handleCardSaved}
           />
         )}
 
-        {activeTab === 'analytics' && (
+        {tab === 'analytics' && (
           <AnalyticsPanel
             analytics={analyticsData}
             viewsLast30={viewsLast30}

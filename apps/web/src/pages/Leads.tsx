@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -25,10 +25,14 @@ export default function Leads() {
   const [page, setPage] = useState(1);
   const [cardId, setCardId] = useState<string | null>(null);
 
-  const { data: cards } = useQuery({
+  const { data: cardList } = useQuery({
     queryKey: ['cards'],
-    queryFn: () => cardApi.listCards().then((r) => r.data.data),
+    queryFn: () => cardApi.listCards().then((r) => r.data),
   });
+  const cards = useMemo(
+    () => cardList?.data.filter((card) => card.access?.leads !== false),
+    [cardList],
+  );
 
   // Default to the first card once the list loads.
   useEffect(() => {
@@ -41,11 +45,13 @@ export default function Leads() {
   const { data: statsData } = useQuery({
     queryKey: ['lead-stats', cardId],
     queryFn: () => leadsApi.getStats(cardId ?? undefined).then((r) => r.data.data),
+    enabled: !!cardId,
   });
 
   const { data: leadsData, isLoading } = useQuery({
     queryKey: ['leads', page, cardId],
     queryFn: () => leadsApi.getLeads(page, cardId ?? undefined).then((r) => r.data.data),
+    enabled: !!cardId,
   });
 
   const markReadMutation = useMutation({
