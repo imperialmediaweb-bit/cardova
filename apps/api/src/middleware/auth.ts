@@ -6,7 +6,7 @@ import { AppError } from './errorHandler';
 export interface AuthUser {
   userId: string;
   email: string;
-  isPro: boolean;
+  features: string[];
   aiCreditsUsed: number;
   role: string;
 }
@@ -35,7 +35,13 @@ export const authMiddleware = async (req: Request, _res: Response, next: NextFun
 
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },
-    select: { id: true, email: true, isPro: true, aiCreditsUsed: true, role: true },
+    select: {
+      id: true,
+      email: true,
+      plan: { select: { features: true } },
+      aiCreditsUsed: true,
+      role: true,
+    },
   });
 
   if (!user) {
@@ -45,7 +51,7 @@ export const authMiddleware = async (req: Request, _res: Response, next: NextFun
   req.user = {
     userId: user.id,
     email: user.email,
-    isPro: user.isPro,
+    features: user.plan.features,
     aiCreditsUsed: user.aiCreditsUsed,
     role: user.role,
   };

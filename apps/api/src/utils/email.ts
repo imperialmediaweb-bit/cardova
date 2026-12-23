@@ -135,20 +135,18 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
   );
 }
 
-export async function sendProUpgradeEmail(email: string, name: string): Promise<void> {
+export async function sendUpgradeEmail(
+  email: string,
+  name: string,
+  planName: string,
+): Promise<void> {
   await sendEmail(
     email,
-    "You're now Pro! 🎉",
+    `Welcome to Cardova ${planName}! 🎉`,
     emailTemplate(
-      `You're Pro now, ${name}!`,
+      `You're on ${planName} now, ${name}!`,
       `
-        <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 16px; text-align: center;">Thank you for upgrading! Here's what's unlocked:</p>
-        <div style="background: #f3f4f6; border-radius: 8px; padding: 20px; margin: 0 0 24px;">
-          <p style="color: #374151; font-size: 14px; margin: 0 0 8px;">🎨 All premium themes (Neon, Sunset, Ocean)</p>
-          <p style="color: #374151; font-size: 14px; margin: 0 0 8px;">🤖 Unlimited AI generations</p>
-          <p style="color: #374151; font-size: 14px; margin: 0 0 8px;">✨ AI bio improvement</p>
-          <p style="color: #374151; font-size: 14px; margin: 0;">🚫 No "Powered by Cardova" badge</p>
-        </div>
+        <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 16px; text-align: center;">Thank you for upgrading! Everything in your plan is ready to use. You can change or cancel it anytime from Billing.</p>
         <div style="text-align: center;">
           <a href="${env.CLIENT_URL}/dashboard" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Go to Dashboard</a>
         </div>

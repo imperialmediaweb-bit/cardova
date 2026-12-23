@@ -145,9 +145,9 @@ test('the share link is copied to the clipboard', async () => {
 test('free plan: premium themes and extra cards stay locked', async () => {
   await page.getByRole('button', { name: /^Theme/ }).click();
   await page.getByRole('button', { name: /Neon/ }).click();
-  await expectToast(page, 'This theme requires Pro');
+  await expectToast(page, 'Your plan does not include this theme');
 
-  await expect(page.getByTitle('Pro accounts can create up to 10 cards')).toBeVisible();
+  await expect(page.getByTitle('Upgrade your plan to add more cards')).toBeVisible();
 });
 
 test('the public card shows the saved profile', async () => {
@@ -348,12 +348,12 @@ test('a forgotten password is reset through the emailed link', async () => {
 test('billing shows a clear message when payments are not configured', async () => {
   await page.goto('/billing');
   await expect(page.getByRole('heading', { name: 'Billing & Subscription' })).toBeVisible();
-  await page.getByRole('button', { name: /Get Pro/ }).click();
+  await page.getByRole('button', { name: 'Get Plus' }).click();
   await expect(page.getByRole('status').first()).toBeVisible();
   await expect(page).toHaveURL(/billing/);
 });
 
-test('an admin finds the user and upgrades them to Pro', async () => {
+test('an admin finds the user and moves them to Plus', async () => {
   await page.getByRole('button', { name: 'Logout' }).first().click();
   await expect(page).toHaveURL(/login|\/$/);
   await signIn(page, 'admin@cardova.app', 'Admin123!');
@@ -363,22 +363,52 @@ test('an admin finds the user and upgrades them to Pro', async () => {
   await page.getByRole('button', { name: 'Search' }).click();
   const row = page.getByRole('row').filter({ hasText: user.email });
   await expect(row).toHaveCount(1);
-  await row.getByTitle('Make Pro').click();
+  await row.getByTitle('Change plan').selectOption({ label: 'Plus' });
   await expectToast(page, 'User updated');
-  await expect(row.getByTitle('Remove Pro')).toBeVisible();
+  await expect(row.getByTitle('Change plan')).toHaveValue('plus');
   await page.getByRole('button', { name: 'Logout' }).first().click();
 });
 
-test('as Pro the user creates a second card and uses a Pro theme', async () => {
+test('an admin creates, edits and deactivates a plan', async () => {
+  const planName = `Studio ${Date.now()}`;
+  await signIn(page, 'admin@cardova.app', 'Admin123!');
+  await page.goto('/admin');
+  await page.getByRole('button', { name: 'Plans', exact: true }).click();
+  await page.getByRole('button', { name: 'New plan' }).click();
+  await page.getByLabel('Name', { exact: true }).fill(planName);
+  await page.getByLabel('Monthly price ($)').fill('14.50');
+  await page.getByLabel('Card limit').fill('5');
+  await page.getByLabel('Custom domain').check();
+  await page.getByRole('button', { name: 'Create plan' }).click();
+  const plan = page.getByRole('region', { name: planName });
+  await expect(plan).toContainText('$14.50 / month');
+  await expect(plan).toContainText('Up to 5 cards');
+
+  await plan.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Yearly price ($)').fill('145');
+  await page.getByLabel('Unlimited cards').check();
+  await page.getByRole('button', { name: 'Save plan' }).click();
+  await expect(plan).toContainText('$145 / year');
+  await expect(plan).toContainText('Unlimited cards');
+
+  await plan.getByRole('button', { name: 'Deactivate' }).click();
+  await expect(plan).toContainText('Inactive');
+  await page.goto('/billing');
+  await expect(page.getByRole('region', { name: 'Turbo plan' })).toBeVisible();
+  await expect(page.getByRole('region', { name: `${planName} plan` })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Logout' }).first().click();
+});
+
+test('on Plus the user creates a second card and uses a premium theme', async () => {
   await signIn(page, user.email, user.resetPassword);
   await page.getByRole('button', { name: 'New Card' }).click();
   await expectToast(page, 'New card created!');
 
   await page.getByRole('button', { name: /^Theme/ }).click();
   await page.getByRole('button', { name: /Neon/ }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'This theme requires Pro' })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Your plan does not include this theme' }),
+  ).toHaveCount(0);
   await page.getByRole('button', { name: /^Save/ }).first().click();
   await expectToast(page, /saved/i);
 });

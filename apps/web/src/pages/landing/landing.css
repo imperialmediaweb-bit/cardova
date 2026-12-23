@@ -836,32 +836,66 @@
 /* prices */
 .lb-prices .lb-felt {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
+  min-height: 420px;
+}
+.lb-interval {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border-radius: 6px;
+  background: #151514;
+}
+.lb-interval button {
+  padding: 9px 22px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #d7d3c9;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lb-interval button[aria-pressed='true'] {
+  background: #c9a24d;
+  color: #151208;
 }
 .lb-price {
-  padding: 40px 44px 38px;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 26px 32px;
+}
+.lb-price h3 {
+  margin: 0;
+  font-family: 'Board';
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 .lb-price + .lb-price {
   border-left: 2px solid rgba(242, 239, 231, 0.55);
 }
-.lb-price .lb-row {
-  font-size: clamp(18px, 2vw, 26px);
-}
 .lb-amount {
   font-family: 'Board';
   font-weight: 700;
-  font-size: clamp(54px, 6vw, 80px);
+  font-size: clamp(42px, 3.6vw, 54px);
   line-height: 1;
   margin: 18px 0 8px;
   letter-spacing: 0.02em;
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
 }
 .lb-amount small {
-  font-size: 0.42em;
+  display: block;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 400;
   letter-spacing: 0.12em;
-  margin-left: 10px;
+  text-transform: uppercase;
+  color: #d7d3c9;
 }
 .lb-price ul {
+  flex: 1;
   list-style: none;
   margin: 16px 0 28px;
   padding: 0;
@@ -877,6 +911,16 @@
 .lb-price .lb-btn-brass,
 .lb-price .lb-btn-line {
   width: 100%;
+  text-align: center;
+  justify-content: center;
+}
+.lb .lb-price .lb-btn-brass {
+  color: #151208;
+}
+@media (max-width: 1000px) {
+  .lb-prices .lb-felt {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* faq */

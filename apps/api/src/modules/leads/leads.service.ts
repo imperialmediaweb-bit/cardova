@@ -18,7 +18,7 @@ export class LeadsService {
     data: { name: string; email: string; phone?: string; message?: string },
   ) {
     const card = await prisma.card.findUnique({ where: { username } });
-    if (!card || !card.isPublished || !card.leadFormEnabled) {
+    if (!card || !card.isPublished || card.overLimit || !card.leadFormEnabled) {
       throw new AppError('Card not found or lead form not enabled', 404);
     }
     const lead = await prisma.lead.create({

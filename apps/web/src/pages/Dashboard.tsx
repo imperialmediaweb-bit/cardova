@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart3, CreditCard, LayoutDashboard, Plus, X } from 'lucide-react';
@@ -16,7 +16,8 @@ import Spinner from '../components/ui/Spinner';
 import { analyticsApi } from '../api/analytics';
 import { cardApi, CardData } from '../api/card';
 import { getErrorMessage } from '../api/errors';
-import { stripeApi } from '../api/stripe';
+import { authApi } from '../api/auth';
+import { FREE_PLAN_ID, hasFeature, isPaid } from '../lib/plan';
 import { useCardSharing } from '../hooks/useCardSharing';
 import { useAuthStore } from '../stores/authStore';
 
@@ -30,7 +31,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
 export default function Dashboard() {
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const [activeTab, setActiveTab] = useState<Tab>('editor');
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [cardForm, setCardForm] = useState<CardData | null>(null);
@@ -74,21 +75,26 @@ export default function Dashboard() {
     }
   }, [activeCard]);
 
+  // Back from checkout. Stripe confirms the payment moments later, so check a few times.
   useEffect(() => {
-    if (searchParams.get('upgraded') === 'true') {
-      toast.success("You're now Pro! All features unlocked.");
-      window.history.replaceState({}, '', '/dashboard');
-    }
-  }, [searchParams]);
-
-  const handleUpgrade = async () => {
-    try {
-      const res = await stripeApi.createCheckout('monthly');
-      window.location.href = res.data.data.url;
-    } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to start checkout'));
-    }
-  };
+    if (searchParams.get('upgraded') !== 'true') return;
+    window.history.replaceState({}, '', '/dashboard');
+    toast.success('Payment received. Setting up your plan…');
+    let attempts = 0;
+    const timer = setInterval(async () => {
+      attempts += 1;
+      const account = (await authApi.getMe().catch(() => null))?.data.data;
+      if (account && account.plan.id !== FREE_PLAN_ID) {
+        updateUser(account);
+        queryClient.invalidateQueries({ queryKey: ['cards'] });
+        toast.success(`You're on ${account.plan.name} now!`);
+        clearInterval(timer);
+      } else if (attempts >= 10) {
+        clearInterval(timer);
+      }
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [searchParams, updateUser, queryClient]);
 
   // Keep the cached card list in step with what the server has persisted, so
   // switching away and back never reloads pre-save data into the editor.
@@ -186,7 +192,7 @@ export default function Dashboard() {
     );
   }
 
-  const isPro = !!user?.isPro;
+  const hiddenCards = cards?.filter((c) => c.overLimit).length ?? 0;
   const viewsLast30 = analyticsData?.views?.reduce((sum, v) => sum + v.count, 0) || 0;
 
   return (
@@ -202,7 +208,7 @@ export default function Dashboard() {
             cards={cards}
             activeCardId={activeCard?.id}
             activeName={displayCard?.displayName}
-            isPro={isPro}
+            cardLimit={user ? user.plan.cardLimit : 1}
             creating={creatingCard}
             deletingCardId={deletingCardId}
             onSelect={setActiveCardId}
@@ -211,14 +217,28 @@ export default function Dashboard() {
           />
         )}
 
+        {hiddenCards > 0 && (
+          <p className="mb-5 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-sm text-amber-200">
+            {hiddenCards === 1 ? '1 card is' : `${hiddenCards} cards are`} hidden from the public
+            because your plan includes fewer cards.{' '}
+            <Link to="/billing" className="underline">
+              See plans
+            </Link>
+          </p>
+        )}
+
         {displayCard && (
           <div className="mb-6 lg:mb-8">
-            <CardHeader card={displayCard} isPro={isPro} sharing={sharing} />
+            <CardHeader
+              card={displayCard}
+              planName={isPaid(user) && user ? user.plan.name : null}
+              sharing={sharing}
+            />
             <StatsBar
               analytics={analyticsData}
               viewsLast30={viewsLast30}
-              isPro={isPro}
-              onUpgrade={handleUpgrade}
+              unlimitedAi={hasFeature(user, 'unlimited_ai')}
+              showUpgrade={!isPaid(user)}
             />
           </div>
         )}
@@ -264,7 +284,7 @@ export default function Dashboard() {
         {activeTab === 'editor' && displayCard && (
           <EditorPanel
             card={displayCard}
-            isPro={isPro}
+            showBadge={!hasFeature(user, 'no_badge')}
             onChange={setCardForm}
             onSaved={handleCardSaved}
           />

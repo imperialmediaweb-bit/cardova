@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Users,
 } from 'lucide-react';
+import { isPaid } from '../../lib/plan';
 import { useAuthStore } from '../../stores/authStore';
 import { authApi } from '../../api/auth';
 import Badge from '../ui/Badge';
@@ -61,7 +62,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-1">
             {user ? (
               <>
-                {user.isPro && <Badge variant="pro">Pro</Badge>}
+                {isPaid(user) && <Badge variant="pro">{user.plan.name}</Badge>}
                 {navLinks.map((link) => (
                   <Link
                     key={link.to}
@@ -114,9 +115,9 @@ export default function Navbar() {
           <div className="md:hidden py-3 border-t border-zinc-800">
             {user ? (
               <div className="space-y-1">
-                {user.isPro && (
+                {isPaid(user) && (
                   <div className="px-3 py-2">
-                    <Badge variant="pro">Pro</Badge>
+                    <Badge variant="pro">{user.plan.name}</Badge>
                   </div>
                 )}
                 {navLinks.map((link) => (

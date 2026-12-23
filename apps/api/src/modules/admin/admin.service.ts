@@ -1,19 +1,55 @@
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { setUserPlan } from '../plans/cardLimit';
+import { FREE_PLAN_ID } from '../plans/features';
+import { StripeService } from '../stripe/stripe.service';
+
+const planName = { select: { id: true, name: true } } as const;
+const subscriptionFields = {
+  select: {
+    status: true,
+    interval: true,
+    amount: true,
+    currentPeriodEnd: true,
+    cancelAtPeriodEnd: true,
+  },
+} as const;
+
+/** Recurring revenue in dollars, before discounts. */
+async function getRecurringRevenue() {
+  const groups = await prisma.subscription.groupBy({
+    by: ['interval'],
+    where: { status: 'active' },
+    _sum: { amount: true },
+    _count: true,
+  });
+  const of = (interval: string) => groups.find((g) => g.interval === interval);
+  const monthly = of('month')?._sum.amount ?? 0;
+  const annual = of('year')?._sum.amount ?? 0;
+  const mrr = monthly + annual / 12;
+  return {
+    mrr: Math.round(mrr) / 100,
+    arr: Math.round(mrr * 12) / 100,
+    monthlySubscriptions: of('month')?._count ?? 0,
+    annualSubscriptions: of('year')?._count ?? 0,
+  };
+}
 
 export class AdminService {
   static async getDashboardStats() {
-    const [totalUsers, proUsers, totalCards, totalViews, recentUsers] = await Promise.all([
-      prisma.user.count(),
-      prisma.user.count({ where: { isPro: true } }),
-      prisma.card.count(),
-      prisma.cardView.count(),
-      prisma.user.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 5,
-        select: { id: true, name: true, email: true, isPro: true, createdAt: true },
-      }),
-    ]);
+    const [totalUsers, paidUsers, totalCards, totalViews, recentUsers, recurring] =
+      await Promise.all([
+        prisma.user.count(),
+        prisma.user.count({ where: { planId: { not: FREE_PLAN_ID } } }),
+        prisma.card.count(),
+        prisma.cardView.count(),
+        prisma.user.findMany({
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+          select: { id: true, name: true, email: true, plan: planName, createdAt: true },
+        }),
+        getRecurringRevenue(),
+      ]);
 
     // Revenue from payments
     const revenue = await prisma.payment.aggregate({
@@ -30,10 +66,11 @@ export class AdminService {
 
     return {
       totalUsers,
-      proUsers,
+      paidUsers,
       totalCards,
       totalViews,
       totalRevenue: (revenue._sum.amount || 0) / 100, // cents to dollars
+      ...recurring,
       newUsersLast30,
       recentUsers: recentUsers.map((u) => ({
         ...u,
@@ -63,7 +100,8 @@ export class AdminService {
           name: true,
           email: true,
           role: true,
-          isPro: true,
+          plan: planName,
+          subscription: subscriptionFields,
           emailVerified: true,
           aiCreditsUsed: true,
           createdAt: true,
@@ -94,7 +132,8 @@ export class AdminService {
         name: true,
         email: true,
         role: true,
-        isPro: true,
+        plan: planName,
+        subscription: subscriptionFields,
         emailVerified: true,
         aiCreditsUsed: true,
         stripeCustomerId: true,
@@ -115,22 +154,32 @@ export class AdminService {
     };
   }
 
-  static async updateUser(userId: string, data: { role?: string; isPro?: boolean }) {
+  static async updateUser(userId: string, data: { role?: string; planId?: string }) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new AppError('User not found', 404);
 
+    if (data.planId !== undefined) {
+      if (!(await prisma.plan.findUnique({ where: { id: data.planId } }))) {
+        throw new AppError('Plan not found', 404);
+      }
+      if (await prisma.subscription.findUnique({ where: { userId } })) {
+        throw new AppError(
+          'This customer pays through Stripe. Cancel the subscription first.',
+          409,
+        );
+      }
+      await setUserPlan(userId, data.planId);
+    }
+
     const updated = await prisma.user.update({
       where: { id: userId },
-      data: {
-        ...(data.role !== undefined && { role: data.role }),
-        ...(data.isPro !== undefined && { isPro: data.isPro }),
-      },
+      data: { ...(data.role !== undefined && { role: data.role }) },
       select: {
         id: true,
         name: true,
         email: true,
         role: true,
-        isPro: true,
+        plan: planName,
         createdAt: true,
       },
     });
@@ -143,6 +192,7 @@ export class AdminService {
     if (!user) throw new AppError('User not found', 404);
     if (user.role === 'admin') throw new AppError('Cannot delete admin user', 400);
 
+    await StripeService.endForDeletedAccount(userId);
     await prisma.user.delete({ where: { id: userId } });
     return { message: 'User deleted' };
   }

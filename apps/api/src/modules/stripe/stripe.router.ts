@@ -11,11 +11,13 @@ router.post(
   express.raw({ type: 'application/json' }),
   asyncHandler(StripeController.webhook),
 );
-router.post(
-  '/checkout',
-  asyncHandler(authMiddleware),
-  asyncHandler(StripeController.createCheckout),
-);
-router.post('/portal', asyncHandler(authMiddleware), asyncHandler(StripeController.createPortal));
+
+router.use(asyncHandler(authMiddleware));
+router.get('/subscription', asyncHandler(StripeController.getSubscription));
+router.post('/checkout', asyncHandler(StripeController.createCheckout));
+router.post('/change-plan', asyncHandler(StripeController.changePlan));
+router.post('/cancel', asyncHandler(StripeController.cancel));
+router.post('/resume', asyncHandler(StripeController.resume));
+router.post('/portal', asyncHandler(StripeController.createPortal));
 
 export { router as stripeRouter };

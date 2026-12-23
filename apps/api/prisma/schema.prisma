@@ -18,7 +18,9 @@ model User {
   resetToken       String?
   resetTokenExpiry DateTime?
   role             String    @default("user")
-  isPro            Boolean   @default(false)
+  planId           String    @default("free")
+  plan             Plan      @relation(fields: [planId], references: [id])
+  subscription     Subscription?
   aiCreditsUsed    Int       @default(0)
   stripeCustomerId String?
   createdAt        DateTime  @default(now())
@@ -30,6 +32,49 @@ model User {
   team             Team?     @relation("TeamMembers", fields: [teamId], references: [id])
   ownedTeam        Team?     @relation("TeamOwner")
   teamInvites      TeamInvite[]
+
+  @@index([planId])
+}
+
+/// A subscription plan, managed from the admin panel. Prices are in cents.
+model Plan {
+  id            String   @id
+  name          String
+  description   String   @default("")
+  monthlyPrice  Int      @default(0)
+  annualPrice   Int      @default(0)
+  /// Null means unlimited.
+  cardLimit     Int?
+  /// Keys from src/modules/plans/features.ts.
+  features      String[]
+  /// Inactive plans cannot be bought; existing subscribers keep them.
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  users         User[]
+  subscriptions Subscription[]
+}
+
+/// Copy of the user's live Stripe subscription, kept in sync by webhooks.
+model Subscription {
+  /// Stripe subscription id.
+  id                String   @id
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId            String
+  plan              Plan     @relation(fields: [planId], references: [id])
+  status            String
+  /// "month" or "year".
+  interval          String
+  /// Price per interval in cents, before discounts.
+  amount            Int
+  currentPeriodEnd  DateTime
+  cancelAtPeriodEnd Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([planId])
 }
 
 model RefreshToken {
@@ -65,6 +110,8 @@ model Card {
   webhookUrl    String?
   webhookEvents Json     @default("[]")
   leadFormEnabled Boolean @default(false)
+  /// Above the plan's card limit: kept in the account, not shown publicly.
+  overLimit     Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   views         CardView[]
@@ -117,7 +164,8 @@ model Payment {
   id              String   @id @default(cuid())
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  stripeSessionId String   @unique
+  /// Stripe invoice id (checkout session id for purchases made before plans existed).
+  stripeId        String   @unique
   amount          Int
   type            String
   createdAt       DateTime @default(now())

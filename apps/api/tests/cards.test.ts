@@ -32,8 +32,8 @@ describe('plan limits', () => {
     expect(await prisma.card.count({ where: { userId: user.id } })).toBe(1);
   });
 
-  it('lets a Pro account create up to ten cards and no more', async () => {
-    const user = await createUser({ isPro: true });
+  it('lets a Plus account create up to ten cards and no more', async () => {
+    const user = await createUser({ plan: 'plus' });
     await firstCardId(user.auth);
 
     const results = await Promise.all(
@@ -48,7 +48,7 @@ describe('plan limits', () => {
     expect(await prisma.card.count({ where: { userId: user.id } })).toBe(10);
   });
 
-  it('keeps Pro themes for Pro accounts', async () => {
+  it('keeps premium themes for plans that include them', async () => {
     const free = await createUser();
     const cardId = await firstCardId(free.auth);
     const res = await request(app)
@@ -67,8 +67,8 @@ describe('plan limits', () => {
 
 describe('ownership', () => {
   it("hides another user's card behind 404 on every card route", async () => {
-    const owner = await createUser({ isPro: true });
-    const intruder = await createUser({ isPro: true });
+    const owner = await createUser({ plan: 'plus' });
+    const intruder = await createUser({ plan: 'plus' });
     const cardId = await firstCardId(owner.auth);
     await firstCardId(intruder.auth);
 

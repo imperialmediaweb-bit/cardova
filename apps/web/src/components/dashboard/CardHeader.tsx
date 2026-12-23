@@ -5,12 +5,13 @@ import type { CardSharing } from '../../hooks/useCardSharing';
 
 interface CardHeaderProps {
   card: CardData;
-  isPro: boolean;
+  /** Name of the paid plan, shown as a badge. */
+  planName: string | null;
   sharing: CardSharing;
 }
 
 /** Card name and public address, with the share and download buttons. */
-export default function CardHeader({ card, isPro, sharing }: CardHeaderProps) {
+export default function CardHeader({ card, planName, sharing }: CardHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6">
       <div className="flex-1 min-w-0">
@@ -18,9 +19,9 @@ export default function CardHeader({ card, isPro, sharing }: CardHeaderProps) {
           <h1 className="text-xl lg:text-2xl font-bold text-zinc-100 truncate">
             {card.displayName || 'Your Card'}
           </h1>
-          {isPro && (
+          {planName && (
             <span className="px-2 py-0.5 text-[10px] font-bold bg-brass-500/20 text-brass-400 border border-brass-500/30 rounded-full flex-shrink-0">
-              PRO
+              {planName.toUpperCase()}
             </span>
           )}
         </div>

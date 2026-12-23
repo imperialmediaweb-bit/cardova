@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Card, Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { hasFeature } from '../plans/features';
 import { dispatchCardWebhook } from '../../utils/webhooks';
 
 /** Known traffic sources; anything else is recorded as "direct". */
@@ -28,9 +29,11 @@ const clickSchema = z.object({
   target: z.string().max(300).optional().default(''),
 });
 
-type PublicCard = Card & { user: { name: string; isPro: boolean } };
+type PublicCard = Card & { user: { name: string; plan: { features: string[] } } };
 
-const publicInclude = { user: { select: { name: true, isPro: true } } } as const;
+const publicInclude = {
+  user: { select: { name: true, plan: { select: { features: true } } } },
+} as const;
 
 function serialize(card: PublicCard) {
   return {
@@ -43,15 +46,16 @@ function serialize(card: PublicCard) {
     avatarUrl: card.avatarUrl,
     theme: card.theme,
     socialLinks: card.socialLinks,
-    isPro: card.user.isPro,
+    showBadge: !hasFeature(card.user.plan, 'no_badge'),
     cardType: card.cardType,
     services: card.services,
     customLinks: card.customLinks,
     businessHours: card.businessHours,
     gallery: card.gallery,
     leadFormEnabled: card.leadFormEnabled,
-    // Custom domains are a Pro feature: stop advertising it if the plan lapsed.
-    customDomain: card.domainVerified && card.user.isPro ? card.customDomain : null,
+    // Stop advertising it if the plan lapsed.
+    customDomain:
+      card.domainVerified && hasFeature(card.user.plan, 'custom_domain') ? card.customDomain : null,
   };
 }
 
@@ -91,7 +95,7 @@ export class PublicController {
     const { username } = req.params;
 
     const card = await prisma.card.findUnique({ where: { username }, include: publicInclude });
-    if (!card || !card.isPublished) {
+    if (!card || !card.isPublished || card.overLimit) {
       throw new AppError('Card not found', 404);
     }
 
@@ -111,8 +115,9 @@ export class PublicController {
       where: {
         domainVerified: true,
         isPublished: true,
-        // Pro-only feature: a lapsed plan stops serving the card on its domain.
-        user: { isPro: true },
+        overLimit: false,
+        // A lapsed plan stops serving the card on its domain.
+        user: { plan: { features: { has: 'custom_domain' } } },
         OR: [{ customDomain: host }, { customDomain: `www.${host}` }],
       },
       include: publicInclude,
@@ -131,9 +136,9 @@ export class PublicController {
 
     const card = await prisma.card.findUnique({
       where: { username },
-      select: { id: true, isPublished: true },
+      select: { id: true, isPublished: true, overLimit: true },
     });
-    if (!card || !card.isPublished) throw new AppError('Card not found', 404);
+    if (!card || !card.isPublished || card.overLimit) throw new AppError('Card not found', 404);
 
     const data: Prisma.CardClickUncheckedCreateInput = {
       cardId: card.id,

@@ -58,9 +58,9 @@ export default function Terms() {
               5. Payments and Subscriptions
             </h2>
             <p>
-              Pro features require payment. All payments are processed through Stripe. Prices are in
-              USD. Monthly subscriptions renew automatically. You may cancel at any time. Refunds
-              are available within 14 days of purchase.
+              Paid plans require payment. All payments are processed through Stripe. Prices are in
+              USD. Monthly and yearly subscriptions renew automatically. You may cancel at any time.
+              Refunds are available within 14 days of purchase.
             </p>
           </section>
 

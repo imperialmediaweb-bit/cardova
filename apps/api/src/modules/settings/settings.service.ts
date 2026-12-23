@@ -5,6 +5,8 @@ import { AppError } from '../../middleware/errorHandler';
 import { hashToken } from '../../utils/tokenHash';
 import { assertNotDemoAccount } from '../../utils/demoAccounts';
 import { sendVerificationEmail } from '../../utils/email';
+import { serializeSessionUser, sessionUserSelect } from '../auth/sessionUser';
+import { StripeService } from '../stripe/stripe.service';
 import { UpdateProfileInput, ChangePasswordInput } from './settings.schema';
 
 const SALT_ROUNDS = 12;
@@ -40,14 +42,7 @@ export class SettingsService {
             verifyTokenExpiry,
           }),
       },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        isPro: true,
-        aiCreditsUsed: true,
-        createdAt: true,
-      },
+      select: sessionUserSelect,
     });
 
     if (emailChanged && verifyToken) {
@@ -58,7 +53,7 @@ export class SettingsService {
       );
     }
 
-    return { ...updated, createdAt: updated.createdAt.toISOString() };
+    return serializeSessionUser(updated);
   }
 
   static async changePassword(userId: string, data: ChangePasswordInput) {
@@ -89,6 +84,7 @@ export class SettingsService {
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) throw new AppError('Password is incorrect', 400);
 
+    await StripeService.endForDeletedAccount(userId);
     // Delete user and all related data (cascades in Prisma)
     await prisma.user.delete({ where: { id: userId } });
 

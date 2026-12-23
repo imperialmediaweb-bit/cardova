@@ -1,13 +1,16 @@
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { hasFeature } from '../plans/features';
 
 export class TeamService {
   static async createTeam(userId: string, name: string) {
     const existingTeam = await prisma.team.findUnique({ where: { ownerId: userId } });
     if (existingTeam) throw new AppError('You already own a team', 409);
 
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user?.isPro) throw new AppError('Pro plan required to create teams', 403);
+    const user = await prisma.user.findUnique({ where: { id: userId }, include: { plan: true } });
+    if (!user || !hasFeature(user.plan, 'teams')) {
+      throw new AppError('Your plan does not include teams', 403);
+    }
 
     const team = await prisma.team.create({
       data: { name, ownerId: userId },

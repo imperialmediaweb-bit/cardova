@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { serializeSessionUser, sessionUserSelect } from './sessionUser';
 import { prisma } from '../../config/prisma';
 import { signAccessToken, signRefreshToken } from '../../utils/jwt';
 import { emailQueue } from '../../jobs/emailQueue';
@@ -68,7 +69,10 @@ export class AuthService {
   }
 
   static async login(data: LoginInput) {
-    const user = await prisma.user.findUnique({ where: { email: data.email } });
+    const user = await prisma.user.findUnique({
+      where: { email: data.email },
+      include: { plan: true },
+    });
     if (!user) {
       throw new AppError('Invalid email or password', 401);
     }
@@ -100,22 +104,14 @@ export class AuthService {
     return {
       accessToken,
       refreshToken: refreshTokenValue,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        isPro: user.isPro,
-        aiCreditsUsed: user.aiCreditsUsed,
-        createdAt: user.createdAt.toISOString(),
-      },
+      user: serializeSessionUser(user),
     };
   }
 
   static async refresh(refreshToken: string) {
     const storedToken = await prisma.refreshToken.findUnique({
       where: { token: hashToken(refreshToken) },
-      include: { user: true },
+      include: { user: { include: { plan: true } } },
     });
 
     if (!storedToken || storedToken.expiresAt < new Date()) {
@@ -149,15 +145,7 @@ export class AuthService {
     return {
       accessToken: newAccessToken,
       refreshToken: newRefreshToken,
-      user: {
-        id: storedToken.user.id,
-        email: storedToken.user.email,
-        name: storedToken.user.name,
-        role: storedToken.user.role,
-        isPro: storedToken.user.isPro,
-        aiCreditsUsed: storedToken.user.aiCreditsUsed,
-        createdAt: storedToken.user.createdAt.toISOString(),
-      },
+      user: serializeSessionUser(storedToken.user),
     };
   }
 
@@ -250,24 +238,13 @@ export class AuthService {
   static async getMe(userId: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        isPro: true,
-        aiCreditsUsed: true,
-        createdAt: true,
-      },
+      select: sessionUserSelect,
     });
 
     if (!user) {
       throw new AppError('User not found', 404);
     }
 
-    return {
-      ...user,
-      createdAt: user.createdAt.toISOString(),
-    };
+    return serializeSessionUser(user);
   }
 }

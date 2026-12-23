@@ -1,6 +1,10 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
+import { createPlanSchema, updatePlanSchema } from '../plans/plan.schema';
+import { PlanService } from '../plans/plan.service';
+import { StripeService } from '../stripe/stripe.service';
 import { AdminService } from './admin.service';
+import { CouponService, createCouponSchema } from './coupon.service';
 
 export class AdminController {
   static async getDashboardStats(_req: Request, res: Response) {
@@ -27,7 +31,7 @@ export class AdminController {
     const data = z
       .object({
         role: z.enum(['user', 'admin']).optional(),
-        isPro: z.boolean().optional(),
+        planId: z.string().min(1).max(60).optional(),
       })
       .parse(req.body);
     const user = await AdminService.updateUser(userId, data);
@@ -38,5 +42,38 @@ export class AdminController {
     const { userId } = req.params;
     const result = await AdminService.deleteUser(userId);
     res.json({ success: true, data: result });
+  }
+
+  static async setSubscriptionRenewal(req: Request, res: Response) {
+    const { cancel } = z.object({ cancel: z.boolean() }).parse(req.body);
+    const result = await StripeService.setCancelAtPeriodEnd(req.params.userId, cancel);
+    res.json({ success: true, data: result });
+  }
+
+  static async listPlans(_req: Request, res: Response) {
+    res.json({ success: true, data: await PlanService.listAll() });
+  }
+
+  static async createPlan(req: Request, res: Response) {
+    const plan = await PlanService.create(createPlanSchema.parse(req.body));
+    res.status(201).json({ success: true, data: plan });
+  }
+
+  static async updatePlan(req: Request, res: Response) {
+    const plan = await PlanService.update(req.params.planId, updatePlanSchema.parse(req.body));
+    res.json({ success: true, data: plan });
+  }
+
+  static async listCoupons(_req: Request, res: Response) {
+    res.json({ success: true, data: await CouponService.list() });
+  }
+
+  static async createCoupon(req: Request, res: Response) {
+    const coupon = await CouponService.create(createCouponSchema.parse(req.body));
+    res.status(201).json({ success: true, data: coupon });
+  }
+
+  static async deactivateCoupon(req: Request, res: Response) {
+    res.json({ success: true, data: await CouponService.deactivate(req.params.couponId) });
   }
 }

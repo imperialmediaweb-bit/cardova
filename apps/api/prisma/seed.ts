@@ -8,7 +8,7 @@ async function main() {
 
   const password = await bcrypt.hash('Demo123!', 12);
 
-  // ─── 1. Admin Account (Pro) ───────────────────────────────
+  // ─── 1. Admin Account (Plus) ───────────────────────────────
   const admin = await prisma.user.upsert({
     where: { email: 'admin@cardova.app' },
     update: {},
@@ -18,7 +18,7 @@ async function main() {
       name: 'Cardova Admin',
       emailVerified: true,
       role: 'admin',
-      isPro: true,
+      planId: 'plus',
       aiCreditsUsed: 0,
     },
   });
@@ -55,7 +55,6 @@ async function main() {
       password,
       name: 'Sarah Chen',
       emailVerified: true,
-      isPro: false,
       aiCreditsUsed: 3,
     },
   });
@@ -85,7 +84,7 @@ async function main() {
     });
   }
 
-  // ─── 3. Business Card — Bella Cucina Restaurant (Pro) ─────
+  // ─── 3. Business Card — Bella Cucina Restaurant (Plus) ─────
   const restaurant = await prisma.user.upsert({
     where: { email: 'bella@demo.cardova.app' },
     update: {},
@@ -94,7 +93,7 @@ async function main() {
       password,
       name: 'Marco Rossi',
       emailVerified: true,
-      isPro: true,
+      planId: 'plus',
       aiCreditsUsed: 0,
     },
   });
@@ -178,7 +177,7 @@ async function main() {
     });
   }
 
-  // ─── 4. Business Card — Luminous Digital Agency (Pro) ─────
+  // ─── 4. Business Card — Luminous Digital Agency (Plus) ─────
   const agency = await prisma.user.upsert({
     where: { email: 'luminous@demo.cardova.app' },
     update: {},
@@ -187,7 +186,7 @@ async function main() {
       password,
       name: 'Alex Rivera',
       emailVerified: true,
-      isPro: true,
+      planId: 'plus',
       aiCreditsUsed: 0,
     },
   });
@@ -403,7 +402,7 @@ async function main() {
   console.log('  Demo Accounts (password: Demo123!)');
   console.log('═══════════════════════════════════════');
   console.log('');
-  console.log('  Admin (Pro)');
+  console.log('  Admin (Plus)');
   console.log('     admin@cardova.app / Admin123!');
   console.log('     Card: /admin');
   console.log('');
@@ -411,11 +410,11 @@ async function main() {
   console.log('     sarah@demo.cardova.app');
   console.log('     Card: /sarahchen');
   console.log('');
-  console.log('  Restaurant Business (Pro)');
+  console.log('  Restaurant Business (Plus)');
   console.log('     bella@demo.cardova.app');
   console.log('     Card: /bellacucina');
   console.log('');
-  console.log('  Digital Agency Business (Pro)');
+  console.log('  Digital Agency Business (Plus)');
   console.log('     luminous@demo.cardova.app');
   console.log('     Card: /luminous');
   console.log('');

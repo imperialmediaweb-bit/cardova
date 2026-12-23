@@ -21,7 +21,7 @@ interface CardPreviewProps {
   avatarUrl?: string | null;
   theme: CardTheme;
   socialLinks?: SocialLinks;
-  isPro?: boolean;
+  showBadge?: boolean;
   cardType?: CardType;
   services?: ServiceItem[];
   customLinks?: CustomLink[];
@@ -38,7 +38,7 @@ export default function CardPreview({
   avatarUrl,
   theme,
   socialLinks = {},
-  isPro = false,
+  showBadge = true,
   cardType = 'personal',
   services = [],
   customLinks = [],
@@ -223,7 +223,7 @@ export default function CardPreview({
         )}
 
         {/* Powered by Cardova */}
-        {!isPro && <p className={`mt-6 text-xs text-center ${t.badge}`}>Powered by Cardova</p>}
+        {showBadge && <p className={`mt-6 text-xs text-center ${t.badge}`}>Powered by Cardova</p>}
       </div>
     </div>
   );

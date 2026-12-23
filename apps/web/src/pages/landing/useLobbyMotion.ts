@@ -228,21 +228,6 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
         stagger: 0.09,
         scrollTrigger: { trigger: '.lb-plaques', start: 'top 85%' },
       });
-
-      // 8. The Pro price counts up to its real value.
-      gsap.utils.toArray<HTMLElement>('[data-count]').forEach((n) => {
-        const target = Number(n.dataset.count);
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: target,
-          duration: 1.4,
-          ease: 'power3.out',
-          onUpdate: () => {
-            n.textContent = `$${obj.v.toFixed(2)}`;
-          },
-          scrollTrigger: { trigger: n, start: 'top 85%' },
-        });
-      });
     }, el);
 
     // Pointer effects: board tilt and moving brass sheen; magnetic buttons.

@@ -64,13 +64,13 @@ describe('leads', () => {
 });
 
 describe('teams', () => {
-  it('requires Pro to create a team', async () => {
+  it('requires a plan with teams to create a team', async () => {
     const free = await createUser();
     await request(app).post('/api/team').set(free.auth).send({ name: 'Crew' }).expect(403);
   });
 
   it('adds a member only after they accept, and gives no hint about unknown emails', async () => {
-    const owner = await createUser({ isPro: true });
+    const owner = await createUser({ plan: 'plus' });
     const invitee = await createUser();
     await request(app).post('/api/team').set(owner.auth).send({ name: 'Crew' }).expect(201);
 
@@ -107,7 +107,7 @@ describe('teams', () => {
   });
 
   it("does not let someone accept another user's invitation", async () => {
-    const owner = await createUser({ isPro: true });
+    const owner = await createUser({ plan: 'plus' });
     const invitee = await createUser();
     const stranger = await createUser();
     await request(app).post('/api/team').set(owner.auth).send({ name: 'Private' }).expect(201);
@@ -124,7 +124,7 @@ describe('teams', () => {
   });
 
   it('ignores attempts to raise the member limit', async () => {
-    const owner = await createUser({ isPro: true });
+    const owner = await createUser({ plan: 'plus' });
     await request(app).post('/api/team').set(owner.auth).send({ name: 'Limited' }).expect(201);
     await request(app).put('/api/team').set(owner.auth).send({ maxCards: 100 });
     const team = await prisma.team.findUniqueOrThrow({ where: { ownerId: owner.id } });

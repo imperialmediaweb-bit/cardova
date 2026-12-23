@@ -1,25 +1,24 @@
-import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import BrandMark from '../components/brand/BrandMark';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { QrCode, Nfc, Link2, Mail, ArrowRight } from 'lucide-react';
 import QRCode from 'qrcode';
 import gsap from 'gsap';
-import toast from 'react-hot-toast';
 import CardPreview from '../components/card/CardPreview';
-import { stripeApi } from '../api/stripe';
-import { getErrorMessage } from '../api/errors';
 import { useAuthStore } from '../stores/authStore';
 import { PUBLIC_HOST } from '../config/site';
+import { Board, Row } from './landing/board';
 import Pressed from './landing/Pressed';
+import Prices from './landing/Prices';
 import { useLobbyMotion } from './landing/useLobbyMotion';
 import './landing/landing.css';
 
 /* The live demo accounts created at startup (apps/api/src/index.ts). */
 const tenants = [
   { name: 'Sarah Chen', kind: 'Personal · Free', username: 'sarahchen' },
-  { name: 'Bella Cucina', kind: 'Business · Pro', username: 'bellacucina' },
-  { name: 'Luminous', kind: 'Business · Pro', username: 'luminous' },
+  { name: 'Bella Cucina', kind: 'Business · Plus', username: 'bellacucina' },
+  { name: 'Luminous', kind: 'Business · Plus', username: 'luminous' },
 ];
 
 /* Bella Cucina's real demo card, shown on the phone. */
@@ -32,7 +31,7 @@ const bella = {
   avatarUrl: null,
   theme: 'sunset' as const,
   cardType: 'business' as const,
-  isPro: true,
+  showBadge: false,
   username: 'bellacucina',
   services: [
     {
@@ -81,20 +80,20 @@ const faqs = [
     a: 'Yes. You get a fully functional digital card with custom username, social links, QR code, analytics, bio templates, and 10 AI bio generations — completely free, forever.',
   },
   {
-    q: 'What do I get with Pro?',
-    a: 'Pro unlocks up to 10 cards, your own custom domain, teams, unlimited AI bio generations, AI bio improvement, 6 premium themes (including Neon, Sunset, Ocean), and removes the "Powered by Cardova" badge from your card.',
+    q: 'What do I get with a paid plan?',
+    a: 'More cards, your own custom domain, teams, unlimited AI writing, AI bio improvement, the premium themes (Neon, Sunset, Ocean), and no "Powered by Cardova" badge on your card.',
   },
   {
     q: 'Can I use my own domain?',
-    a: 'Yes, on Pro. Point a CNAME record for your domain to cardova.net, verify it from the card editor, and your domain opens your card. Every card is also available at cardova.net/username.',
+    a: 'Yes, on any paid plan. Point a CNAME record for your domain to cardova.net, verify it from the card editor, and your domain opens your card. Every card is also available at cardova.net/username.',
   },
   {
     q: 'Can I have multiple cards?',
-    a: 'Free accounts include one card. Pro accounts can create up to 10 cards — for example a personal card and one for each business — each with its own link, QR code, analytics and leads.',
+    a: 'The Free plan includes one card. Plus goes up to 10, Turbo up to 30, and Business has no limit — for example a personal card and one for each business — each with its own link, QR code, analytics and leads.',
   },
   {
-    q: 'Can I cancel Pro anytime?',
-    a: 'Monthly plans can be cancelled anytime from your Stripe billing portal.',
+    q: 'Can I change or cancel my plan?',
+    a: 'Yes. Upgrade, downgrade or cancel anytime from the Billing page. A cancelled plan stays active until the end of the period you paid for.',
   },
   {
     q: 'Is my data safe?',
@@ -133,46 +132,6 @@ function slugFor(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourname';
 }
 
-function Board({
-  children,
-  className = '',
-  flip = true,
-}: {
-  children: ReactNode;
-  className?: string;
-  flip?: boolean;
-}) {
-  return (
-    <div className={`lb-frame ${className}`} {...(flip ? { 'data-board': '' } : {})}>
-      <span className="lb-rivet tl" />
-      <span className="lb-rivet tr" />
-      <span className="lb-rivet bl" />
-      <span className="lb-rivet br" />
-      <div className="lb-felt">{children}</div>
-    </div>
-  );
-}
-
-function Row({
-  left,
-  right,
-  dim,
-  flap = true,
-}: {
-  left: ReactNode;
-  right: ReactNode;
-  dim?: boolean;
-  flap?: boolean;
-}) {
-  return (
-    <div className={`lb-row ${dim ? 'dim' : ''}`}>
-      <span {...(flap && typeof left === 'string' ? { 'data-flap': '' } : {})}>{left}</span>
-      <span className="lb-lead" />
-      <span {...(flap && typeof right === 'string' ? { 'data-flap': '' } : {})}>{right}</span>
-    </div>
-  );
-}
-
 function NameForm({ id, cta }: { id: string; cta: string }) {
   const navigate = useNavigate();
   const [value, setValue] = useState('');
@@ -208,7 +167,6 @@ export default function Landing() {
   const root = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
   const { user } = useAuthStore();
-  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [qr, setQr] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -254,19 +212,6 @@ export default function Landing() {
       ease: 'expo.out',
     });
   }, [name.length]);
-
-  const handleGetPro = async () => {
-    if (!user) {
-      navigate('/register');
-      return;
-    }
-    try {
-      const res = await stripeApi.createCheckout('monthly');
-      window.location.href = res.data.data.url;
-    } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to start checkout'));
-    }
-  };
 
   const strip = [
     'Share',
@@ -385,7 +330,7 @@ export default function Landing() {
             <Pressed text="Already on the board" />
           </h2>
           <p className="lb-lede">
-            Three live cards you can open right now: a personal card on the Free plan and two Pro
+            Three live cards you can open right now: a personal card on the Free plan and two Plus
             business cards.
           </p>
           <Board>
@@ -556,7 +501,7 @@ export default function Landing() {
             <div className="lb-plaque" data-magnet="0.12">
               <Link2 aria-hidden="true" />
               <h3>Short link</h3>
-              <p>{PUBLIC_HOST}/yourname, or your own domain on Pro.</p>
+              <p>{PUBLIC_HOST}/yourname, or your own domain on a paid plan.</p>
             </div>
             <div className="lb-plaque" data-magnet="0.12">
               <Mail aria-hidden="true" />
@@ -566,49 +511,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Prices */}
-        <section className="lb-sec lb-prices" id="pricing">
-          <h2 className="lb-h2">
-            <Pressed text="Start free, go Pro" />
-          </h2>
-          <p className="lb-lede">
-            One card costs nothing. Pro is a monthly plan you can cancel anytime.
-          </p>
-          <Board>
-            <div className="lb-price">
-              <Row left="Free" right="1 card" />
-              <div className="lb-amount">$0</div>
-              <ul>
-                <li>Personal or business card</li>
-                <li>QR, NFC and link sharing</li>
-                <li>Lead form and analytics</li>
-              </ul>
-              <Link to="/register" className="lb-btn-line">
-                Start free
-              </Link>
-            </div>
-            <div className="lb-price">
-              <Row left="Pro" right="Up to 10 cards" />
-              <div className="lb-amount">
-                <span data-count="4.99">$4.99</span>
-                <small>per month</small>
-              </div>
-              <ul>
-                <li>Premium themes</li>
-                <li>Custom domain and teams</li>
-                <li>Unlimited AI writing</li>
-              </ul>
-              <button
-                type="button"
-                onClick={handleGetPro}
-                className="lb-btn-brass"
-                data-magnet="0.15"
-              >
-                Get Pro
-              </button>
-            </div>
-          </Board>
-        </section>
+        <Prices />
 
         {/* Questions */}
         <section className="lb-sec lb-faq">

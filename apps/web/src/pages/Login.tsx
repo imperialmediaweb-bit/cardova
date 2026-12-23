@@ -119,14 +119,14 @@ const DEMO_ACCOUNTS = [
   {
     name: 'Bella Cucina',
     kind: 'Restaurant',
-    plan: 'Pro',
+    plan: 'Plus',
     email: 'bella@demo.cardova.app',
     password: 'Demo123!',
   },
   {
     name: 'Luminous Digital',
     kind: 'Agency',
-    plan: 'Pro',
+    plan: 'Plus',
     email: 'luminous@demo.cardova.app',
     password: 'Demo123!',
   },

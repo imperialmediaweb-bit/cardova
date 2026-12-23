@@ -14,7 +14,6 @@ export default defineConfig({
       JWT_REFRESH_SECRET: 'test-refresh-secret-0123456789',
       STRIPE_SECRET_KEY: 'sk_test_cardova_suite',
       STRIPE_WEBHOOK_SECRET: 'whsec_cardova_suite',
-      STRIPE_MONTHLY_PRICE_ID: 'price_monthly_suite',
       CLIENT_URL: 'http://localhost:5173',
       STORAGE_PATH: '/tmp/cardova-test-uploads',
     },

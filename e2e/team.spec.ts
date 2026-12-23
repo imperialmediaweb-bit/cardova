@@ -11,7 +11,9 @@ async function signIn(page: Page, account: { email: string; password: string }) 
   await expect(page).toHaveURL(/dashboard/);
 }
 
-test('a Pro owner invites a member who accepts, then the team is removed', async ({ browser }) => {
+test('an owner on Plus invites a member who accepts, then the team is removed', async ({
+  browser,
+}) => {
   const ownerPage = await (await browser.newContext()).newPage();
   const memberPage = await (await browser.newContext()).newPage();
   acceptDialogs(ownerPage);

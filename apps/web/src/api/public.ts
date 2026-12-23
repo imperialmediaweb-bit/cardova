@@ -20,7 +20,7 @@ export interface PublicCardData {
   theme: CardTheme;
   socialLinks: SocialLinks;
   leadFormEnabled: boolean;
-  isPro: boolean;
+  showBadge: boolean;
   cardType: CardType;
   services: ServiceItem[];
   customLinks: CustomLink[];

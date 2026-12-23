@@ -1,40 +1,127 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Crown, Check, Sparkles, CreditCard } from 'lucide-react';
-import Navbar from '../components/layout/Navbar';
-import Button from '../components/ui/Button';
-import { stripeApi } from '../api/stripe';
-import { getErrorMessage } from '../api/errors';
-import { useAuthStore } from '../stores/authStore';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { authApi } from '../api/auth';
+import { getErrorMessage } from '../api/errors';
+import { Plan, planPrice } from '../api/plans';
+import { stripeApi } from '../api/stripe';
+import CurrentPlan from '../components/billing/CurrentPlan';
+import IntervalToggle from '../components/billing/IntervalToggle';
+import PlanCard from '../components/billing/PlanCard';
+import Navbar from '../components/layout/Navbar';
+import Spinner from '../components/ui/Spinner';
+import { usePlans } from '../hooks/usePlans';
+import { BillingInterval, formatPrice, FREE_PLAN_ID, isPaid } from '../lib/plan';
+import { useAuthStore } from '../stores/authStore';
+
+const FAQ = [
+  {
+    q: 'Can I change my plan later?',
+    a: 'Yes. When you upgrade, you pay only the difference for the rest of the period. When you downgrade, the unused part is credited to your next invoice.',
+  },
+  {
+    q: 'Can I cancel my subscription?',
+    a: 'Yes, at any time from this page. Your plan stays active until the end of the period you paid for.',
+  },
+  {
+    q: 'What happens to my cards if I go back to Free?',
+    a: 'Nothing is deleted. Your oldest card stays online and the others are hidden until you upgrade again.',
+  },
+  {
+    q: 'What payment methods do you accept?',
+    a: 'We accept all major credit cards, debit cards, and Apple Pay / Google Pay through Stripe.',
+  },
+  {
+    q: 'Can I get a refund?',
+    a: 'Yes, we offer a 14-day money-back guarantee. Contact us at support@cardova.app.',
+  },
+];
 
 export default function Billing() {
-  const { user } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
+  const queryClient = useQueryClient();
+  const [interval, setInterval] = useState<BillingInterval>('month');
+  const [busy, setBusy] = useState<string | null>(null);
+  const { data: plans, isLoading } = usePlans();
+  const { data: billing } = useQuery({
+    queryKey: ['subscription'],
+    queryFn: () => stripeApi.getSubscription().then((r) => r.data.data),
+  });
+  const subscription = billing?.subscription;
 
-  const handleUpgrade = async () => {
+  /** Runs one billing action, then reloads the account so every page shows the new plan. */
+  const run = async (
+    key: string,
+    action: () => Promise<{ data: { data: { message: string } } }>,
+  ) => {
+    setBusy(key);
     try {
-      const res = await stripeApi.createCheckout('monthly');
-      window.location.href = res.data.data.url;
+      const res = await action();
+      updateUser((await authApi.getMe()).data.data);
+      queryClient.invalidateQueries({ queryKey: ['subscription'] });
+      queryClient.invalidateQueries({ queryKey: ['cards'] });
+      toast.success(res.data.data.message);
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to start checkout'));
+      toast.error(getErrorMessage(err, 'Something went wrong. Please try again.'));
+    } finally {
+      setBusy(null);
     }
   };
 
-  const proFeatures = [
-    'All 6 premium themes',
-    'Unlimited AI generations',
-    'AI bio improvement',
-    'No "Powered by Cardova" badge',
-    'Priority support',
-    'All future features',
-  ];
+  const openStripe = async (
+    key: string,
+    getUrl: () => Promise<{ data: { data: { url: string } } }>,
+  ) => {
+    setBusy(key);
+    try {
+      window.location.href = (await getUrl()).data.data.url;
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to open Stripe'));
+      setBusy(null);
+    }
+  };
 
-  const freeFeatures = [
-    '3 free themes',
-    '10 AI credits',
-    'QR code & vCard export',
-    'Business card features',
-    'Analytics tracking',
-  ];
+  const handleCancel = () => {
+    if (
+      !window.confirm('Cancel your subscription? Your plan stays active until the period ends.')
+    ) {
+      return;
+    }
+    run('cancel', stripeApi.cancel);
+  };
+
+  const monthlyValue = (amount: number, per: BillingInterval) =>
+    per === 'year' ? amount / 12 : amount;
+  const isUpgrade = (plan: Plan) =>
+    !subscription ||
+    monthlyValue(planPrice(plan, interval), interval) >
+      monthlyValue(subscription.amount, subscription.interval);
+
+  const handleSelect = (plan: Plan) => {
+    if (plan.id === FREE_PLAN_ID) return handleCancel();
+    if (!subscription) {
+      return openStripe(plan.id, () => stripeApi.createCheckout(plan.id, interval));
+    }
+    const price = `${formatPrice(planPrice(plan, interval))} per ${interval}`;
+    const effect = isUpgrade(plan)
+      ? 'The difference for the current period is charged now.'
+      : 'The unused part of your current plan is credited to your next invoice.';
+    if (!window.confirm(`Switch to ${plan.name} for ${price}? ${effect}`)) return;
+    run(plan.id, () => stripeApi.changePlan(plan.id, interval));
+  };
+
+  const isCurrent = (plan: Plan) =>
+    plan.id === user?.plan.id && (!subscription || subscription.interval === interval);
+
+  const actionFor = (plan: Plan) => {
+    if (plan.id === FREE_PLAN_ID) {
+      return subscription && !subscription.cancelAtPeriodEnd ? 'Go back to Free' : undefined;
+    }
+    if (!subscription) return `Get ${plan.name}`;
+    if (plan.id === subscription.planId) return `Switch to ${interval}ly`;
+    return isUpgrade(plan) ? `Upgrade to ${plan.name}` : `Downgrade to ${plan.name}`;
+  };
 
   return (
     <>
@@ -43,126 +130,53 @@ export default function Billing() {
       </Helmet>
       <Navbar />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100 mb-2">
           Billing & Subscription
         </h1>
         <p className="text-zinc-400 mb-8">Manage your plan</p>
 
-        {/* Current Plan */}
-        <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 mb-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                  user?.isPro ? 'bg-gradient-to-br from-brass-300 to-brass-600' : 'bg-zinc-800'
-                }`}
-              >
-                {user?.isPro ? (
-                  <Crown className="w-6 h-6 text-white" />
-                ) : (
-                  <CreditCard className="w-6 h-6 text-zinc-400" />
-                )}
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold text-zinc-100">
-                  {user?.isPro ? 'Pro Plan' : 'Free Plan'}
-                </h2>
-                <p className="text-sm text-zinc-500">
-                  {user?.isPro ? 'All features unlocked' : 'Upgrade to unlock all features'}
-                </p>
-              </div>
-            </div>
-            {user?.isPro && (
-              <div className="flex items-center gap-3">
-                <span className="px-3 py-1 bg-brass-500/20 text-brass-400 text-sm font-medium rounded-full">
-                  Active
-                </span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={async () => {
-                    try {
-                      const res = await stripeApi.createPortal();
-                      window.location.href = res.data.data.url;
-                    } catch {
-                      toast.error('Unable to open billing portal. Contact support.');
-                    }
-                  }}
-                >
-                  Manage Subscription
-                </Button>
-              </div>
-            )}
-          </div>
+        {user && (
+          <CurrentPlan
+            user={user}
+            paid={isPaid(user)}
+            cardCount={billing?.cardCount}
+            subscription={subscription}
+            busy={busy === 'cancel' || busy === 'resume'}
+            onManagePayment={() => openStripe('portal', stripeApi.createPortal)}
+            onCancel={handleCancel}
+            onResume={() => run('resume', stripeApi.resume)}
+          />
+        )}
+
+        <div className="mb-6">
+          <IntervalToggle value={interval} onChange={setInterval} />
         </div>
 
-        {!user?.isPro && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            {/* Free */}
-            <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6">
-              <h3 className="text-lg font-semibold text-zinc-200 mb-1">Free</h3>
-              <p className="text-3xl font-bold text-zinc-100 mb-6">$0</p>
-              <ul className="space-y-3 mb-6">
-                {freeFeatures.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-sm text-zinc-400">
-                    <Check className="w-4 h-4 text-zinc-600 flex-shrink-0" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Button variant="secondary" className="w-full" disabled>
-                Current Plan
-              </Button>
-            </div>
-
-            {/* Pro */}
-            <div className="bg-zinc-900/50 border-2 border-brass-500/50 rounded-2xl p-6 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <span className="px-3 py-1 bg-brass-400 text-zinc-950 text-xs font-bold rounded-full flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
-                  RECOMMENDED
-                </span>
-              </div>
-              <h3 className="text-lg font-semibold text-zinc-200 mb-1">Pro</h3>
-              <div className="flex items-baseline gap-2 mb-6">
-                <p className="text-3xl font-bold text-zinc-100">$4.99</p>
-                <span className="text-zinc-500 text-sm">per month</span>
-              </div>
-              <ul className="space-y-3 mb-6">
-                {proFeatures.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-sm text-zinc-300">
-                    <Check className="w-4 h-4 text-brass-400 flex-shrink-0" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Button onClick={handleUpgrade} className="w-full">
-                <Crown className="w-4 h-4 mr-2" />
-                Get Pro — $4.99/month
-              </Button>
-            </div>
+        {isLoading ? (
+          <Spinner size="lg" className="py-12" />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+            {plans
+              ?.filter((plan) => plan.id === FREE_PLAN_ID || planPrice(plan, interval) > 0)
+              .map((plan) => (
+                <PlanCard
+                  key={plan.id}
+                  plan={plan}
+                  interval={interval}
+                  isCurrent={isCurrent(plan)}
+                  action={actionFor(plan)}
+                  busy={busy === plan.id}
+                  onSelect={() => handleSelect(plan)}
+                />
+              ))}
           </div>
         )}
 
-        {/* FAQ */}
         <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6">
           <h3 className="text-lg font-semibold text-zinc-100 mb-4">Frequently Asked Questions</h3>
           <div className="space-y-4">
-            {[
-              {
-                q: 'Can I cancel my subscription?',
-                a: 'Yes, you can cancel your monthly subscription at any time. Your Pro features will remain active until the end of the billing period.',
-              },
-              {
-                q: 'What payment methods do you accept?',
-                a: 'We accept all major credit cards, debit cards, and Apple Pay / Google Pay through Stripe.',
-              },
-              {
-                q: 'Can I get a refund?',
-                a: 'Yes, we offer a 14-day money-back guarantee. Contact us at support@cardova.app.',
-              },
-            ].map((item) => (
+            {FAQ.map((item) => (
               <div key={item.q}>
                 <h4 className="text-sm font-medium text-zinc-300 mb-1">{item.q}</h4>
                 <p className="text-sm text-zinc-500">{item.a}</p>

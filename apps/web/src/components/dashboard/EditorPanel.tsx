@@ -6,13 +6,13 @@ import type { SavedCardFields } from '../card/editor/types';
 
 interface EditorPanelProps {
   card: CardData;
-  isPro: boolean;
+  showBadge: boolean;
   onChange: (card: CardData) => void;
   onSaved: (saved: SavedCardFields) => void;
 }
 
 /** Card editor on the left, live preview on the right. */
-export default function EditorPanel({ card, isPro, onChange, onSaved }: EditorPanelProps) {
+export default function EditorPanel({ card, showBadge, onChange, onSaved }: EditorPanelProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
       {/* Left: Editor (3 cols) */}
@@ -46,7 +46,7 @@ export default function EditorPanel({ card, isPro, onChange, onSaved }: EditorPa
             avatarUrl={card.avatarUrl}
             theme={card.theme}
             socialLinks={card.socialLinks}
-            isPro={isPro}
+            showBadge={showBadge}
             cardType={card.cardType}
             services={card.services}
             customLinks={card.customLinks}

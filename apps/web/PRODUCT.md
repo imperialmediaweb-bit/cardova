@@ -31,7 +31,7 @@ One card that is both a contact (vCard download, QR, NFC) and a small business p
 
 ## Capabilities and Constraints
 
-- Plans: Free (1 card, basic themes) and Pro ($4.99/month: up to 10 cards, premium themes, custom domain, teams, unlimited AI). Prices come from the current code and must not be changed by design work.
+- Plans: Free (1 card), Plus ($9.99/month, 10 cards), Turbo ($29.99/month, 30 cards) and Business ($49.99/month, unlimited cards), also sold yearly. They are edited in the admin panel and read from the API, so design work must not hard-code them.
 - Features: personal and business card modes, themes, avatar and gallery uploads, QR PNG download, vCard download, NFC write, email signature, AI bio and business setup (Anthropic / OpenAI when configured), lead capture form, leads inbox, analytics (sources, link clicks), public directory, teams, custom domain, admin panel.
 - Stack: React 18 + Vite + Tailwind front end, Express + Prisma API, single Railway service.
 - The login page shows the three demo accounts (sarah@, bella@, luminous@demo.cardova.app, password Demo123!) and must keep doing so; the admin account is not shown.
@@ -43,7 +43,7 @@ One card that is both a contact (vCard download, QR, NFC) and a small business p
 
 ## Evidence on Hand
 
-- Real demo cards: Sarah (Free), Bella and Luminous (Pro), created at startup.
+- Real demo cards: Sarah (Free), Bella and Luminous (Plus), created at startup.
 - No paying customers yet: no testimonials, customer logos, user counts or revenue may be invented.
 
 ## Product Principles

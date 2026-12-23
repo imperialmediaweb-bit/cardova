@@ -22,7 +22,8 @@ async function isVerifiedCustomDomain(host: string): Promise<boolean> {
       where: {
         domainVerified: true,
         isPublished: true,
-        user: { isPro: true },
+        overLimit: false,
+        user: { plan: { features: { has: 'custom_domain' } } },
         OR: [{ customDomain: bare }, { customDomain: `www.${bare}` }],
       },
       select: { id: true },

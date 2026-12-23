@@ -2,20 +2,17 @@
  * Applies database migrations on deploy.
  *
  * Databases created before migrations were introduced (schema applied with
- * `prisma db push`) have tables but no migration history. For those, the schema
- * is synced once without allowing data loss and the existing migrations are
- * recorded as applied (this also covers an empty or failed history left by
- * earlier attempts). After that every deploy runs `prisma migrate deploy`.
+ * `prisma db push`) have tables but no migration history. For those, the first
+ * migration is recorded as already applied (this also covers an empty or failed
+ * history left by earlier attempts). Then `prisma migrate deploy` applies the rest.
  */
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PrismaClient } from '@prisma/client';
 
 const apiDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const schema = join(apiDir, 'prisma', 'schema.prisma');
-const migrationsDir = join(apiDir, 'prisma', 'migrations');
 
 function prisma(...args) {
   execFileSync('npx', ['prisma', ...args, '--schema', schema], { stdio: 'inherit', cwd: apiDir });
@@ -44,20 +41,12 @@ try {
   // (an empty or half-written history table can be left from earlier attempts).
   if (hasTables && applied === 0) {
     console.log(
-      'Existing database without migration history: syncing schema and recording baseline',
+      'Existing database without migration history: recording baseline',
     );
     for (const migration of failed) {
       prisma('migrate', 'resolve', '--rolled-back', migration);
     }
-    // No --accept-data-loss: a destructive change stops the deploy instead of dropping data.
-    prisma('db', 'push', '--skip-generate');
-    const migrations = readdirSync(migrationsDir, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort();
-    for (const migration of migrations) {
-      prisma('migrate', 'resolve', '--applied', migration);
-    }
+    prisma('migrate', 'resolve', '--applied', '0_init');
   }
 } finally {
   await client.$disconnect();

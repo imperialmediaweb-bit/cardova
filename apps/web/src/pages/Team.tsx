@@ -8,6 +8,7 @@ import TeamView from '../components/team/TeamView';
 import Spinner from '../components/ui/Spinner';
 import { teamApi } from '../api/team';
 import { useTeamAction } from '../hooks/useTeamAction';
+import { hasFeature } from '../lib/plan';
 import { useAuthStore } from '../stores/authStore';
 
 export default function Team() {
@@ -123,7 +124,7 @@ export default function Team() {
             )}
 
             <CreateTeam
-              isPro={!!user?.isPro}
+              canCreate={hasFeature(user, 'teams')}
               name={teamName}
               onNameChange={setTeamName}
               onCreate={(name) => createTeam.mutate(name)}

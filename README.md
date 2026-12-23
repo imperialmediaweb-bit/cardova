@@ -14,7 +14,7 @@ signature. Owners see how many people opened the card, where they came from and 
 - [Deploy to Railway](#deploy-to-railway)
 - [Stripe setup](#stripe-setup)
 - [Testing](#testing)
-- [Free vs Pro](#free-vs-pro)
+- [Plans](#plans)
 - [API overview](#api-overview)
 
 ## Tech stack
@@ -36,7 +36,7 @@ apps/
     scripts/        Migration runner used on deploy
     src/
       config/       Environment, database, Redis, Stripe and AI clients
-      middleware/   Auth, Pro and admin checks, CORS, error handling
+      middleware/   Auth, plan feature and admin checks, CORS, error handling
       modules/      One folder per feature: router, controller, service, schema
       jobs/         Email queue and worker
       utils/        Email, QR, vCard, image storage, webhooks
@@ -132,7 +132,7 @@ Needed for the feature to work:
 
 | Feature         | Variables                                                                                       |
 | --------------- | ----------------------------------------------------------------------------------------------- |
-| Payments        | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_MONTHLY_PRICE_ID`                         |
+| Payments        | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                                                    |
 | Emails          | `RESEND_API_KEY`, or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`; sender in `EMAIL_FROM` |
 | AI writing      | At least one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`                         |
 | Uploaded images | `CLOUDINARY_URL`, or a folder that survives deploys in `STORAGE_PATH` (default `/data/uploads`) |
@@ -175,13 +175,15 @@ To change the database: edit `apps/api/prisma/schema.prisma`, run
 
 ## Stripe setup
 
-1. In Stripe, open **Product catalog** and create one product:
-   - **Cardova Pro Monthly**: recurring, $4.99 per month
-2. Copy its price ID to `STRIPE_MONTHLY_PRICE_ID`.
-3. Under **Developers → Webhooks** add the endpoint `https://YOUR-DOMAIN/api/stripe/webhook` with the
-   events `checkout.session.completed`,
-   `invoice.payment_failed`, `customer.subscription.updated` and `customer.subscription.deleted`.
-4. Copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
+1. Set `STRIPE_SECRET_KEY`. Products, prices and coupons need no setup in Stripe: the app creates them
+   from the plans in the admin panel.
+2. Under **Developers → Webhooks** add the endpoint `https://YOUR-DOMAIN/api/stripe/webhook` with the
+   events `customer.subscription.created`, `customer.subscription.updated`,
+   `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`.
+3. Copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
+4. Under **Settings → Billing → Customer portal** save the default settings once, so customers can
+   update their card and download invoices. Leave switching plans off there: the Billing page does
+   it and checks the card limit.
 
 To receive webhooks locally, run
 `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use the secret it prints.
@@ -208,39 +210,50 @@ npm run test:e2e                      # browser tests
 
 Don't run the two suites at the same time: they share the database.
 
-## Free vs Pro
+## Plans
 
-| Feature                                 | Free  | Pro       |
-| --------------------------------------- | ----- | --------- |
-| Digital cards                           | 1     | 10        |
-| Social links, QR code, vCard, lead form | Yes   | Yes       |
-| Analytics                               | Yes   | Yes       |
-| Themes                                  | 3     | 6         |
-| AI generations                          | 10    | Unlimited |
-| Improve bio with AI                     | No    | Yes       |
-| Custom domain                           | No    | Yes       |
-| Teams                                   | No    | Yes       |
-| "Powered by Cardova" on the card        | Shown | Hidden    |
+| Plan     | Cards     | Monthly | Yearly  |
+| -------- | --------- | ------- | ------- |
+| Free     | 1         | $0      | $0      |
+| Plus     | 10        | $9.99   | $99.99  |
+| Turbo    | 30        | $29.99  | $299.99 |
+| Business | Unlimited | $49.99  | $499.99 |
+
+Plans are rows in the `Plan` table. A migration adds these four; after that they are managed in
+**Admin → Plans**: create, edit, activate or deactivate a plan and change its prices, card limit and
+features.
+
+- Every plan has the QR code, vCard, NFC, lead form, analytics, 3 themes and 10 AI generations. The
+  switchable features are listed in `apps/api/src/modules/plans/features.ts`; all paid plans start
+  with all of them.
+- A new price applies to new subscriptions. A new card limit or feature applies to everyone on the plan
+  at once.
+- A deactivated plan cannot be bought, but the accounts on it keep it.
+- Customers upgrade, downgrade, cancel and resume from the Billing page. Upgrades are charged for the
+  rest of the period at once; downgrades leave a credit.
+- When a plan ends, the oldest cards within the new limit stay online. The rest are hidden from the
+  public, not deleted, and come back after an upgrade.
 
 ## API overview
 
 All routes start with `/api`. Signed-in routes expect `Authorization: Bearer <access token>`; the
 refresh token travels in an HTTP-only cookie. Each router lives in `apps/api/src/modules`.
 
-| Route        | What it covers                                                         | Access                       |
-| ------------ | ---------------------------------------------------------------------- | ---------------------------- |
-| `/auth`      | Register, verify email, log in and out, refresh, password reset        | Public                       |
-| `/public`    | Public card data and click tracking                                    | Public                       |
-| `/directory` | Search of published cards                                              | Public                       |
-| `/card`      | Cards, avatar and gallery uploads, QR code, vCard, custom domain check | Signed in                    |
-| `/leads`     | Messages from the lead form                                            | Signed in; sending is public |
-| `/analytics` | Views, sources and clicks                                              | Signed in                    |
-| `/ai`        | Bio, services and business content                                     | Signed in                    |
-| `/team`      | Team, members and invitations                                          | Signed in; creating is Pro   |
-| `/settings`  | Profile, password, sessions, account deletion                          | Signed in                    |
-| `/stripe`    | Checkout, billing portal, webhook                                      | Signed in; webhook is signed |
-| `/admin`     | Statistics and user management                                         | Admin                        |
-| `/health`    | Status check for hosting                                               | Public                       |
+| Route        | What it covers                                                         | Access                                      |
+| ------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
+| `/auth`      | Register, verify email, log in and out, refresh, password reset        | Public                                      |
+| `/public`    | Public card data and click tracking                                    | Public                                      |
+| `/directory` | Search of published cards                                              | Public                                      |
+| `/card`      | Cards, avatar and gallery uploads, QR code, vCard, custom domain check | Signed in                                   |
+| `/plans`     | Plans on sale                                                          | Public                                      |
+| `/leads`     | Messages from the lead form                                            | Signed in; sending is public                |
+| `/analytics` | Views, sources and clicks                                              | Signed in                                   |
+| `/ai`        | Bio, services and business content                                     | Signed in                                   |
+| `/team`      | Team, members and invitations                                          | Signed in; creating needs a plan with teams |
+| `/settings`  | Profile, password, sessions, account deletion                          | Signed in                                   |
+| `/stripe`    | Checkout, billing portal, webhook                                      | Signed in; webhook is signed                |
+| `/admin`     | Statistics and user management                                         | Admin                                       |
+| `/health`    | Status check for hosting                                               | Public                                      |
 
 ## License
 

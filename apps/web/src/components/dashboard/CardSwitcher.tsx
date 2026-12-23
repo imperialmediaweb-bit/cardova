@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CreditCard, Crown, Plus, Trash2 } from 'lucide-react';
+import { CreditCard, Crown, EyeOff, Plus, Trash2 } from 'lucide-react';
 import type { CardData } from '../../api/card';
 
 interface CardSwitcherProps {
@@ -7,7 +7,8 @@ interface CardSwitcherProps {
   activeCardId: string | undefined;
   /** Name being typed in the editor, shown before it is saved. */
   activeName: string | undefined;
-  isPro: boolean;
+  /** Null means unlimited. */
+  cardLimit: number | null;
   creating: boolean;
   deletingCardId: string | null;
   onSelect: (cardId: string) => void;
@@ -20,16 +21,15 @@ export default function CardSwitcher({
   cards,
   activeCardId,
   activeName,
-  isPro,
+  cardLimit,
   creating,
   deletingCardId,
   onSelect,
   onCreate,
   onDelete,
 }: CardSwitcherProps) {
-  const cardLimit = isPro ? 10 : 1;
   const cardCount = cards.length;
-  const canCreateMore = cardCount < cardLimit;
+  const canCreateMore = cardLimit === null || cardCount < cardLimit;
 
   return (
     <div className="flex items-center gap-3 mb-5">
@@ -53,9 +53,13 @@ export default function CardSwitcher({
                 className={`flex items-center gap-2 min-w-0 py-1 text-sm font-medium transition-colors ${
                   isActive ? 'text-brass-300' : 'text-zinc-400 hover:text-zinc-200'
                 }`}
-                title={label}
+                title={card.overLimit ? `${label} (hidden: over your plan's limit)` : label}
               >
-                <CreditCard className="w-3.5 h-3.5 flex-shrink-0 opacity-70" />
+                {card.overLimit ? (
+                  <EyeOff className="w-3.5 h-3.5 flex-shrink-0 text-amber-400" />
+                ) : (
+                  <CreditCard className="w-3.5 h-3.5 flex-shrink-0 opacity-70" />
+                )}
                 <span className="truncate max-w-[9rem]">{label}</span>
               </button>
               {cardCount > 1 && (
@@ -85,19 +89,11 @@ export default function CardSwitcher({
             <Plus className={`w-3.5 h-3.5 ${creating ? 'animate-pulse' : ''}`} />
             New Card
           </button>
-        ) : isPro ? (
-          <span
-            className="flex items-center gap-1.5 flex-shrink-0 px-3 py-2.5 rounded-xl border border-dashed border-zinc-800 text-sm font-medium text-zinc-600 cursor-not-allowed"
-            title={`You've reached the maximum of ${cardLimit} cards`}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Limit reached
-          </span>
         ) : (
           <Link
             to="/billing"
             className="flex items-center gap-1.5 flex-shrink-0 px-3 py-2.5 rounded-xl border border-dashed border-brass-500/40 text-sm font-medium text-brass-300 hover:bg-brass-500/10 transition-all"
-            title="Pro accounts can create up to 10 cards"
+            title="Upgrade your plan to add more cards"
           >
             <Crown className="w-3.5 h-3.5" />
             Upgrade for more cards
@@ -105,7 +101,7 @@ export default function CardSwitcher({
         )}
       </div>
       <span className="hidden sm:block flex-shrink-0 text-xs text-zinc-600">
-        {cardCount}/{cardLimit} cards
+        {cardLimit === null ? cardCount : `${cardCount}/${cardLimit}`} cards
       </span>
     </div>
   );

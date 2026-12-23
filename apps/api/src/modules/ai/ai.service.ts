@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { generateWithLLM, getAvailableProviders, LLMProvider } from '../../config/llm';
 import { prisma } from '../../config/prisma';
+import { hasFeature } from '../plans/features';
 import { AppError } from '../../middleware/errorHandler';
 
 const FREE_AI_CREDITS = 10;
@@ -82,12 +83,12 @@ export class AIService {
     tone: string = 'professional',
     provider: LLMProvider = 'openai',
   ) {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, include: { plan: true } });
     if (!user) throw new AppError('User not found', 404);
 
-    if (!user.isPro && user.aiCreditsUsed >= FREE_AI_CREDITS) {
+    if (!hasFeature(user.plan, 'unlimited_ai') && user.aiCreditsUsed >= FREE_AI_CREDITS) {
       throw new AppError(
-        `You've used all ${FREE_AI_CREDITS} free AI credits. Upgrade to Pro for unlimited bio generation.`,
+        `You've used all ${FREE_AI_CREDITS} free AI credits. Upgrade your plan for unlimited bio generation.`,
         403,
       );
     }
@@ -120,17 +121,17 @@ export class AIService {
     return {
       bio,
       creditsUsed: updatedUser.aiCreditsUsed,
-      creditsTotal: user.isPro ? null : FREE_AI_CREDITS,
+      creditsTotal: hasFeature(user.plan, 'unlimited_ai') ? null : FREE_AI_CREDITS,
       provider,
     };
   }
 
   static async improveBio(userId: string, currentBio: string, provider: LLMProvider = 'openai') {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, include: { plan: true } });
     if (!user) throw new AppError('User not found', 404);
 
-    if (!user.isPro) {
-      throw new AppError('Upgrade to Pro to use AI bio improvement.', 403);
+    if (!hasFeature(user.plan, 'bio_improve')) {
+      throw new AppError('Upgrade your plan to use AI bio improvement.', 403);
     }
 
     const bio = await generateWithLLM(provider, {
@@ -251,11 +252,11 @@ Return ONLY valid JSON, no markdown.`,
   }
 
   private static async checkCredits(userId: string) {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, include: { plan: true } });
     if (!user) throw new AppError('User not found', 404);
-    if (!user.isPro && user.aiCreditsUsed >= FREE_AI_CREDITS) {
+    if (!hasFeature(user.plan, 'unlimited_ai') && user.aiCreditsUsed >= FREE_AI_CREDITS) {
       throw new AppError(
-        `You've used all ${FREE_AI_CREDITS} free AI credits. Upgrade to Pro for unlimited AI generation.`,
+        `You've used all ${FREE_AI_CREDITS} free AI credits. Upgrade your plan for unlimited AI generation.`,
         403,
       );
     }

@@ -43,6 +43,8 @@ export interface GalleryItem {
 }
 
 export interface CardData {
+  /** Hidden from the public because the plan includes fewer cards. */
+  overLimit?: boolean;
   id: string;
   userId: string;
   username: string;

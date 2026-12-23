@@ -136,7 +136,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
             {card.leadFormEnabled && <LeadForm username={card.username} theme={t} />}
 
             {/* Powered by Cardova */}
-            {!card.isPro && (
+            {card.showBadge && (
               <div className="text-center mt-6">
                 <Link to="/" className={`text-xs hover:underline ${t.badge}`}>
                   Powered by Cardova

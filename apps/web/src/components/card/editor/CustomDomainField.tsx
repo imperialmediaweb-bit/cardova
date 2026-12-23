@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { cardApi, CardData } from '../../../api/card';
 import { getErrorMessage } from '../../../api/errors';
 import { PUBLIC_HOST } from '../../../config/site';
+import { hasFeature } from '../../../lib/plan';
 import { useAuthStore } from '../../../stores/authStore';
 import Button from '../../ui/Button';
 import type { SavedCardFields, UpdateField } from './types';
@@ -96,7 +97,9 @@ export default function CustomDomainField({
         Add a <span className="font-mono text-zinc-400">CNAME</span> record for your domain pointing
         to <span className="font-mono text-zinc-400">{PUBLIC_HOST}</span>, then click Verify DNS.
         Once verified, opening your domain shows this card.
-        {!user?.isPro && <span className="text-brass-400"> Requires Pro.</span>}
+        {!hasFeature(user, 'custom_domain') && (
+          <span className="text-brass-400"> Not in your plan.</span>
+        )}
       </p>
     </div>
   );

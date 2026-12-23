@@ -3,6 +3,7 @@ import { Sparkles, Wand2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { aiApi } from '../../../api/ai';
 import { getErrorMessage } from '../../../api/errors';
+import { hasFeature } from '../../../lib/plan';
 import { useAuthStore } from '../../../stores/authStore';
 
 interface BioFieldProps {
@@ -16,11 +17,12 @@ interface BioFieldProps {
 /** Bio text area with its AI shortcuts. */
 export default function BioField({ value, isBusiness, onChange, onGenerate }: BioFieldProps) {
   const { user } = useAuthStore();
+  const canImprove = hasFeature(user, 'bio_improve');
   const [improving, setImproving] = useState(false);
 
   const handleImproveBio = async () => {
-    if (!user?.isPro) {
-      toast('Upgrade to Pro for AI bio improvement', { icon: '👑' });
+    if (!canImprove) {
+      toast('Upgrade your plan for AI bio improvement', { icon: '👑' });
       return;
     }
     if (!value?.trim()) {
@@ -55,7 +57,7 @@ export default function BioField({ value, isBusiness, onChange, onGenerate }: Bi
             >
               <Wand2 className={`w-3 h-3 ${improving ? 'animate-spin' : ''}`} />
               {improving ? 'Improving...' : 'Improve'}
-              {!user?.isPro && <span className="text-[10px] text-zinc-600">Pro</span>}
+              {!canImprove && <span className="text-[10px] text-zinc-600">Upgrade</span>}
             </button>
           )}
           <button

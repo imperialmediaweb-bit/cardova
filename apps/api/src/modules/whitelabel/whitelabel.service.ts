@@ -1,13 +1,19 @@
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { hasFeature } from '../plans/features';
 
 export class WhiteLabelService {
   static async create(
     ownerId: string,
     data: { domain: string; brandName: string; primaryColor?: string },
   ) {
-    const owner = await prisma.user.findUnique({ where: { id: ownerId } });
-    if (!owner?.isPro) throw new AppError('Pro plan required to use White-Label.', 403);
+    const owner = await prisma.user.findUnique({
+      where: { id: ownerId },
+      include: { plan: true },
+    });
+    if (!owner || !hasFeature(owner.plan, 'white_label')) {
+      throw new AppError('Your plan does not include White-Label', 403);
+    }
 
     const existing = await prisma.whiteLabel.findUnique({ where: { domain: data.domain } });
     if (existing) throw new AppError('Domain already registered', 409);

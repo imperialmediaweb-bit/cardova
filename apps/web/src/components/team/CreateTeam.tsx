@@ -4,16 +4,16 @@ import Button from '../ui/Button';
 import Input from '../ui/Input';
 
 interface CreateTeamProps {
-  isPro: boolean;
+  canCreate: boolean;
   name: string;
   onNameChange: (name: string) => void;
   onCreate: (name: string) => void;
   creating: boolean;
 }
 
-/** Form that starts a new team; Free accounts see how to unlock it. */
+/** Form that starts a new team; other plans see how to unlock it. */
 export default function CreateTeam({
-  isPro,
+  canCreate,
   name,
   onNameChange,
   onCreate,
@@ -33,7 +33,7 @@ export default function CreateTeam({
         </div>
       </div>
 
-      {isPro ? (
+      {canCreate ? (
         <form
           className="flex flex-col sm:flex-row gap-3"
           onSubmit={(e) => {
@@ -61,7 +61,7 @@ export default function CreateTeam({
         </form>
       ) : (
         <p className="text-sm text-zinc-400">
-          Teams are part of Pro.{' '}
+          Your plan does not include teams.{' '}
           <Link to="/billing" className="text-brass-400 hover:text-brass-300">
             Upgrade to create one
           </Link>

@@ -1,6 +1,7 @@
 import { Check, Lock } from 'lucide-react';
 import type { CardTheme } from '../../api/card';
 import { useAuthStore } from '../../stores/authStore';
+import { hasFeature } from '../../lib/plan';
 import toast from 'react-hot-toast';
 
 interface ThemePickerProps {
@@ -65,10 +66,11 @@ const themes: {
 
 export default function ThemePicker({ value, onChange }: ThemePickerProps) {
   const { user } = useAuthStore();
+  const unlocked = hasFeature(user, 'premium_themes');
 
   const handleSelect = (theme: (typeof themes)[0]) => {
-    if (theme.pro && !user?.isPro) {
-      toast('This theme requires Pro', { icon: '👑' });
+    if (theme.pro && !unlocked) {
+      toast('Your plan does not include this theme', { icon: '👑' });
       return;
     }
     onChange(theme.id);
@@ -86,7 +88,7 @@ export default function ThemePicker({ value, onChange }: ThemePickerProps) {
             className={`relative p-4 rounded-xl border-2 transition-all ${
               value === theme.id
                 ? 'border-brass-500 ring-2 ring-brass-500/20'
-                : theme.pro && !user?.isPro
+                : theme.pro && !unlocked
                   ? 'border-zinc-800 opacity-60 hover:opacity-80'
                   : 'border-zinc-700 hover:border-zinc-600'
             }`}
@@ -99,7 +101,7 @@ export default function ThemePicker({ value, onChange }: ThemePickerProps) {
                 <Check className="w-3 h-3 text-white" />
               </div>
             )}
-            {theme.pro && !user?.isPro && (
+            {theme.pro && !unlocked && (
               <div className="absolute top-2 right-2 w-5 h-5 bg-zinc-700 rounded-full flex items-center justify-center">
                 <Lock className="w-3 h-3 text-zinc-400" />
               </div>

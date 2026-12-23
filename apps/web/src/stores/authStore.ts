@@ -1,14 +1,21 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { Feature } from '../lib/plan';
 
 export interface User {
   id: string;
   email: string;
   name: string;
   role: string;
-  isPro: boolean;
   aiCreditsUsed: number;
   createdAt: string;
+  plan: {
+    id: string;
+    name: string;
+    /** Null means unlimited. */
+    cardLimit: number | null;
+    features: Feature[];
+  };
 }
 
 interface AuthState {

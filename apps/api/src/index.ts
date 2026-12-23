@@ -26,7 +26,7 @@ async function seedDemoAccounts() {
         name: 'Cardova Admin',
         emailVerified: true,
         role: 'admin',
-        isPro: true,
+        planId: 'plus',
       },
     });
     const existingAdminCard = await prisma.card.findFirst({ where: { userId: admin.id } });
@@ -56,7 +56,6 @@ async function seedDemoAccounts() {
         password,
         name: 'Sarah Chen',
         emailVerified: true,
-        isPro: false,
         aiCreditsUsed: 3,
       },
     });
@@ -84,7 +83,7 @@ async function seedDemoAccounts() {
       });
     }
 
-    // Bella Cucina - Restaurant Business Pro
+    // Bella Cucina - Restaurant Business, Plus plan
     const bella = await prisma.user.upsert({
       where: { email: 'bella@demo.cardova.app' },
       update: {},
@@ -93,7 +92,7 @@ async function seedDemoAccounts() {
         password,
         name: 'Marco Rossi',
         emailVerified: true,
-        isPro: true,
+        planId: 'plus',
       },
     });
     const existingBellaCard = await prisma.card.findFirst({ where: { userId: bella.id } });
@@ -180,7 +179,7 @@ async function seedDemoAccounts() {
       });
     }
 
-    // Luminous Digital - Agency Business Pro
+    // Luminous Digital - Agency Business, Plus plan
     const luminous = await prisma.user.upsert({
       where: { email: 'luminous@demo.cardova.app' },
       update: {},
@@ -189,7 +188,7 @@ async function seedDemoAccounts() {
         password,
         name: 'Alex Rivera',
         emailVerified: true,
-        isPro: true,
+        planId: 'plus',
       },
     });
     const existingLuminousCard = await prisma.card.findFirst({ where: { userId: luminous.id } });

@@ -11,6 +11,7 @@ export class DirectoryService {
   ) {
     const where: Prisma.CardWhereInput = {
       isPublished: true,
+      overLimit: false,
     };
 
     if (query) {

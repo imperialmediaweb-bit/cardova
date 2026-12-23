@@ -1,15 +1,13 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
+import { applyCardLimit } from '../plans/cardLimit';
+import { hasFeature } from '../plans/features';
 import { RESERVED_USERNAMES, UpdateCardInput } from './card.schema';
 import { isValidDomain, normalizeDomain } from './domain.service';
 import { dispatchCardWebhook } from '../../utils/webhooks';
 
-/** Card limits per plan. Free users get 1 card, Pro users get up to 10. */
-const FREE_CARD_LIMIT = 1;
-const PRO_CARD_LIMIT = 10;
-
-const PRO_THEMES = ['neon', 'sunset', 'ocean'];
+const PREMIUM_THEMES = ['neon', 'sunset', 'ocean'];
 
 /** Leaves room for a "-NNN" suffix while staying under the 30-char username limit. */
 const MAX_SLUG_LENGTH = 24;
@@ -107,17 +105,15 @@ export class CardService {
   /** Creates an additional card, enforcing the plan's card limit. */
   static async createCard(userId: string, displayName?: string) {
     return withUserCardLock(userId, async (tx) => {
-      const user = await tx.user.findUnique({ where: { id: userId } });
+      const user = await tx.user.findUnique({ where: { id: userId }, include: { plan: true } });
       if (!user) throw new AppError('User not found', 404);
 
-      const limit = user.isPro ? PRO_CARD_LIMIT : FREE_CARD_LIMIT;
+      const { name: planName, cardLimit } = user.plan;
       const count = await tx.card.count({ where: { userId } });
 
-      if (count >= limit) {
+      if (cardLimit !== null && count >= cardLimit) {
         throw new AppError(
-          user.isPro
-            ? `You've reached the maximum of ${PRO_CARD_LIMIT} cards.`
-            : `Free accounts are limited to ${FREE_CARD_LIMIT} card. Upgrade to Pro to create up to ${PRO_CARD_LIMIT}.`,
+          `The ${planName} plan includes ${cardLimit} ${cardLimit === 1 ? 'card' : 'cards'}. Upgrade to add more.`,
           403,
         );
       }
@@ -135,11 +131,10 @@ export class CardService {
     const card = await prisma.card.findFirst({ where: { id: cardId, userId } });
     if (!card) throw new AppError('Card not found', 404);
 
-    // Premium themes are gated behind the Pro plan.
-    if (data.theme && PRO_THEMES.includes(data.theme)) {
-      const user = await prisma.user.findUnique({ where: { id: userId } });
-      if (!user?.isPro) {
-        throw new AppError('This theme requires a Pro plan', 403);
+    if (data.theme && PREMIUM_THEMES.includes(data.theme)) {
+      const user = await prisma.user.findUnique({ where: { id: userId }, include: { plan: true } });
+      if (!user || !hasFeature(user.plan, 'premium_themes')) {
+        throw new AppError('Your plan does not include this theme', 403);
       }
     }
 
@@ -206,6 +201,8 @@ export class CardService {
       }
 
       await tx.card.delete({ where: { id: card.id } });
+      // A hidden card may now fit in the plan.
+      await applyCardLimit(userId, tx);
       return { message: 'Card deleted' };
     });
   }
