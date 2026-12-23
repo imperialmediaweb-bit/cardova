@@ -13,6 +13,7 @@ export default function CreateCompany() {
   const { user } = useAuthStore();
   const [name, setName] = useState('');
   const create = useCompanyAction({ run: companyApi.create, success: 'Company created' });
+  const [missing, setMissing] = useState(false);
   const allowed = hasFeature(user, 'teams');
 
   return (
@@ -28,6 +29,7 @@ export default function CreateCompany() {
           className="flex flex-col sm:flex-row gap-3 max-w-xl"
           onSubmit={(e) => {
             e.preventDefault();
+            setMissing(!name.trim());
             if (name.trim()) create.mutate(name.trim());
           }}
         >
@@ -36,15 +38,18 @@ export default function CreateCompany() {
               label="Company name"
               value={name}
               maxLength={100}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setMissing(false);
+              }}
+              error={missing ? 'Enter your company name' : undefined}
               placeholder="Acme Inc."
             />
           </div>
           <Button
             type="submit"
-            className="sm:self-end"
+            className={missing ? 'sm:self-center' : 'sm:self-end'}
             isLoading={create.isPending}
-            disabled={!name.trim()}
           >
             Create company
           </Button>

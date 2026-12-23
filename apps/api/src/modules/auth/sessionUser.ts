@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client';
 export const sessionUserSelect = {
   id: true,
   email: true,
+  pendingEmail: true,
   name: true,
   role: true,
   aiCreditsUsed: true,
@@ -16,6 +17,7 @@ type SessionUser = Prisma.UserGetPayload<{ select: typeof sessionUserSelect }>;
 export const serializeSessionUser = ({
   id,
   email,
+  pendingEmail,
   name,
   role,
   aiCreditsUsed,
@@ -24,6 +26,8 @@ export const serializeSessionUser = ({
 }: SessionUser) => ({
   id,
   email,
+  /** New address still waiting to be confirmed. */
+  pendingEmail,
   name,
   role,
   aiCreditsUsed,

@@ -1,8 +1,32 @@
+import type { Card, Lead } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { findAccessibleCard } from '../card/cardAccess';
 import { onlineCardWhere } from '../card/online';
+import { isDemoEmail } from '../../utils/demoAccounts';
+import { sendNewLeadEmail } from '../../utils/email';
 import { dispatchCardWebhook } from '../../utils/webhooks';
+
+/**
+ * Who hears about a new lead: the employee holding a company card, if they may see its leads,
+ * otherwise the owner of the account the card is in.
+ */
+async function notifyNewLead(card: Card, lead: Lead) {
+  const [owner, member] = await Promise.all([
+    prisma.user.findUnique({ where: { id: card.userId }, select: { email: true } }),
+    card.memberId
+      ? prisma.companyMember.findUnique({
+          where: { id: card.memberId },
+          select: { permissions: true, user: { select: { email: true } } },
+        })
+      : null,
+  ]);
+  const holder = member?.permissions.includes('manage_leads') ? member.user : null;
+  const email = (holder ?? owner)?.email;
+  // Demo inboxes do not exist, and anyone can post to a demo card.
+  if (!email || isDemoEmail(email)) return;
+  await sendNewLeadEmail(email, card.displayName, lead);
+}
 
 export class LeadsService {
   /** Resolves the target card, defaulting to the user's first card. */
@@ -29,6 +53,9 @@ export class LeadsService {
       },
     });
     dispatchCardWebhook(card, 'lead.created', { lead, cardUsername: username });
+    notifyNewLead(card, lead).catch((err) =>
+      console.error('The new lead email could not be sent:', err.message),
+    );
     return lead;
   }
 

@@ -25,9 +25,13 @@ export function useCompanyAction<TArgs = void, TResult = unknown>({
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSuccess: (result) => {
+    // Also after a refusal: it often means that what the page shows is out of date.
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['company'] });
       queryClient.invalidateQueries({ queryKey: ['cards'] });
+      queryClient.invalidateQueries({ queryKey: ['subscription'] });
+    },
+    onSuccess: (result) => {
       if (success) toast.success(typeof success === 'function' ? success(result) : success);
       onDone?.(result);
     },

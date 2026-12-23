@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { authApi } from '../api/auth';
 import { companyApi } from '../api/company';
 import { getErrorMessage, getFieldErrors } from '../api/errors';
+import FormError from '../components/ui/FormError';
 import { useAuthStore } from '../stores/authStore';
 import AuthShell, { Field } from './landing/AuthShell';
 
@@ -20,6 +21,8 @@ export default function Join() {
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [checkEmail, setCheckEmail] = useState(false);
+  const [declined, setDeclined] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const {
     data: invite,
@@ -44,12 +47,13 @@ export default function Join() {
   const attempt = async (action: () => Promise<void>) => {
     setBusy(true);
     setErrors({});
+    setProblem(null);
     try {
       await action();
     } catch (err) {
       const fieldErrors = getFieldErrors(err);
       if (fieldErrors) setErrors(fieldErrors);
-      else toast.error(getErrorMessage(err, 'Could not join. Please try again.'));
+      else setProblem(getErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -60,6 +64,15 @@ export default function Join() {
       await companyApi.join(token);
       joined();
     });
+
+  const decline = () => {
+    if (!window.confirm(`Decline the invitation from ${invite?.companyName}?`)) return;
+    attempt(async () => {
+      await companyApi.declineJoin(token);
+      queryClient.invalidateQueries({ queryKey: ['company'] });
+      setDeclined(true);
+    });
+  };
 
   const register = (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +95,10 @@ export default function Join() {
   let lede = 'One moment…';
   let body: React.ReactNode = null;
 
-  if (error) {
+  if (declined) {
+    title = 'Invitation declined';
+    lede = `You will not join ${invite?.companyName}. They can invite you again if you change your mind.`;
+  } else if (error) {
     title = 'Invitation not valid';
     lede = getErrorMessage(error, 'This invitation is no longer valid. Ask for a new one.');
   } else if (invite && checkEmail) {
@@ -150,7 +166,8 @@ export default function Join() {
         title={title}
         lede={lede}
         footer={
-          !user && (
+          !user &&
+          !declined && (
             <>
               Already have an account? <Link to={loginLink}>Log in to join</Link>
             </>
@@ -158,6 +175,17 @@ export default function Join() {
         }
       >
         {isLoading ? null : body}
+        <FormError message={problem} />
+        {body && (
+          <button
+            type="button"
+            className="lb-auth-lede underline underline-offset-4"
+            onClick={decline}
+            disabled={busy}
+          >
+            Decline invitation
+          </button>
+        )}
       </AuthShell>
     </>
   );

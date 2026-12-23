@@ -5,6 +5,8 @@ import type { Feature } from '../lib/plan';
 export interface User {
   id: string;
   email: string;
+  /** New address still waiting to be confirmed. */
+  pendingEmail: string | null;
   name: string;
   role: string;
   aiCreditsUsed: number;

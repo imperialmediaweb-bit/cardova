@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -10,6 +10,7 @@ import CurrentPlan from '../components/billing/CurrentPlan';
 import IntervalToggle from '../components/billing/IntervalToggle';
 import PlanCard from '../components/billing/PlanCard';
 import Navbar from '../components/layout/Navbar';
+import FormError from '../components/ui/FormError';
 import Spinner from '../components/ui/Spinner';
 import { usePlans } from '../hooks/usePlans';
 import { BillingInterval, formatPrice, FREE_PLAN_ID, isPaid } from '../lib/plan';
@@ -18,7 +19,7 @@ import { useAuthStore } from '../stores/authStore';
 const FAQ = [
   {
     q: 'Can I change my plan later?',
-    a: 'Yes. When you upgrade, you pay only the difference for the rest of the period. When you downgrade, the unused part is credited to your next invoice.',
+    a: 'Yes. When you upgrade, you pay only the difference for the rest of the period. When you downgrade, the unused part is credited to your next invoice. If you have more cards than the smaller plan includes, your oldest cards stay online and the others are hidden, never deleted.',
   },
   {
     q: 'Can I cancel my subscription?',
@@ -43,28 +44,57 @@ export default function Billing() {
   const queryClient = useQueryClient();
   const [interval, setInterval] = useState<BillingInterval>('month');
   const [busy, setBusy] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const { data: plans, isLoading } = usePlans();
   const { data: billing } = useQuery({
     queryKey: ['subscription'],
     queryFn: () => stripeApi.getSubscription().then((r) => r.data.data),
+    // Payments happen on Stripe's pages, so always look again when the page opens.
+    staleTime: 0,
   });
   const subscription = billing?.subscription;
 
-  /** Runs one billing action, then reloads the account so every page shows the new plan. */
+  /** Reloads the account, so every page shows the plan as it is now. */
+  const refresh = useCallback(async () => {
+    queryClient.invalidateQueries({ queryKey: ['subscription'] });
+    queryClient.invalidateQueries({ queryKey: ['cards'] });
+    queryClient.invalidateQueries({ queryKey: ['company'] });
+    const account = (await authApi.getMe().catch(() => null))?.data.data;
+    if (account) updateUser(account);
+  }, [queryClient, updateUser]);
+
+  useEffect(() => {
+    refresh();
+    // Coming back from Stripe with the browser's back button restores the page as it was left.
+    const onRestore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setBusy(null);
+      refresh();
+    };
+    window.addEventListener('pageshow', onRestore);
+    return () => window.removeEventListener('pageshow', onRestore);
+  }, [refresh]);
+
+  const fail = (err: unknown, fallback: string) => {
+    const message = getErrorMessage(err, fallback);
+    setProblem(message);
+    toast.error(message);
+  };
+
+  /** Runs one billing action and shows how it went. */
   const run = async (
     key: string,
     action: () => Promise<{ data: { data: { message: string } } }>,
   ) => {
     setBusy(key);
+    setProblem(null);
     try {
       const res = await action();
-      updateUser((await authApi.getMe()).data.data);
-      queryClient.invalidateQueries({ queryKey: ['subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['cards'] });
-      toast.success(res.data.data.message);
+      toast.success(res.data.data.message, { duration: 8000 });
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Something went wrong. Please try again.'));
+      fail(err, 'Something went wrong. Please try again.');
     } finally {
+      await refresh();
       setBusy(null);
     }
   };
@@ -74,10 +104,12 @@ export default function Billing() {
     getUrl: () => Promise<{ data: { data: { url: string } } }>,
   ) => {
     setBusy(key);
+    setProblem(null);
     try {
       window.location.href = (await getUrl()).data.data.url;
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to open Stripe'));
+      fail(err, 'Failed to open Stripe');
+      await refresh();
       setBusy(null);
     }
   };
@@ -107,7 +139,12 @@ export default function Billing() {
     const effect = isUpgrade(plan)
       ? 'The difference for the current period is charged now.'
       : 'The unused part of your current plan is credited to your next invoice.';
-    if (!window.confirm(`Switch to ${plan.name} for ${price}? ${effect}`)) return;
+    const extra = plan.cardLimit === null ? 0 : (billing?.cardCount ?? 0) - plan.cardLimit;
+    const cards =
+      extra > 0
+        ? ` ${extra} of your cards will go offline because ${plan.name} includes ${plan.cardLimit}. Your oldest cards stay online and nothing is deleted.`
+        : '';
+    if (!window.confirm(`Switch to ${plan.name} for ${price}? ${effect}${cards}`)) return;
     run(plan.id, () => stripeApi.changePlan(plan.id, interval));
   };
 
@@ -148,6 +185,10 @@ export default function Billing() {
             onResume={() => run('resume', stripeApi.resume)}
           />
         )}
+
+        <div className="mb-6 empty:hidden">
+          <FormError message={problem} />
+        </div>
 
         <div className="mb-6">
           <IntervalToggle value={interval} onChange={setInterval} />

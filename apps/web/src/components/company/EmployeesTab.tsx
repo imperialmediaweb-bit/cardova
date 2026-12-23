@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Link2, Pencil, Power, Trash2, UserPlus, X } from 'lucide-react';
 import { companyApi, type Company, type InviteResult, type Member } from '../../api/company';
+import { getErrorMessage } from '../../api/errors';
 import { useCompanyAction } from '../../hooks/useCompany';
 import { canManage } from '../../lib/company';
 import Button from '../ui/Button';
@@ -10,6 +11,9 @@ import Spinner from '../ui/Spinner';
 import InviteLink from './InviteLink';
 import PersonForm from './PersonForm';
 import Section, { Tag } from './Section';
+
+const errorOf = ({ error }: { error: unknown }) =>
+  error ? getErrorMessage(error, 'Something went wrong. Please try again.') : null;
 
 const iconButton =
   'p-2 rounded-lg text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition-colors';
@@ -196,7 +200,12 @@ export default function EmployeesTab({ company }: { company: Company }) {
       </ul>
 
       <Modal isOpen={inviting} onClose={() => setInviting(false)} title="Invite an employee">
-        <PersonForm company={company} saving={invite.isPending} onSubmit={invite.mutate} />
+        <PersonForm
+          company={company}
+          saving={invite.isPending}
+          error={errorOf(invite)}
+          onSubmit={invite.mutate}
+        />
       </Modal>
       <Modal
         isOpen={!!editing}
@@ -208,6 +217,7 @@ export default function EmployeesTab({ company }: { company: Company }) {
             company={company}
             member={editing}
             saving={update.isPending}
+            error={errorOf(update)}
             onSubmit={({ email: _email, cardId: _cardId, resetCard: _resetCard, ...data }) =>
               update.mutate({ id: editing.id, ...data })
             }

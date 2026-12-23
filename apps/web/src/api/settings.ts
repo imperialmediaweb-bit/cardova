@@ -5,6 +5,9 @@ export const settingsApi = {
   updateProfile: (data: { name?: string; email?: string }) =>
     client.put<{ success: boolean; data: User }>('/settings/profile', data),
 
+  cancelEmailChange: () =>
+    client.delete<{ success: boolean; data: { message: string } }>('/settings/email-change'),
+
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
     client.put<{ success: boolean; data: { message: string } }>('/settings/password', data),
 

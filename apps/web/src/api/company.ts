@@ -208,6 +208,7 @@ export const companyApi = {
 
   previewJoin: (token: string) => get<JoinPreview>(`/join/${token}`),
   join: (token: string) => post<{ message: string }>(`/join/${token}`),
+  declineJoin: (token: string) => remove(`/join/${token}`),
   registerAndJoin: (token: string, data: { name: string; password: string }) =>
     post<{ email: string; verified: boolean }>(`/join/${token}/register`, data),
 

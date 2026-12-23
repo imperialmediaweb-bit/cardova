@@ -22,9 +22,21 @@ export default function BusinessHoursEditor({ value, onChange }: BusinessHoursEd
     onChange(DEFAULT_HOURS);
   };
 
-  const updateHour = (index: number, field: keyof BusinessHour, val: string | boolean) => {
+  const updateHour = (index: number, field: 'open' | 'close', val: string) => {
     const updated = hours.map((h, i) => (i === index ? { ...h, [field]: val } : h));
     onChange(updated);
+  };
+
+  /** Opening a day without hours starts it on the usual ones. */
+  const toggleDay = (index: number) => {
+    onChange(
+      hours.map((h, i) => {
+        if (i !== index) return h;
+        return h.closed
+          ? { ...h, closed: false, open: h.open || '09:00', close: h.close || '18:00' }
+          : { ...h, closed: true };
+      }),
+    );
   };
 
   if (value.length === 0) {
@@ -89,7 +101,10 @@ export default function BusinessHoursEditor({ value, onChange }: BusinessHoursEd
 
             <button
               type="button"
-              onClick={() => updateHour(index, 'closed', !hour.closed)}
+              role="switch"
+              aria-checked={!hour.closed}
+              aria-label={`Open on ${hour.day}`}
+              onClick={() => toggleDay(index)}
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors flex-shrink-0 ${
                 !hour.closed ? 'bg-brass-500' : 'bg-zinc-700'
               }`}

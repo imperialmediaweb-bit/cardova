@@ -6,6 +6,7 @@ import { hasFeature } from '../plans/features';
 import { CardAccess, findAccessibleCard, listAccessibleCards, serializeCard } from './cardAccess';
 import { createCardInPlan, generateUniqueUsername, withUserCardLock } from './cardSlots';
 import { UpdateCardInput } from './card.schema';
+import { fillBusinessHours, findBadSocialLink } from './cardContent';
 import { isValidDomain, normalizeDomain } from './domain.service';
 import { dispatchCardWebhook } from '../../utils/webhooks';
 
@@ -85,6 +86,14 @@ export class CardService {
     const card = await findAccessibleCard(userId, cardId);
     assertMayChange(serializeCard(card), data);
 
+    const badLink = data.socialLinks && findBadSocialLink(data.socialLinks, card.socialLinks);
+    if (badLink) throw new AppError(`${badLink.problem} (${badLink.network})`, 400);
+
+    const companyTheme = card.companyRecord?.cardTheme;
+    if (companyTheme && data.theme && data.theme !== card.theme) {
+      throw new AppError('Your company sets the theme for all its cards', 409);
+    }
+
     if (data.theme && isPremiumTheme(data.theme) && !hasFeature(card.user.plan, 'premium_themes')) {
       throw new AppError('Your plan does not include this theme', 403);
     }
@@ -128,7 +137,9 @@ export class CardService {
         ...(data.cardType !== undefined && { cardType: data.cardType }),
         ...(data.services !== undefined && { services: data.services }),
         ...(data.customLinks !== undefined && { customLinks: data.customLinks }),
-        ...(data.businessHours !== undefined && { businessHours: data.businessHours }),
+        ...(data.businessHours !== undefined && {
+          businessHours: fillBusinessHours(data.businessHours),
+        }),
         ...(data.gallery !== undefined && { gallery: data.gallery }),
         ...(data.webhookUrl !== undefined && { webhookUrl: data.webhookUrl || null }),
         ...(data.webhookEvents !== undefined && { webhookEvents: data.webhookEvents }),

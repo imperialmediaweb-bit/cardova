@@ -1,7 +1,7 @@
 import { Clock, ExternalLink } from 'lucide-react';
 import type { ClickType, PublicCardData } from '../../api/public';
 import { assetUrl } from '../../config/site';
-import { externalUrl, getLinkIcon, getServiceIcon } from '../card/cardDisplay';
+import { externalUrl, getLinkIcon, getServiceIcon, hoursLabel } from '../card/cardDisplay';
 import type { PublicCardTheme } from './themes';
 
 interface BusinessSectionsProps {
@@ -116,9 +116,7 @@ export default function BusinessSections({ card, theme: t, onTrack }: BusinessSe
             {businessHours.map((hour) => (
               <div key={hour.day} className={`flex justify-between text-sm ${t.bio}`}>
                 <span className="font-medium">{hour.day}</span>
-                <span className={hour.closed ? 'opacity-50' : ''}>
-                  {hour.closed ? 'Closed' : `${hour.open} — ${hour.close}`}
-                </span>
+                <span className={hour.closed ? 'opacity-50' : ''}>{hoursLabel(hour)}</span>
               </div>
             ))}
           </div>

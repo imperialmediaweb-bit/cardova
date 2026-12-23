@@ -1,5 +1,14 @@
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
+
+const leadEmails: string[] = [];
+vi.mock('../src/utils/email', async (original) => ({
+  ...(await original<typeof import('../src/utils/email')>()),
+  sendNewLeadEmail: vi.fn(async (email: string) => {
+    leadEmails.push(email);
+  }),
+}));
+
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
 import { createUser, PASSWORD, resetDatabase, TestUser } from './helpers';
@@ -60,6 +69,57 @@ describe('leads', () => {
     await request(app).delete(`/api/leads/${leadId}`).set(intruder.auth).expect(404);
     await request(app).put(`/api/leads/${leadId}/read`).set(owner.auth).expect(200);
     await request(app).delete(`/api/leads/${leadId}`).set(owner.auth).expect(200);
+  });
+});
+
+describe('new lead emails', () => {
+  beforeEach(() => leadEmails.splice(0));
+
+  const sendLead = async (username: string) => {
+    await request(app)
+      .post(`/api/leads/public/${username}`)
+      .send({ name: 'Visitor', email: 'visitor@example.com' })
+      .expect(200);
+    // The email goes out after the visitor has been answered.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  };
+
+  it('go to the card owner, never to demo accounts', async () => {
+    const owner = await createUser();
+    await sendLead((await cardWithLeadForm(owner)).username);
+    expect(leadEmails).toEqual([owner.email]);
+
+    const demo = await createUser({ email: 'leads@demo.cardova.app' });
+    await sendLead((await cardWithLeadForm(demo)).username);
+    expect(leadEmails).toHaveLength(1);
+  });
+
+  it('go to the employee holding a company card when they handle its leads', async () => {
+    const owner = await createUser({ plan: 'plus' });
+    const employee = await createUser();
+    const company = await prisma.company.create({ data: { name: 'Co', ownerId: owner.id } });
+    const member = await prisma.companyMember.create({
+      data: {
+        companyId: company.id,
+        userId: employee.id,
+        name: 'E',
+        permissions: ['manage_leads'],
+      },
+    });
+    await prisma.card.create({
+      data: {
+        userId: owner.id,
+        companyId: company.id,
+        memberId: member.id,
+        username: 'lead-card',
+        displayName: 'E',
+        leadFormEnabled: true,
+      },
+    });
+    await sendLead('lead-card');
+    await prisma.companyMember.update({ where: { id: member.id }, data: { permissions: [] } });
+    await sendLead('lead-card');
+    expect(leadEmails).toEqual([employee.email, owner.email]);
   });
 });
 

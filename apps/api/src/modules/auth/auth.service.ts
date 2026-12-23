@@ -4,11 +4,17 @@ import { serializeSessionUser, sessionUserSelect } from './sessionUser';
 import { prisma } from '../../config/prisma';
 import { signAccessToken, signRefreshToken } from '../../utils/jwt';
 import { emailQueue } from '../../jobs/emailQueue';
-import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from '../../utils/email';
+import {
+  sendPasswordChangedEmail,
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+  sendWelcomeEmail,
+} from '../../utils/email';
 import { AppError } from '../../middleware/errorHandler';
 import { hashToken } from '../../utils/tokenHash';
 import { isDemoEmail } from '../../utils/demoAccounts';
 import { RegisterInput, LoginInput } from './auth.schema';
+import { confirmEmailChange } from './emailChange';
 
 const SALT_ROUNDS = 12;
 
@@ -59,11 +65,14 @@ export class AuthService {
   static async verifyEmail(token: string) {
     const user = await prisma.user.findFirst({ where: { verifyToken: hashToken(token) } });
     if (!user) {
+      const changed = await confirmEmailChange(token);
+      if (changed) return changed;
       throw new AppError('Invalid verification token', 400);
     }
 
+    // The token is kept after use, so opening the link again is not an error.
     if (user.emailVerified) {
-      return { message: 'Email is already verified.' };
+      return { message: 'Email already confirmed. You can log in.' };
     }
 
     if (user.verifyTokenExpiry && user.verifyTokenExpiry < new Date()) {
@@ -72,7 +81,7 @@ export class AuthService {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { emailVerified: true, verifyToken: null, verifyTokenExpiry: null },
+      data: { emailVerified: true, verifyTokenExpiry: null },
     });
 
     // Send welcome email (fire and forget)
@@ -212,6 +221,10 @@ export class AuthService {
 
     // Invalidate all refresh tokens
     await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
+
+    sendPasswordChangedEmail(user.email, user.name).catch((err) =>
+      console.error('The password notice could not be sent:', err.message),
+    );
 
     return { message: 'Password reset successfully. You can now log in.' };
   }

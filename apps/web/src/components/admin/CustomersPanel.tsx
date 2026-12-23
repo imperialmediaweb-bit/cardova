@@ -8,6 +8,9 @@ import { formatPrice } from '../../lib/plan';
 import Button from '../ui/Button';
 import Spinner from '../ui/Spinner';
 
+/** True while anything the customer has will be charged again. */
+const renews = (user: AdminUser) => user.subscriptions.some((sub) => !sub.cancelAtPeriodEnd);
+
 /** Every account, with its plan, subscription and role. */
 export default function CustomersPanel() {
   const queryClient = useQueryClient();
@@ -33,8 +36,8 @@ export default function CustomersPanel() {
   const planMutation = useMutation({
     mutationFn: ({ userId, planId }: { userId: string; planId: string }) =>
       adminApi.updateUser(userId, { planId }),
+    onSettled: refresh,
     onSuccess: () => {
-      refresh();
       toast.success('User updated');
     },
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to update user')),
@@ -43,8 +46,8 @@ export default function CustomersPanel() {
   const renewalMutation = useMutation({
     mutationFn: ({ userId, cancel }: { userId: string; cancel: boolean }) =>
       adminApi.setRenewal(userId, cancel),
+    onSettled: refresh,
     onSuccess: () => {
-      refresh();
       toast.success('Subscription updated');
     },
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to update subscription')),
@@ -57,7 +60,7 @@ export default function CustomersPanel() {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       toast.success('Role updated');
     },
-    onError: () => toast.error('Failed to update role'),
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to update role')),
   });
 
   const deleteMutation = useMutation({
@@ -72,7 +75,7 @@ export default function CustomersPanel() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setSearch(searchInput);
+    setSearch(searchInput.trim());
     setPage(1);
   };
 
@@ -128,6 +131,13 @@ export default function CustomersPanel() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800">
+                {usersData?.users.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-10 text-center text-sm text-zinc-400">
+                      {search ? `No results for "${search}"` : 'No customers yet'}
+                    </td>
+                  </tr>
+                )}
                 {usersData?.users.map((u: AdminUser) => (
                   <tr key={u.id} className="hover:bg-zinc-800/30 transition-colors">
                     <td className="px-6 py-4">
@@ -138,7 +148,9 @@ export default function CustomersPanel() {
                       {u.cards?.length ? (
                         <div>
                           <span className="text-sm text-zinc-300">@{u.cards[0].username}</span>
-                          <span className="ml-2 text-xs text-zinc-600">{u.cards[0].cardType}</span>
+                          <span className="ml-2 text-xs text-zinc-600">
+                            {u.cards[0].companyId ? 'company card' : u.cards[0].cardType}
+                          </span>
                           {u.cards.length > 1 && (
                             <span className="ml-2 text-xs text-zinc-500">
                               +{u.cards.length - 1} more
@@ -153,7 +165,7 @@ export default function CustomersPanel() {
                       <select
                         aria-label={`Plan for ${u.email}`}
                         title={
-                          u.subscription
+                          u.subscriptions.length > 0
                             ? 'Billed through Stripe. Choosing another plan here stops the billing'
                             : 'Change plan'
                         }
@@ -163,7 +175,7 @@ export default function CustomersPanel() {
                           const planId = e.target.value;
                           const name = plans?.find((plan) => plan.id === planId)?.name;
                           if (
-                            !u.subscription ||
+                            u.subscriptions.length === 0 ||
                             confirm(
                               `${u.name} is billed through Stripe. Billing stops now and they get ${name} without paying. Past payments are not refunded. Continue?`,
                             )
@@ -179,12 +191,18 @@ export default function CustomersPanel() {
                           </option>
                         )) ?? <option value={u.plan.id}>{u.plan.name}</option>}
                       </select>
-                      {u.subscription && (
-                        <p className="mt-1 text-xs text-zinc-500 whitespace-nowrap">
-                          {formatPrice(u.subscription.amount)}/{u.subscription.interval},{' '}
-                          {u.subscription.cancelAtPeriodEnd ? 'ends' : 'renews'}{' '}
-                          {new Date(u.subscription.currentPeriodEnd).toLocaleDateString()}
-                          {u.subscription.status === 'past_due' && ' (payment failed)'}
+                      {u.subscriptions.map((sub) => (
+                        <p key={sub.id} className="mt-1 text-xs text-zinc-500 whitespace-nowrap">
+                          {u.subscriptions.length > 1 && `${sub.plan.name}: `}
+                          {formatPrice(sub.amount)}/{sub.interval},{' '}
+                          {sub.cancelAtPeriodEnd ? 'ends' : 'renews'}{' '}
+                          {new Date(sub.currentPeriodEnd).toLocaleDateString()}
+                          {sub.status === 'past_due' && ' (payment failed)'}
+                        </p>
+                      ))}
+                      {u.subscriptions.length > 1 && (
+                        <p className="mt-1 text-xs text-red-400">
+                          {u.subscriptions.length} subscriptions are being charged
                         </p>
                       )}
                     </td>
@@ -207,10 +225,10 @@ export default function CustomersPanel() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-1">
-                        {u.subscription && (
+                        {u.subscriptions.length > 0 && (
                           <button
                             onClick={() => {
-                              const cancel = !u.subscription?.cancelAtPeriodEnd;
+                              const cancel = renews(u);
                               if (!cancel || confirm(`Cancel the subscription of ${u.name}?`)) {
                                 renewalMutation.mutate({ userId: u.id, cancel });
                               }
@@ -218,18 +236,22 @@ export default function CustomersPanel() {
                             disabled={renewalMutation.isPending}
                             className="px-2 py-1 rounded text-xs font-medium bg-zinc-800 text-zinc-400 hover:bg-zinc-700 transition-colors disabled:opacity-50 whitespace-nowrap"
                           >
-                            {u.subscription.cancelAtPeriodEnd
-                              ? 'Resume subscription'
-                              : 'Cancel subscription'}
+                            {renews(u) ? 'Cancel subscription' : 'Resume subscription'}
                           </button>
                         )}
                         <button
-                          onClick={() =>
-                            toggleRoleMutation.mutate({
-                              userId: u.id,
-                              role: u.role === 'admin' ? 'user' : 'admin',
-                            })
-                          }
+                          onClick={() => {
+                            const question =
+                              u.role === 'admin'
+                                ? `Remove ${u.name} (${u.email}) from the administrators?`
+                                : `Make ${u.name} (${u.email}) an administrator? They will see and change every account.`;
+                            if (confirm(question)) {
+                              toggleRoleMutation.mutate({
+                                userId: u.id,
+                                role: u.role === 'admin' ? 'user' : 'admin',
+                              });
+                            }
+                          }}
                           disabled={toggleRoleMutation.isPending}
                           className={`px-2 py-1 rounded text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                             u.role === 'admin'

@@ -11,6 +11,7 @@ import {
   EMPLOYEE_PERMISSIONS,
 } from '../../lib/company';
 import Button from '../ui/Button';
+import FormError from '../ui/FormError';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
 
@@ -27,11 +28,13 @@ interface PersonFormProps {
   /** The employee being edited; leave out to invite someone. */
   member?: Member;
   saving: boolean;
+  /** What the server answered to the last attempt. */
+  error?: string | null;
   onSubmit: (value: PersonFormValue) => void;
 }
 
 /** Invites a person or edits one: details, role, place in the company and permissions. */
-export default function PersonForm({ company, member, saving, onSubmit }: PersonFormProps) {
+export default function PersonForm({ company, member, saving, error, onSubmit }: PersonFormProps) {
   const { features, me } = company;
   const isOwnerRecord = member?.role === 'owner';
   const [name, setName] = useState(member?.name ?? '');
@@ -212,6 +215,8 @@ export default function PersonForm({ company, member, saving, onSubmit }: Person
           )}
         </fieldset>
       )}
+
+      <FormError message={error} />
 
       <Button type="submit" className="w-full" isLoading={saving}>
         {member ? 'Save changes' : 'Send invitation'}

@@ -22,7 +22,7 @@ import {
   Star,
   Menu,
 } from 'lucide-react';
-import type { SocialLinks } from '../../api/card';
+import type { BusinessHour, SocialLinks } from '../../api/card';
 
 const SOCIAL_NETWORKS = [
   { key: 'twitter', icon: Twitter, label: 'Twitter' },
@@ -63,7 +63,32 @@ export const getLinkIcon = (icon?: string) => LINK_ICONS[icon || 'link'] || Link
 
 /** Links are typed by hand, so the protocol is often missing. */
 export function externalUrl(url: string): string {
-  return url.startsWith('http') ? url : `https://${url}`;
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+}
+
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+const PHONE = /^[+(]?\d[\d\s()./-]{2,}(?:(?:ext\.?|x)\s?\d+)?$/i;
+
+/** What is wrong with a social link, or null. The server applies the same rules. */
+export function socialLinkProblem(network: keyof SocialLinks, raw: string): string | null {
+  const value = raw.trim();
+  if (!value) return null;
+  if (network === 'email') return EMAIL.test(value) ? null : 'Enter a valid email address';
+  if (network === 'phone') return PHONE.test(value) ? null : 'Enter a valid phone number';
+  const problem = 'Enter a web address that starts with https://';
+  if (/\s/.test(value)) return problem;
+  try {
+    const url = new URL(externalUrl(value));
+    return url.hostname.includes('.') && !url.username && !url.password ? null : problem;
+  } catch {
+    return problem;
+  }
+}
+
+/** Cards saved before hours were required can have an open day without them. */
+export function hoursLabel({ open, close, closed }: BusinessHour): string {
+  if (closed) return 'Closed';
+  return open && close ? `${open} — ${close}` : 'Open';
 }
 
 function socialUrl(network: keyof SocialLinks, value: string): string {
