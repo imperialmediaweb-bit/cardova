@@ -60,6 +60,9 @@ async function sendEmail(to: string, subject: string, html: string): Promise<voi
   }
 }
 
+/** Names are typed by people: they must show as text, never as markup or links. */
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
 function emailTemplate(title: string, body: string): string {
   return `
     <!DOCTYPE html>
@@ -70,7 +73,7 @@ function emailTemplate(title: string, body: string): string {
         <div style="text-align: center; margin-bottom: 24px;">
           <div style="display: inline-block; width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1, #a855f7); border-radius: 12px; line-height: 40px; color: white; font-weight: bold; font-size: 18px;">C</div>
         </div>
-        <h1 style="font-size: 22px; color: #111; margin: 0 0 8px; text-align: center;">${title}</h1>
+        <h1 style="font-size: 22px; color: #111; margin: 0 0 8px; text-align: center; overflow-wrap: anywhere;">${title}</h1>
         ${body}
         <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 32px 0 16px;">
         <p style="color: #9ca3af; font-size: 12px; margin: 0; text-align: center;">Cardova — Your digital business card</p>
@@ -121,7 +124,7 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
     email,
     'Welcome to Cardova!',
     emailTemplate(
-      `Welcome, ${name}!`,
+      `Welcome, ${escapeHtml(name)}!`,
       `
         <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 16px; text-align: center;">Your account is verified and ready to go. Here's what you can do:</p>
         <div style="background: #f3f4f6; border-radius: 8px; padding: 20px; margin: 0 0 24px;">
@@ -147,7 +150,7 @@ export async function sendUpgradeEmail(
     email,
     `Welcome to Cardova ${planName}! 🎉`,
     emailTemplate(
-      `You're on ${planName} now, ${name}!`,
+      `You're on ${escapeHtml(planName)} now, ${escapeHtml(name)}!`,
       `
         <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 16px; text-align: center;">Thank you for upgrading! Everything in your plan is ready to use. You can change or cancel it anytime from Billing.</p>
         <div style="text-align: center;">
@@ -157,8 +160,6 @@ export async function sendUpgradeEmail(
     ),
   );
 }
-
-const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 export async function sendCompanyInviteEmail(
   email: string,

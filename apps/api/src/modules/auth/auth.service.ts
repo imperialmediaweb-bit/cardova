@@ -12,6 +12,22 @@ import { RegisterInput, LoginInput } from './auth.schema';
 
 const SALT_ROUNDS = 12;
 
+/**
+ * Sends an account email, through the queue when Redis is available. Problems are logged and
+ * returned, never thrown: an error only for real accounts would reveal which addresses exist.
+ */
+async function deliver(type: 'verify' | 'reset', email: string, token: string): Promise<boolean> {
+  try {
+    if (emailQueue) await emailQueue.add({ type, email, token });
+    else if (type === 'verify') await sendVerificationEmail(email, token);
+    else await sendPasswordResetEmail(email, token);
+    return true;
+  } catch (err) {
+    console.error(`The ${type} email could not be sent:`, (err as Error).message);
+    return false;
+  }
+}
+
 export class AuthService {
   static async register(data: RegisterInput) {
     const existing = await prisma.user.findUnique({ where: { email: data.email } });
@@ -33,14 +49,11 @@ export class AuthService {
       },
     });
 
-    // Send email via queue if Redis available, otherwise send directly
-    if (emailQueue) {
-      await emailQueue.add({ type: 'verify', email: user.email, token: verifyToken });
-    } else {
-      await sendVerificationEmail(user.email, verifyToken);
-    }
-
-    return { message: 'Account created. Check your email to verify.' };
+    // The account exists now, so a mail problem is reported without failing the sign-up.
+    const emailed = await deliver('verify', user.email, verifyToken);
+    return emailed
+      ? { message: 'Account created. Check your email to verify.', emailed }
+      : { message: 'Account created, but the email could not be sent.', emailed };
   }
 
   static async verifyEmail(token: string) {
@@ -169,12 +182,7 @@ export class AuthService {
       data: { resetToken: hashToken(resetToken), resetTokenExpiry },
     });
 
-    // Send email via queue if Redis available, otherwise send directly
-    if (emailQueue) {
-      await emailQueue.add({ type: 'reset', email: user.email, token: resetToken });
-    } else {
-      await sendPasswordResetEmail(user.email, resetToken);
-    }
+    await deliver('reset', user.email, resetToken);
 
     return { message: 'If that email exists, a reset link has been sent.' };
   }
@@ -224,11 +232,7 @@ export class AuthService {
       data: { verifyToken: hashToken(verifyToken), verifyTokenExpiry },
     });
 
-    if (emailQueue) {
-      await emailQueue.add({ type: 'verify', email: user.email, token: verifyToken });
-    } else {
-      await sendVerificationEmail(user.email, verifyToken);
-    }
+    await deliver('verify', user.email, verifyToken);
 
     return {
       message: 'If that email exists and is unverified, a new verification link has been sent.',

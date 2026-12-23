@@ -154,14 +154,23 @@ export default function CustomersPanel() {
                         aria-label={`Plan for ${u.email}`}
                         title={
                           u.subscription
-                            ? 'Billed through Stripe: cancel the subscription to change it here'
+                            ? 'Billed through Stripe. Choosing another plan here stops the billing'
                             : 'Change plan'
                         }
                         value={u.plan.id}
-                        disabled={!!u.subscription || planMutation.isPending}
-                        onChange={(e) =>
-                          planMutation.mutate({ userId: u.id, planId: e.target.value })
-                        }
+                        disabled={planMutation.isPending}
+                        onChange={(e) => {
+                          const planId = e.target.value;
+                          const name = plans?.find((plan) => plan.id === planId)?.name;
+                          if (
+                            !u.subscription ||
+                            confirm(
+                              `${u.name} is billed through Stripe. Billing stops now and they get ${name} without paying. Past payments are not refunded. Continue?`,
+                            )
+                          ) {
+                            planMutation.mutate({ userId: u.id, planId });
+                          }
+                        }}
                         className="px-2 py-1 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-200 disabled:opacity-70"
                       >
                         {plans?.map((plan) => (

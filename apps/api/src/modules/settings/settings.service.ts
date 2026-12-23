@@ -85,7 +85,7 @@ export class SettingsService {
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) throw new AppError('Password is incorrect', 400);
 
-    await StripeService.endForDeletedAccount(userId);
+    await StripeService.endBilling(userId);
     // Delete user and all related data (cascades in Prisma)
     await prisma.$transaction(async (tx) => {
       await releaseAccount(tx, userId);

@@ -355,13 +355,24 @@ describe('admin', () => {
     await useNeon().expect(200);
   });
 
-  it('moves a customer to another plan, except when Stripe bills them', async () => {
+  it('gives any plan by hand, stopping the billing of paying customers', async () => {
     const user = await createUser();
     await api('put', `/users/${user.id}`).send({ planId: 'business' }).expect(200);
     expect(await planOf(user.id)).toBe('business');
 
     const paying = await subscriber('plus');
-    await api('put', `/users/${paying.id}`).send({ planId: 'free' }).expect(409);
+    const cancel = vi.spyOn(stripe.subscriptions, 'cancel').mockResolvedValue({} as never);
+    await api('put', `/users/${paying.id}`).send({ planId: 'business' }).expect(200);
+    expect(cancel).toHaveBeenCalledWith(`sub_${paying.customer}`);
+    expect(await prisma.subscription.count({ where: { userId: paying.id } })).toBe(0);
+    expect(await planOf(paying.id)).toBe('business');
+
+    // Stripe confirms the end afterwards, which must not take the new plan away.
+    await sendEvent(
+      'customer.subscription.deleted',
+      subscription(paying.customer, 'plus', { status: 'canceled' }),
+    ).expect(200);
+    expect(await planOf(paying.id)).toBe('business');
   });
 
   it('stops billing before a paying customer is deleted', async () => {

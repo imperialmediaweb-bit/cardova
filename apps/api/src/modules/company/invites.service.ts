@@ -291,7 +291,12 @@ export class InvitesService {
       });
       if (trusted) await join(tx, invite, user.id);
     });
-    if (!trusted) await sendVerificationEmail(invite.email, verifyToken);
+    if (!trusted) {
+      // The account exists now. A new link can be requested from the verification page.
+      await sendVerificationEmail(invite.email, verifyToken).catch((err) =>
+        console.error('The verify email could not be sent:', err.message),
+      );
+    }
     return { email: invite.email, verified: trusted };
   }
 }

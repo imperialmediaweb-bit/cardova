@@ -28,6 +28,19 @@ export async function applyCardLimit(userId: string, db: Prisma.TransactionClien
 }
 
 /** Moves an account to a plan and applies its card limit. */
+/**
+ * Removes a finished subscription and moves the account to the given plan. Does nothing when it
+ * is already gone, so a late Stripe event cannot undo a plan given by an administrator.
+ */
+export async function endSubscription(subscriptionId: string, userId: string, planId: string) {
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.subscription.deleteMany({ where: { id: subscriptionId } });
+    if (count === 0) return;
+    await tx.user.update({ where: { id: userId }, data: { planId } });
+    await applyCardLimit(userId, tx);
+  });
+}
+
 export async function setUserPlan(userId: string, planId: string) {
   await prisma.$transaction(async (tx) => {
     await tx.user.update({ where: { id: userId }, data: { planId } });

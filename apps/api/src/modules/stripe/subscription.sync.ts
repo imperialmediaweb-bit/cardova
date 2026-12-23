@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { prisma } from '../../config/prisma';
-import { setUserPlan } from '../plans/cardLimit';
+import { setUserPlan, endSubscription } from '../plans/cardLimit';
 import { FREE_PLAN_ID } from '../plans/features';
 import { planIdFromProduct } from './stripe.catalog';
 
@@ -24,10 +24,7 @@ export async function syncSubscription(sub: Stripe.Subscription) {
   if (!user || sub.status === 'incomplete') return;
 
   if (!LIVE_STATUSES.includes(sub.status)) {
-    // Late events about an old subscription must not touch the current one.
-    if (user.subscription && user.subscription.id !== sub.id) return;
-    await prisma.subscription.deleteMany({ where: { id: sub.id } });
-    await setUserPlan(user.id, await planWithoutSubscription(user.id));
+    await endSubscription(sub.id, user.id, await planWithoutSubscription(user.id));
     return;
   }
 

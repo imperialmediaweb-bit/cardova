@@ -121,8 +121,8 @@ export class StripeService {
     return { message: cancel ? 'Subscription cancelled' : 'Subscription resumed' };
   }
 
-  /** Ends billing at once. Used before an account is deleted, so Stripe stops charging it. */
-  static async endForDeletedAccount(userId: string) {
+  /** Ends billing at once: before an account is deleted, or when an administrator gives a plan. */
+  static async endBilling(userId: string) {
     const subscription = await prisma.subscription.findUnique({ where: { userId } });
     if (!subscription) return;
     try {

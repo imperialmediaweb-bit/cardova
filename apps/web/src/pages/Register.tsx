@@ -17,6 +17,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
+  const [emailed, setEmailed] = useState(true);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,9 +25,10 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await authApi.register({ name, email, password });
+      const { data } = await authApi.register({ name, email, password });
+      setEmailed(data.emailed);
       setSuccess(true);
-      toast.success('Account created! Check your email.');
+      toast.success(data.emailed ? 'Account created! Check your email.' : 'Account created!');
     } catch (err) {
       const fieldErrors = getFieldErrors(err);
       if (fieldErrors) setErrors(fieldErrors);
@@ -43,13 +45,22 @@ export default function Register() {
           <title>Check Your Email — Cardova</title>
         </Helmet>
         <AuthShell
-          title="Check your email"
+          title={emailed ? 'Check your email' : 'Almost there'}
           lede="One last step before your name goes up on the board."
           footer={<Link to="/login">Back to login</Link>}
         >
           <p className="lb-auth-lede lb-auth-done" data-in>
-            We sent a verification link to <strong>{email}</strong>. Click the link to activate your
-            account.
+            {emailed ? (
+              <>
+                We sent a verification link to <strong>{email}</strong>. Click the link to activate
+                your account.
+              </>
+            ) : (
+              <>
+                Your account is ready, but we could not send the email to <strong>{email}</strong>.
+                Wait a few minutes, then <Link to="/verify-email">ask for a new link</Link>.
+              </>
+            )}
           </p>
         </AuthShell>
       </>

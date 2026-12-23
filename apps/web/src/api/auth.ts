@@ -2,7 +2,7 @@ import { client } from './client';
 
 export const authApi = {
   register: (data: { email: string; password: string; name: string }) =>
-    client.post('/auth/register', data),
+    client.post<{ message: string; emailed: boolean }>('/auth/register', data),
 
   login: (data: { email: string; password: string }) => client.post('/auth/login', data),
 

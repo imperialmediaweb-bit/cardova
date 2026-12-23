@@ -163,12 +163,9 @@ export class AdminService {
       if (!(await prisma.plan.findUnique({ where: { id: data.planId } }))) {
         throw new AppError('Plan not found', 404);
       }
-      if (await prisma.subscription.findUnique({ where: { userId } })) {
-        throw new AppError(
-          'This customer pays through Stripe. Cancel the subscription first.',
-          409,
-        );
-      }
+      // A plan given here is free of charge, so Stripe must stop billing first.
+      await StripeService.endBilling(userId);
+      await prisma.subscription.deleteMany({ where: { userId } });
       await setUserPlan(userId, data.planId);
     }
 
@@ -193,7 +190,7 @@ export class AdminService {
     if (!user) throw new AppError('User not found', 404);
     if (user.role === 'admin') throw new AppError('Cannot delete admin user', 400);
 
-    await StripeService.endForDeletedAccount(userId);
+    await StripeService.endBilling(userId);
     await prisma.$transaction(async (tx) => {
       await releaseAccount(tx, userId);
       await tx.user.delete({ where: { id: userId } });
