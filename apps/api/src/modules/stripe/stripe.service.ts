@@ -5,16 +5,16 @@ import { env } from '../../config/env';
 import { AppError } from '../../middleware/errorHandler';
 import { sendProUpgradeEmail } from '../../utils/email';
 
-/** A lifetime purchase keeps Pro regardless of what happens to any subscription. */
+/** Lifetime is no longer sold, but a past purchase keeps Pro regardless of what happens to any subscription. */
 async function hasLifetimePurchase(userId: string): Promise<boolean> {
   const lifetime = await prisma.payment.findFirst({ where: { userId, type: 'LIFETIME' } });
   return lifetime !== null;
 }
 
 export class StripeService {
-  static async createCheckout(userId: string, plan: 'monthly' | 'lifetime') {
+  static async createCheckout(userId: string, plan: 'monthly') {
     if (!stripe) throw new AppError('Stripe is not configured', 503);
-    if (!env.STRIPE_MONTHLY_PRICE_ID || !env.STRIPE_LIFETIME_PRICE_ID) {
+    if (!env.STRIPE_MONTHLY_PRICE_ID) {
       throw new AppError('Stripe price IDs not configured', 503);
     }
 
@@ -35,13 +35,10 @@ export class StripeService {
       });
     }
 
-    const isSubscription = plan === 'monthly';
-    const priceId = isSubscription ? env.STRIPE_MONTHLY_PRICE_ID : env.STRIPE_LIFETIME_PRICE_ID;
-
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
-      mode: isSubscription ? 'subscription' : 'payment',
-      line_items: [{ price: priceId, quantity: 1 }],
+      mode: 'subscription',
+      line_items: [{ price: env.STRIPE_MONTHLY_PRICE_ID, quantity: 1 }],
       success_url: `${env.CLIENT_URL}/dashboard?upgraded=true`,
       cancel_url: `${env.CLIENT_URL}/dashboard`,
       metadata: { userId: user.id, plan },

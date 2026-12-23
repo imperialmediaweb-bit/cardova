@@ -10,9 +10,9 @@ import toast from 'react-hot-toast';
 export default function Billing() {
   const { user } = useAuthStore();
 
-  const handleUpgrade = async (plan: 'monthly' | 'lifetime') => {
+  const handleUpgrade = async () => {
     try {
-      const res = await stripeApi.createCheckout(plan);
+      const res = await stripeApi.createCheckout('monthly');
       window.location.href = res.data.data.url;
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to start checkout'));
@@ -126,8 +126,8 @@ export default function Billing() {
               </div>
               <h3 className="text-lg font-semibold text-zinc-200 mb-1">Pro</h3>
               <div className="flex items-baseline gap-2 mb-6">
-                <p className="text-3xl font-bold text-zinc-100">$19</p>
-                <span className="text-zinc-500 text-sm">lifetime</span>
+                <p className="text-3xl font-bold text-zinc-100">$4.99</p>
+                <span className="text-zinc-500 text-sm">per month</span>
               </div>
               <ul className="space-y-3 mb-6">
                 {proFeatures.map((f) => (
@@ -137,18 +137,10 @@ export default function Billing() {
                   </li>
                 ))}
               </ul>
-              <div className="space-y-2">
-                <Button onClick={() => handleUpgrade('lifetime')} className="w-full">
-                  <Crown className="w-4 h-4 mr-2" />
-                  Get Pro — $19 Lifetime
-                </Button>
-                <button
-                  onClick={() => handleUpgrade('monthly')}
-                  className="w-full text-center text-xs text-zinc-500 hover:text-zinc-400 transition-colors py-1"
-                >
-                  or $4.99/month
-                </button>
-              </div>
+              <Button onClick={handleUpgrade} className="w-full">
+                <Crown className="w-4 h-4 mr-2" />
+                Get Pro — $4.99/month
+              </Button>
             </div>
           </div>
         )}
@@ -165,10 +157,6 @@ export default function Billing() {
               {
                 q: 'What payment methods do you accept?',
                 a: 'We accept all major credit cards, debit cards, and Apple Pay / Google Pay through Stripe.',
-              },
-              {
-                q: 'Is the lifetime plan really lifetime?',
-                a: 'Yes! Pay once and get Pro features forever, including all future updates.',
               },
               {
                 q: 'Can I get a refund?',

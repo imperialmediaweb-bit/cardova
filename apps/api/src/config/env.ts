@@ -14,7 +14,6 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   STRIPE_MONTHLY_PRICE_ID: z.string().optional(),
-  STRIPE_LIFETIME_PRICE_ID: z.string().optional(),
   CLOUDINARY_URL: z.string().optional(),
   STORAGE_PATH: z.string().default('/data/uploads'),
   RESEND_API_KEY: z.string().optional(),

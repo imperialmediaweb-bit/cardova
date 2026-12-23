@@ -130,12 +130,12 @@ Required:
 
 Needed for the feature to work:
 
-| Feature         | Variables                                                                                           |
-| --------------- | --------------------------------------------------------------------------------------------------- |
-| Payments        | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_MONTHLY_PRICE_ID`, `STRIPE_LIFETIME_PRICE_ID` |
-| Emails          | `RESEND_API_KEY`, or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`; sender in `EMAIL_FROM`     |
-| AI writing      | At least one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`                             |
-| Uploaded images | `CLOUDINARY_URL`, or a folder that survives deploys in `STORAGE_PATH` (default `/data/uploads`)     |
+| Feature         | Variables                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Payments        | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_MONTHLY_PRICE_ID`                         |
+| Emails          | `RESEND_API_KEY`, or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`; sender in `EMAIL_FROM` |
+| AI writing      | At least one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`                         |
+| Uploaded images | `CLOUDINARY_URL`, or a folder that survives deploys in `STORAGE_PATH` (default `/data/uploads`) |
 
 Optional:
 
@@ -175,10 +175,9 @@ To change the database: edit `apps/api/prisma/schema.prisma`, run
 
 ## Stripe setup
 
-1. In Stripe, open **Product catalog** and create two products:
-   - **Cardova Pro Monthly**: recurring, $5 per month
-   - **Cardova Pro Lifetime**: one-time, $19
-2. Copy their price IDs to `STRIPE_MONTHLY_PRICE_ID` and `STRIPE_LIFETIME_PRICE_ID`.
+1. In Stripe, open **Product catalog** and create one product:
+   - **Cardova Pro Monthly**: recurring, $4.99 per month
+2. Copy its price ID to `STRIPE_MONTHLY_PRICE_ID`.
 3. Under **Developers → Webhooks** add the endpoint `https://YOUR-DOMAIN/api/stripe/webhook` with the
    events `checkout.session.completed`,
    `invoice.payment_failed`, `customer.subscription.updated` and `customer.subscription.deleted`.

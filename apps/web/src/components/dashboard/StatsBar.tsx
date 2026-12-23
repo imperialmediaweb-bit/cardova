@@ -41,7 +41,7 @@ export default function StatsBar({ analytics, viewsLast30, isPro, onUpgrade }: S
             <span className="text-xs text-brass-400/70">Upgrade</span>
           </div>
           <p className="text-sm font-bold text-brass-300 flex items-center gap-1">
-            Get Pro — $19
+            Get Pro — $4.99/mo
             <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
           </p>
         </button>

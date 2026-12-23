@@ -3,6 +3,7 @@ import request from 'supertest';
 import Stripe from 'stripe';
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
+import { stripe as appStripe } from '../src/config/stripe';
 import { isPublicHttpsUrl } from '../src/utils/outboundUrl';
 import { createUser, resetDatabase } from './helpers';
 
@@ -29,6 +30,45 @@ function checkoutCompleted(userId: string, sessionId: string, plan: 'monthly' | 
     data: { object: { id: sessionId, amount_total: 4900, metadata: { userId, plan } } },
   };
 }
+
+describe('Stripe checkout', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('sells Pro as a monthly subscription', async () => {
+    vi.spyOn(appStripe!.customers, 'create').mockResolvedValue({ id: 'cus_new' } as never);
+    const createSession = vi
+      .spyOn(appStripe!.checkout.sessions, 'create')
+      .mockResolvedValue({ url: 'https://checkout.stripe.com/pay' } as never);
+    const user = await createUser();
+
+    const res = await request(app)
+      .post('/api/stripe/checkout')
+      .set(user.auth)
+      .send({ plan: 'monthly' })
+      .expect(200);
+
+    expect(res.body.data.url).toBe('https://checkout.stripe.com/pay');
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: 'subscription',
+        line_items: [{ price: 'price_monthly_suite', quantity: 1 }],
+      }),
+    );
+  });
+
+  it('no longer sells the lifetime plan', async () => {
+    const createSession = vi.spyOn(appStripe!.checkout.sessions, 'create');
+    const user = await createUser();
+
+    await request(app)
+      .post('/api/stripe/checkout')
+      .set(user.auth)
+      .send({ plan: 'lifetime' })
+      .expect(400);
+
+    expect(createSession).not.toHaveBeenCalled();
+  });
+});
 
 describe('Stripe webhook', () => {
   it('rejects events with a bad signature', async () => {

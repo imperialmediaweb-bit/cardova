@@ -83,7 +83,7 @@ export default function Dashboard() {
 
   const handleUpgrade = async () => {
     try {
-      const res = await stripeApi.createCheckout('lifetime');
+      const res = await stripeApi.createCheckout('monthly');
       window.location.href = res.data.data.url;
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to start checkout'));

@@ -59,9 +59,8 @@ export default function Terms() {
             </h2>
             <p>
               Pro features require payment. All payments are processed through Stripe. Prices are in
-              USD. Monthly subscriptions renew automatically. You may cancel at any time. Lifetime
-              plans provide permanent access to Pro features. Refunds are available within 14 days
-              of purchase.
+              USD. Monthly subscriptions renew automatically. You may cancel at any time. Refunds
+              are available within 14 days of purchase.
             </p>
           </section>
 

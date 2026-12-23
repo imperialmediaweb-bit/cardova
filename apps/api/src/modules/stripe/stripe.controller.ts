@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { StripeService } from './stripe.service';
 
 const checkoutSchema = z.object({
-  plan: z.enum(['monthly', 'lifetime']),
+  plan: z.enum(['monthly']),
 });
 
 export class StripeController {

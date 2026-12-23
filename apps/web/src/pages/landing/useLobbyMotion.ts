@@ -238,7 +238,7 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
           duration: 1.4,
           ease: 'power3.out',
           onUpdate: () => {
-            n.textContent = `$${Math.round(obj.v)}`;
+            n.textContent = `$${obj.v.toFixed(2)}`;
           },
           scrollTrigger: { trigger: n, start: 'top 85%' },
         });

@@ -21,7 +21,7 @@ Cardova lets anyone build a digital business card in minutes, share it by link, 
 
 ## Positioning
 
-One card that is both a contact (vCard download, QR, NFC) and a small business page (services, hours, gallery, lead form), with view and lead analytics behind it, at a one-time lifetime price instead of a subscription.
+One card that is both a contact (vCard download, QR, NFC) and a small business page (services, hours, gallery, lead form), with view and lead analytics behind it, with a free plan and one low monthly price.
 
 ## Operating Context
 
@@ -31,7 +31,7 @@ One card that is both a contact (vCard download, QR, NFC) and a small business p
 
 ## Capabilities and Constraints
 
-- Plans: Free (1 card, basic themes) and Pro ($19 lifetime or $4.99/month: up to 10 cards, premium themes, custom domain, teams, unlimited AI). Prices come from the current code and must not be changed by design work.
+- Plans: Free (1 card, basic themes) and Pro ($4.99/month: up to 10 cards, premium themes, custom domain, teams, unlimited AI). Prices come from the current code and must not be changed by design work.
 - Features: personal and business card modes, themes, avatar and gallery uploads, QR PNG download, vCard download, NFC write, email signature, AI bio and business setup (Anthropic / OpenAI when configured), lead capture form, leads inbox, analytics (sources, link clicks), public directory, teams, custom domain, admin panel.
 - Stack: React 18 + Vite + Tailwind front end, Express + Prisma API, single Railway service.
 - The login page shows the three demo accounts (sarah@, bella@, luminous@demo.cardova.app, password Demo123!) and must keep doing so; the admin account is not shown.

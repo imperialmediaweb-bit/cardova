@@ -15,7 +15,6 @@ export default defineConfig({
       STRIPE_SECRET_KEY: 'sk_test_cardova_suite',
       STRIPE_WEBHOOK_SECRET: 'whsec_cardova_suite',
       STRIPE_MONTHLY_PRICE_ID: 'price_monthly_suite',
-      STRIPE_LIFETIME_PRICE_ID: 'price_lifetime_suite',
       CLIENT_URL: 'http://localhost:5173',
       STORAGE_PATH: '/tmp/cardova-test-uploads',
     },

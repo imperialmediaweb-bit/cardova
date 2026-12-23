@@ -94,7 +94,7 @@ const faqs = [
   },
   {
     q: 'Can I cancel Pro anytime?',
-    a: "Monthly plans can be cancelled anytime from your Stripe billing portal. If you chose the lifetime plan ($19 one-time), there's nothing to cancel — you have Pro forever.",
+    a: 'Monthly plans can be cancelled anytime from your Stripe billing portal.',
   },
   {
     q: 'Is my data safe?',
@@ -261,7 +261,7 @@ export default function Landing() {
       return;
     }
     try {
-      const res = await stripeApi.createCheckout('lifetime');
+      const res = await stripeApi.createCheckout('monthly');
       window.location.href = res.data.data.url;
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to start checkout'));
@@ -569,10 +569,10 @@ export default function Landing() {
         {/* Prices */}
         <section className="lb-sec lb-prices" id="pricing">
           <h2 className="lb-h2">
-            <Pressed text="Pay once, keep it" />
+            <Pressed text="Start free, go Pro" />
           </h2>
           <p className="lb-lede">
-            Start free. Pro is a one-time payment, or monthly if you prefer.
+            One card costs nothing. Pro is a monthly plan you can cancel anytime.
           </p>
           <Board>
             <div className="lb-price">
@@ -590,13 +590,13 @@ export default function Landing() {
             <div className="lb-price">
               <Row left="Pro" right="Up to 10 cards" />
               <div className="lb-amount">
-                <span data-count="19">$19</span>
-                <small>Lifetime</small>
+                <span data-count="4.99">$4.99</span>
+                <small>per month</small>
               </div>
               <ul>
                 <li>Premium themes</li>
                 <li>Custom domain and teams</li>
-                <li>Or $4.99 per month</li>
+                <li>Unlimited AI writing</li>
               </ul>
               <button
                 type="button"
