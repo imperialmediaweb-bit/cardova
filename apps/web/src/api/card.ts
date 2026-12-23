@@ -1,5 +1,19 @@
 import { client } from './client';
 
+export type CardTheme = 'minimal' | 'bold' | 'glass' | 'neon' | 'sunset' | 'ocean';
+
+export type CardType = 'personal' | 'business';
+
+export interface SocialLinks {
+  twitter?: string;
+  linkedin?: string;
+  github?: string;
+  instagram?: string;
+  website?: string;
+  email?: string;
+  phone?: string;
+}
+
 export interface ServiceItem {
   id: string;
   name: string;
@@ -38,18 +52,10 @@ export interface CardData {
   location: string;
   bio: string;
   avatarUrl: string | null;
-  theme: 'minimal' | 'bold' | 'glass' | 'neon' | 'sunset' | 'ocean';
+  theme: CardTheme;
   isPublished: boolean;
-  socialLinks: {
-    twitter?: string;
-    linkedin?: string;
-    github?: string;
-    instagram?: string;
-    website?: string;
-    email?: string;
-    phone?: string;
-  };
-  cardType: 'personal' | 'business';
+  socialLinks: SocialLinks;
+  cardType: CardType;
   services: ServiceItem[];
   customLinks: CustomLink[];
   businessHours: BusinessHour[];

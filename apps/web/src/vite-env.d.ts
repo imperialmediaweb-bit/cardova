@@ -10,3 +10,12 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** Web NFC, available in Chrome on Android only. */
+interface NDEFReader {
+  write(message: { records: { recordType: string; data: string }[] }): Promise<void>;
+}
+
+interface Window {
+  NDEFReader?: new () => NDEFReader;
+}

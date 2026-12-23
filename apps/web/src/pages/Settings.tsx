@@ -6,6 +6,7 @@ import Navbar from '../components/layout/Navbar';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import { settingsApi } from '../api/settings';
+import { getErrorMessage } from '../api/errors';
 import { useAuthStore } from '../stores/authStore';
 import toast from 'react-hot-toast';
 
@@ -19,12 +20,13 @@ export default function Settings() {
   const [profileSaving, setProfileSaving] = useState(false);
 
   // The user loads after a page refresh; fill the form once it arrives.
+  // Keyed on the id so later profile updates don't overwrite what is being typed.
   useEffect(() => {
     if (user) {
       setName(user.name || '');
       setEmail(user.email || '');
     }
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   // Password
   const [currentPassword, setCurrentPassword] = useState('');
@@ -51,8 +53,8 @@ export default function Settings() {
       } else {
         toast.success('Profile updated');
       }
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to update profile');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to update profile'));
     } finally {
       setProfileSaving(false);
     }
@@ -75,8 +77,8 @@ export default function Settings() {
         logout();
         navigate('/login');
       }, 1500);
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to change password');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to change password'));
     } finally {
       setPasswordSaving(false);
     }
@@ -100,8 +102,8 @@ export default function Settings() {
       toast.success('Account deleted');
       logout();
       navigate('/');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to delete account');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to delete account'));
     } finally {
       setDeleting(false);
     }

@@ -1,6 +1,8 @@
 import { useState, useRef } from 'react';
 import { Camera, Loader2 } from 'lucide-react';
 import { cardApi } from '../../api/card';
+import { getErrorMessage } from '../../api/errors';
+import { assetUrl } from '../../config/site';
 import toast from 'react-hot-toast';
 
 interface AvatarUploadProps {
@@ -32,20 +34,15 @@ export default function AvatarUpload({ cardId, avatarUrl, onUpload }: AvatarUplo
       const res = await cardApi.uploadAvatar(cardId, file);
       onUpload(res.data.data.avatarUrl);
       toast.success('Avatar uploaded');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Upload failed');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Upload failed'));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   };
 
-  const apiUrl = import.meta.env.VITE_API_URL || '';
-  const displayUrl = avatarUrl
-    ? avatarUrl.startsWith('http')
-      ? avatarUrl
-      : `${apiUrl}${avatarUrl}`
-    : null;
+  const displayUrl = avatarUrl ? assetUrl(avatarUrl) : null;
 
   return (
     <div className="flex items-center gap-4">

@@ -17,6 +17,7 @@ import Spinner from '../components/ui/Spinner';
 import Button from '../components/ui/Button';
 import { leadsApi, Lead } from '../api/leads';
 import { cardApi } from '../api/card';
+import { getErrorMessage } from '../api/errors';
 import toast from 'react-hot-toast';
 
 export default function Leads() {
@@ -53,8 +54,7 @@ export default function Leads() {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       queryClient.invalidateQueries({ queryKey: ['lead-stats'] });
     },
-    onError: (err: any) =>
-      toast.error(err.response?.data?.message || 'Failed to mark lead as read'),
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to mark lead as read')),
   });
 
   const markAllMutation = useMutation({
@@ -64,8 +64,7 @@ export default function Leads() {
       queryClient.invalidateQueries({ queryKey: ['lead-stats'] });
       toast.success('All marked as read');
     },
-    onError: (err: any) =>
-      toast.error(err.response?.data?.message || 'Failed to mark leads as read'),
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to mark leads as read')),
   });
 
   const deleteMutation = useMutation({
@@ -75,7 +74,7 @@ export default function Leads() {
       queryClient.invalidateQueries({ queryKey: ['lead-stats'] });
       toast.success('Lead deleted');
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to delete lead'),
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to delete lead')),
   });
 
   return (

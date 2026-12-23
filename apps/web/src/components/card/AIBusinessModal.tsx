@@ -1,32 +1,30 @@
 import { useState, useEffect } from 'react';
 import { Sparkles, Zap, CheckCircle, Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import Modal from '../ui/Modal';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import { aiApi, AIProvider } from '../../api/ai';
-import type { ServiceItem, CustomLink, BusinessHour } from '../../api/card';
-import toast from 'react-hot-toast';
+import { getErrorMessage } from '../../api/errors';
+import { BusinessContent, generateFullContent, generateServicesOnly } from './ai/businessContent';
+import BusinessPreview from './ai/BusinessPreview';
+import ModalTabs from './ai/ModalTabs';
+import ProviderPicker, { providerName } from './ai/ProviderPicker';
 
 interface AIBusinessModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onGenerated: (data: {
-    bio?: string;
-    services?: ServiceItem[];
-    customLinks?: CustomLink[];
-    businessHours?: BusinessHour[];
-  }) => void;
+  onGenerated: (content: BusinessContent) => void;
   defaultCompany?: string;
   defaultLocation?: string;
 }
 
-const providerLabels: Record<AIProvider, { name: string; color: string }> = {
-  openai: { name: 'GPT-4o', color: 'text-green-400 border-green-500 bg-green-500/10' },
-  claude: { name: 'Claude', color: 'text-orange-400 border-orange-500 bg-orange-500/10' },
-  gemini: { name: 'Gemini', color: 'text-blue-400 border-blue-500 bg-blue-500/10' },
-};
-
 type GenerateMode = 'all' | 'services';
+
+const MODES: { id: GenerateMode; label: string; icon: React.ElementType }[] = [
+  { id: 'all', label: 'Full Business Setup', icon: Zap },
+  { id: 'services', label: 'Services Only', icon: Sparkles },
+];
 
 export default function AIBusinessModal({
   isOpen,
@@ -43,7 +41,7 @@ export default function AIBusinessModal({
   const [provider, setProvider] = useState<AIProvider>('openai');
   const [availableProviders, setAvailableProviders] = useState<AIProvider[]>(['openai']);
   const [loading, setLoading] = useState(false);
-  const [preview, setPreview] = useState<any>(null);
+  const [preview, setPreview] = useState<BusinessContent | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -58,6 +56,11 @@ export default function AIBusinessModal({
     }
   }, [isOpen, defaultCompany, defaultLocation]);
 
+  const handleModeChange = (next: GenerateMode) => {
+    setMode(next);
+    setPreview(null);
+  };
+
   const handleGenerate = async () => {
     if (!businessName.trim() || !industry.trim()) {
       toast.error('Business name and industry are required');
@@ -66,56 +69,14 @@ export default function AIBusinessModal({
 
     setLoading(true);
     setPreview(null);
-
     try {
-      if (mode === 'all') {
-        const res = await aiApi.generateBusinessContent({
-          businessName,
-          industry,
-          location,
-          provider,
-        });
-        const content = res.data.data.content;
-
-        // Transform to proper format with IDs
-        const services: ServiceItem[] = (content.services || []).map((s: any) => ({
-          id: crypto.randomUUID(),
-          name: s.name,
-          description: s.description,
-          price: s.price,
-          icon: 'briefcase',
-        }));
-
-        const customLinks: CustomLink[] = (content.customLinks || []).map((l: any) => ({
-          id: crypto.randomUUID(),
-          title: l.title,
-          url: l.url,
-          icon: l.icon || 'link',
-        }));
-
-        const businessHours: BusinessHour[] = content.businessHours || [];
-
-        setPreview({ bio: content.bio, services, customLinks, businessHours });
-      } else {
-        const res = await aiApi.generateServices({
-          businessName,
-          industry,
-          description,
-          provider,
-        });
-
-        const services: ServiceItem[] = res.data.data.services.map((s) => ({
-          id: crypto.randomUUID(),
-          name: s.name,
-          description: s.description,
-          price: s.price,
-          icon: 'briefcase',
-        }));
-
-        setPreview({ services });
-      }
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'AI generation failed. Try again.');
+      setPreview(
+        mode === 'all'
+          ? await generateFullContent({ businessName, industry, location, provider })
+          : await generateServicesOnly({ businessName, industry, description, provider }),
+      );
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'AI generation failed. Try again.'));
     } finally {
       setLoading(false);
     }
@@ -138,60 +99,8 @@ export default function AIBusinessModal({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="AI Business Assistant">
       <div className="space-y-4">
-        {/* Mode selector */}
-        <div className="flex gap-1 p-1 bg-zinc-800 rounded-lg">
-          <button
-            onClick={() => {
-              setMode('all');
-              setPreview(null);
-            }}
-            className={`flex items-center gap-1.5 flex-1 justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-              mode === 'all' ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:text-zinc-300'
-            }`}
-          >
-            <Zap className="w-3.5 h-3.5" />
-            Full Business Setup
-          </button>
-          <button
-            onClick={() => {
-              setMode('services');
-              setPreview(null);
-            }}
-            className={`flex items-center gap-1.5 flex-1 justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-              mode === 'services'
-                ? 'bg-zinc-700 text-zinc-100'
-                : 'text-zinc-400 hover:text-zinc-300'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            Services Only
-          </button>
-        </div>
-
-        {/* Provider Selector */}
-        {availableProviders.length > 1 && (
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-zinc-300">AI Model</label>
-            <div className="flex gap-2">
-              {availableProviders.map((p) => {
-                const info = providerLabels[p];
-                return (
-                  <button
-                    key={p}
-                    onClick={() => setProvider(p)}
-                    className={`flex-1 px-3 py-2 rounded-lg border text-center text-xs font-semibold transition-all ${
-                      provider === p
-                        ? info.color + ' ring-1 ring-current/20'
-                        : 'border-zinc-700 text-zinc-400 hover:border-zinc-600'
-                    }`}
-                  >
-                    {info.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        <ModalTabs tabs={MODES} value={mode} onChange={handleModeChange} />
+        <ProviderPicker available={availableProviders} value={provider} onChange={setProvider} />
 
         <Input
           label="Business Name"
@@ -229,67 +138,7 @@ export default function AIBusinessModal({
           </div>
         )}
 
-        {/* Preview */}
-        {preview && (
-          <div className="space-y-3 p-4 bg-zinc-800/50 rounded-xl border border-zinc-700">
-            <div className="flex items-center gap-2 text-sm font-medium text-green-400">
-              <CheckCircle className="w-4 h-4" />
-              Generated successfully!
-            </div>
-
-            {preview.bio && (
-              <div>
-                <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">Bio</p>
-                <p className="text-sm text-zinc-300 leading-relaxed">{preview.bio}</p>
-              </div>
-            )}
-
-            {preview.services?.length > 0 && (
-              <div>
-                <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">
-                  Services ({preview.services.length})
-                </p>
-                <div className="space-y-1">
-                  {preview.services.map((s: ServiceItem) => (
-                    <div key={s.id} className="flex items-center justify-between text-sm">
-                      <span className="text-zinc-300">{s.name}</span>
-                      {s.price && <span className="text-zinc-500">{s.price}</span>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {preview.businessHours?.length > 0 && (
-              <div>
-                <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">
-                  Business Hours
-                </p>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
-                  {preview.businessHours.map((h: any) => (
-                    <div key={h.day} className="flex justify-between text-zinc-400">
-                      <span>{h.day.slice(0, 3)}</span>
-                      <span>{h.closed ? 'Closed' : `${h.open}-${h.close}`}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {preview.customLinks?.length > 0 && (
-              <div>
-                <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">
-                  Links ({preview.customLinks.length})
-                </p>
-                {preview.customLinks.map((l: any) => (
-                  <p key={l.id} className="text-sm text-zinc-300">
-                    {l.title}
-                  </p>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {preview && <BusinessPreview content={preview} />}
 
         {/* Actions */}
         <div className="flex gap-3 pt-2">
@@ -308,12 +157,12 @@ export default function AIBusinessModal({
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Generating with {providerLabels[provider].name}...
+                  Generating with {providerName(provider)}...
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 mr-2" />
-                  Generate with {providerLabels[provider].name}
+                  Generate with {providerName(provider)}
                 </>
               )}
             </Button>

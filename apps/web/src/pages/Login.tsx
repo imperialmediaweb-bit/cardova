@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import AuthShell, { Field } from './landing/AuthShell';
 import { authApi } from '../api/auth';
+import { getErrorMessage, getFieldErrors } from '../api/errors';
 import { useAuthStore } from '../stores/authStore';
 import toast from 'react-hot-toast';
 
@@ -25,17 +26,10 @@ export default function Login() {
       setAuth(user, accessToken);
       toast.success('Welcome back!');
       navigate('/dashboard');
-    } catch (err: any) {
-      const msg = err.response?.data?.message || 'Login failed';
-      if (err.response?.data?.errors) {
-        setErrors(
-          Object.fromEntries(
-            Object.entries(err.response.data.errors).map(([k, v]) => [k, (v as string[])[0]]),
-          ),
-        );
-      } else {
-        toast.error(msg);
-      }
+    } catch (err) {
+      const fieldErrors = getFieldErrors(err);
+      if (fieldErrors) setErrors(fieldErrors);
+      else toast.error(getErrorMessage(err, 'Login failed'));
     } finally {
       setLoading(false);
     }

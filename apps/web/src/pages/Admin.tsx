@@ -16,8 +16,8 @@ import {
 import Navbar from '../components/layout/Navbar';
 import Spinner from '../components/ui/Spinner';
 import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
 import { adminApi, AdminUser } from '../api/admin';
+import { getErrorMessage } from '../api/errors';
 import toast from 'react-hot-toast';
 
 function StatCard({
@@ -88,7 +88,7 @@ export default function Admin() {
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
       toast.success('User deleted');
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to delete user'),
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to delete user')),
   });
 
   const handleSearch = (e: React.FormEvent) => {

@@ -6,6 +6,7 @@ import { Search, MapPin, Briefcase, Users, ChevronLeft, ChevronRight } from 'luc
 import Navbar from '../components/layout/Navbar';
 import Spinner from '../components/ui/Spinner';
 import { client } from '../api/client';
+import { assetUrl } from '../config/site';
 
 interface DirectoryCard {
   username: string;
@@ -25,7 +26,6 @@ export default function Directory() {
   const [locationInput, setLocationInput] = useState('');
   const [filters, setFilters] = useState({ q: '', profession: '', location: '' });
   const [page, setPage] = useState(1);
-  const apiUrl = import.meta.env.VITE_API_URL || '';
 
   const { data, isLoading } = useQuery({
     queryKey: ['directory', filters, page],
@@ -49,12 +49,6 @@ export default function Directory() {
     e.preventDefault();
     setFilters({ q: searchInput, profession: professionInput, location: locationInput });
     setPage(1);
-  };
-
-  const getImageUrl = (url: string | null) => {
-    if (!url) return null;
-    if (url.startsWith('http')) return url;
-    return `${apiUrl}${url}`;
   };
 
   const popularSearches = [
@@ -163,9 +157,9 @@ export default function Directory() {
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
                     <div className="w-14 h-14 rounded-full overflow-hidden bg-zinc-800 flex-shrink-0">
-                      {getImageUrl(card.avatarUrl) ? (
+                      {card.avatarUrl ? (
                         <img
-                          src={getImageUrl(card.avatarUrl)!}
+                          src={assetUrl(card.avatarUrl)}
                           alt={card.displayName}
                           className="w-full h-full object-cover"
                         />

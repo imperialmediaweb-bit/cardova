@@ -3,6 +3,7 @@ import { Crown, Check, Sparkles, CreditCard } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Button from '../components/ui/Button';
 import { stripeApi } from '../api/stripe';
+import { getErrorMessage } from '../api/errors';
 import { useAuthStore } from '../stores/authStore';
 import toast from 'react-hot-toast';
 
@@ -13,8 +14,8 @@ export default function Billing() {
     try {
       const res = await stripeApi.createCheckout(plan);
       window.location.href = res.data.data.url;
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to start checkout');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to start checkout'));
     }
   };
 

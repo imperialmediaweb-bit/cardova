@@ -8,6 +8,7 @@ import gsap from 'gsap';
 import toast from 'react-hot-toast';
 import CardPreview from '../components/card/CardPreview';
 import { stripeApi } from '../api/stripe';
+import { getErrorMessage } from '../api/errors';
 import { useAuthStore } from '../stores/authStore';
 import { PUBLIC_HOST } from '../config/site';
 import Pressed from './landing/Pressed';
@@ -262,8 +263,8 @@ export default function Landing() {
     try {
       const res = await stripeApi.createCheckout('lifetime');
       window.location.href = res.data.data.url;
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to start checkout');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to start checkout'));
     }
   };
 

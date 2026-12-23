@@ -1,5 +1,13 @@
 import { client } from './client';
-import type { ServiceItem, CustomLink, BusinessHour, GalleryItem } from './card';
+import type {
+  BusinessHour,
+  CardTheme,
+  CardType,
+  CustomLink,
+  GalleryItem,
+  ServiceItem,
+  SocialLinks,
+} from './card';
 
 export interface PublicCardData {
   username: string;
@@ -9,19 +17,11 @@ export interface PublicCardData {
   location: string;
   bio: string;
   avatarUrl: string | null;
-  theme: 'minimal' | 'bold' | 'glass' | 'neon' | 'sunset' | 'ocean';
-  socialLinks: {
-    twitter?: string;
-    linkedin?: string;
-    github?: string;
-    instagram?: string;
-    website?: string;
-    email?: string;
-    phone?: string;
-  };
+  theme: CardTheme;
+  socialLinks: SocialLinks;
   leadFormEnabled: boolean;
   isPro: boolean;
-  cardType: 'personal' | 'business';
+  cardType: CardType;
   services: ServiceItem[];
   customLinks: CustomLink[];
   businessHours: BusinessHour[];

@@ -8,6 +8,7 @@ import Spinner from '../components/ui/Spinner';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import { authApi } from '../api/auth';
+import { getErrorMessage } from '../api/errors';
 
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
@@ -32,7 +33,7 @@ export default function VerifyEmail() {
       })
       .catch((err) => {
         setStatus('error');
-        setMessage(err.response?.data?.message || 'Verification failed.');
+        setMessage(getErrorMessage(err, 'Verification failed.'));
       });
   }, [searchParams]);
 
@@ -43,8 +44,8 @@ export default function VerifyEmail() {
     try {
       await authApi.resendVerification(resendEmail);
       toast.success('Verification email sent! Check your inbox.');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to resend verification email.');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to resend verification email.'));
     } finally {
       setResending(false);
     }

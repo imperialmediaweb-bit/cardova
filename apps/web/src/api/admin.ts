@@ -28,6 +28,11 @@ export interface AdminUser {
   cards: { username: string; cardType: string }[];
 }
 
+export type AdminUserSummary = Pick<
+  AdminUser,
+  'id' | 'name' | 'email' | 'role' | 'isPro' | 'createdAt'
+>;
+
 export interface UsersResponse {
   users: AdminUser[];
   total: number;
@@ -43,11 +48,8 @@ export const adminApi = {
       params: { page, search },
     }),
 
-  getUser: (userId: string) =>
-    client.get<{ success: boolean; data: any }>(`/admin/users/${userId}`),
-
   updateUser: (userId: string, data: { role?: string; isPro?: boolean }) =>
-    client.put<{ success: boolean; data: any }>(`/admin/users/${userId}`, data),
+    client.put<{ success: boolean; data: AdminUserSummary }>(`/admin/users/${userId}`, data),
 
   deleteUser: (userId: string) =>
     client.delete<{ success: boolean; data: { message: string } }>(`/admin/users/${userId}`),

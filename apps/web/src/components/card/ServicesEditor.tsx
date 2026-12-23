@@ -14,7 +14,6 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import Input from '../ui/Input';
-import Button from '../ui/Button';
 import type { ServiceItem } from '../../api/card';
 
 interface ServicesEditorProps {

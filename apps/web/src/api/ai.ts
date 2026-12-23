@@ -2,6 +2,14 @@ import { client } from './client';
 
 export type AIProvider = 'openai' | 'claude' | 'gemini';
 
+export interface LinkedInContent {
+  displayName: string;
+  title: string;
+  company: string;
+  location: string;
+  bio: string;
+}
+
 export const aiApi = {
   getProviders: () =>
     client.get<{ success: boolean; data: { providers: AIProvider[] } }>('/ai/providers'),
@@ -58,7 +66,7 @@ export const aiApi = {
     }>('/ai/generate-business-content', data),
 
   importLinkedIn: (data: { linkedinUrl: string; provider?: AIProvider }) =>
-    client.post<{ success: boolean; data: { content: any; provider: AIProvider } }>(
+    client.post<{ success: boolean; data: { content: LinkedInContent; provider: AIProvider } }>(
       '/ai/import-linkedin',
       data,
     ),

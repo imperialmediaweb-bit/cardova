@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Copy, Check, Mail } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 import Button from '../ui/Button';
 import type { CardData } from '../../api/card';
 import toast from 'react-hot-toast';
-import { publicCardUrl } from '../../config/site';
+import { assetUrl, publicCardUrl } from '../../config/site';
 
 interface EmailSignatureProps {
   card: CardData;
@@ -15,12 +15,7 @@ export default function EmailSignature({ card }: EmailSignatureProps) {
   const generateHTML = () => {
     // src=email attributes visits from the signature in Analytics.
     const cardUrl = publicCardUrl(card.username, 'email');
-    const apiUrl = import.meta.env.VITE_API_URL || '';
-    const avatarSrc = card.avatarUrl
-      ? card.avatarUrl.startsWith('http')
-        ? card.avatarUrl
-        : `${apiUrl}${card.avatarUrl}`
-      : '';
+    const avatarSrc = card.avatarUrl ? assetUrl(card.avatarUrl) : '';
 
     return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#333;">
   <tr>

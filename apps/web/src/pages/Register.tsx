@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import AuthShell, { Field } from './landing/AuthShell';
 import { authApi } from '../api/auth';
+import { getErrorMessage, getFieldErrors } from '../api/errors';
 import toast from 'react-hot-toast';
 
 export default function Register() {
@@ -26,17 +27,10 @@ export default function Register() {
       await authApi.register({ name, email, password });
       setSuccess(true);
       toast.success('Account created! Check your email.');
-    } catch (err: any) {
-      const msg = err.response?.data?.message || 'Registration failed';
-      if (err.response?.data?.errors) {
-        setErrors(
-          Object.fromEntries(
-            Object.entries(err.response.data.errors).map(([k, v]) => [k, (v as string[])[0]]),
-          ),
-        );
-      } else {
-        toast.error(msg);
-      }
+    } catch (err) {
+      const fieldErrors = getFieldErrors(err);
+      if (fieldErrors) setErrors(fieldErrors);
+      else toast.error(getErrorMessage(err, 'Registration failed'));
     } finally {
       setLoading(false);
     }

@@ -1,16 +1,15 @@
 import { Check, Lock } from 'lucide-react';
+import type { CardTheme } from '../../api/card';
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
 
-export type ThemeId = 'minimal' | 'bold' | 'glass' | 'neon' | 'sunset' | 'ocean';
-
 interface ThemePickerProps {
-  value: ThemeId;
-  onChange: (theme: ThemeId) => void;
+  value: CardTheme;
+  onChange: (theme: CardTheme) => void;
 }
 
 const themes: {
-  id: ThemeId;
+  id: CardTheme;
   name: string;
   description: string;
   bg: string;

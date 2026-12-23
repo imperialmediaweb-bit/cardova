@@ -6,6 +6,7 @@ import Navbar from '../components/layout/Navbar';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import { authApi } from '../api/auth';
+import { getErrorMessage } from '../api/errors';
 import toast from 'react-hot-toast';
 
 export default function ResetPassword() {
@@ -31,8 +32,8 @@ export default function ResetPassword() {
       await authApi.resetPassword(token, password);
       toast.success('Password reset successfully');
       navigate('/login');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Reset failed');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Reset failed'));
     } finally {
       setLoading(false);
     }

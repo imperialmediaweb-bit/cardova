@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2, Image, X } from 'lucide-react';
 import { cardApi } from '../../api/card';
 import type { GalleryItem } from '../../api/card';
+import { assetUrl } from '../../config/site';
 import toast from 'react-hot-toast';
 
 interface GalleryEditorProps {
@@ -13,7 +14,6 @@ interface GalleryEditorProps {
 export default function GalleryEditor({ cardId, value, onChange }: GalleryEditorProps) {
   const [uploading, setUploading] = useState(false);
   const [editCaption, setEditCaption] = useState<string | null>(null);
-  const apiUrl = import.meta.env.VITE_API_URL || '';
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -55,11 +55,6 @@ export default function GalleryEditor({ cardId, value, onChange }: GalleryEditor
     onChange(value.map((item) => (item.id === id ? { ...item, caption } : item)));
   };
 
-  const getImageUrl = (url: string) => {
-    if (url.startsWith('http')) return url;
-    return `${apiUrl}${url}`;
-  };
-
   return (
     <div className="space-y-3">
       <label className="block text-sm font-medium text-zinc-300">Gallery</label>
@@ -71,7 +66,7 @@ export default function GalleryEditor({ cardId, value, onChange }: GalleryEditor
             className="relative group aspect-square rounded-lg overflow-hidden bg-zinc-800"
           >
             <img
-              src={getImageUrl(item.url)}
+              src={assetUrl(item.url)}
               alt={item.caption || 'Gallery image'}
               className="w-full h-full object-cover"
             />

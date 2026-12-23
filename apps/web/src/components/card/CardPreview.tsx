@@ -1,30 +1,16 @@
-import {
-  Twitter,
-  Linkedin,
-  Github,
-  Instagram,
-  Globe,
-  Mail,
-  Phone,
-  MapPin,
-  Clock,
-  ExternalLink,
-  Briefcase,
-  Code,
-  Palette,
-  Camera,
-  Wrench,
-  Heart,
-  BookOpen,
-  ShoppingBag,
-  Link,
-  Calendar,
-  FileText,
-  Map,
-  Star,
-  Menu,
-} from 'lucide-react';
-import type { ServiceItem, CustomLink, BusinessHour, GalleryItem } from '../../api/card';
+import { Clock, ExternalLink, Mail, MapPin } from 'lucide-react';
+import type {
+  BusinessHour,
+  CardTheme,
+  CardType,
+  CustomLink,
+  GalleryItem,
+  ServiceItem,
+  SocialLinks,
+} from '../../api/card';
+import { assetUrl } from '../../config/site';
+import { externalUrl, getActiveSocials, getLinkIcon, getServiceIcon } from './cardDisplay';
+import { PREVIEW_BACKDROPS, PREVIEW_THEMES } from './previewThemes';
 
 interface CardPreviewProps {
   displayName: string;
@@ -33,57 +19,15 @@ interface CardPreviewProps {
   location?: string;
   bio?: string;
   avatarUrl?: string | null;
-  theme: 'minimal' | 'bold' | 'glass' | 'neon' | 'sunset' | 'ocean';
-  socialLinks?: {
-    twitter?: string;
-    linkedin?: string;
-    github?: string;
-    instagram?: string;
-    website?: string;
-    email?: string;
-    phone?: string;
-  };
+  theme: CardTheme;
+  socialLinks?: SocialLinks;
   isPro?: boolean;
-  username?: string;
-  cardType?: 'personal' | 'business';
+  cardType?: CardType;
   services?: ServiceItem[];
   customLinks?: CustomLink[];
   businessHours?: BusinessHour[];
   gallery?: GalleryItem[];
 }
-
-const socialIcons = [
-  { key: 'twitter', icon: Twitter, label: 'Twitter' },
-  { key: 'linkedin', icon: Linkedin, label: 'LinkedIn' },
-  { key: 'github', icon: Github, label: 'GitHub' },
-  { key: 'instagram', icon: Instagram, label: 'Instagram' },
-  { key: 'website', icon: Globe, label: 'Website' },
-  { key: 'email', icon: Mail, label: 'Email' },
-  { key: 'phone', icon: Phone, label: 'Phone' },
-] as const;
-
-const serviceIconMap: Record<string, React.ElementType> = {
-  briefcase: Briefcase,
-  code: Code,
-  palette: Palette,
-  camera: Camera,
-  wrench: Wrench,
-  heart: Heart,
-  'book-open': BookOpen,
-  'shopping-bag': ShoppingBag,
-};
-
-const linkIconMap: Record<string, React.ElementType> = {
-  link: Link,
-  calendar: Calendar,
-  'shopping-bag': ShoppingBag,
-  camera: Camera,
-  'file-text': FileText,
-  map: Map,
-  star: Star,
-  menu: Menu,
-  'external-link': ExternalLink,
-};
 
 export default function CardPreview({
   displayName,
@@ -95,33 +39,14 @@ export default function CardPreview({
   theme,
   socialLinks = {},
   isPro = false,
-  username,
   cardType = 'personal',
   services = [],
   customLinks = [],
   businessHours = [],
   gallery = [],
 }: CardPreviewProps) {
-  const apiUrl = import.meta.env.VITE_API_URL || '';
-  const imgSrc = avatarUrl
-    ? avatarUrl.startsWith('http')
-      ? avatarUrl
-      : `${apiUrl}${avatarUrl}`
-    : null;
-
-  const activeSocials = socialIcons.filter((s) => socialLinks[s.key as keyof typeof socialLinks]);
-
-  const getSocialUrl = (key: string, value: string) => {
-    if (key === 'email') return `mailto:${value}`;
-    if (key === 'phone') return `tel:${value}`;
-    if (value.startsWith('http')) return value;
-    return `https://${value}`;
-  };
-
-  const getImageUrl = (url: string) => {
-    if (url.startsWith('http')) return url;
-    return `${apiUrl}${url}`;
-  };
+  const imgSrc = avatarUrl ? assetUrl(avatarUrl) : null;
+  const activeSocials = getActiveSocials(socialLinks);
 
   const isBusiness = cardType === 'business';
   const activeServices = services.filter((s) => s.name);
@@ -129,103 +54,8 @@ export default function CardPreview({
   const activeHours = businessHours.filter((h) => h.day);
   const activeGallery = gallery.filter((g) => g.url);
 
-  const themeStyles: Record<
-    string,
-    {
-      card: string;
-      name: string;
-      subtitle: string;
-      bio: string;
-      iconBg: string;
-      badge: string;
-      sectionTitle: string;
-      sectionBg: string;
-      sectionBorder: string;
-      linkBtn: string;
-    }
-  > = {
-    minimal: {
-      card: 'bg-white text-zinc-900 shadow-xl',
-      name: 'text-zinc-900',
-      subtitle: 'text-zinc-600',
-      bio: 'text-zinc-700',
-      iconBg: 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700',
-      badge: 'text-zinc-400',
-      sectionTitle: 'text-zinc-800',
-      sectionBg: 'bg-zinc-50',
-      sectionBorder: 'border-zinc-200',
-      linkBtn: 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700',
-    },
-    bold: {
-      card: 'bg-zinc-900 text-white border border-zinc-700',
-      name: 'text-white',
-      subtitle: 'text-zinc-400',
-      bio: 'text-zinc-300',
-      iconBg: 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300',
-      badge: 'text-zinc-600',
-      sectionTitle: 'text-zinc-200',
-      sectionBg: 'bg-zinc-800/50',
-      sectionBorder: 'border-zinc-700',
-      linkBtn: 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300',
-    },
-    glass: {
-      card: 'bg-white/10 backdrop-blur-2xl text-white border border-white/20',
-      name: 'text-white',
-      subtitle: 'text-white/70',
-      bio: 'text-white/80',
-      iconBg: 'bg-white/10 hover:bg-white/20 text-white/80',
-      badge: 'text-white/30',
-      sectionTitle: 'text-white/90',
-      sectionBg: 'bg-white/5',
-      sectionBorder: 'border-white/10',
-      linkBtn: 'bg-white/10 hover:bg-white/20 text-white/80',
-    },
-    neon: {
-      card: 'bg-zinc-950 text-white border border-green-400/30 shadow-lg shadow-green-400/10',
-      name: 'text-green-300',
-      subtitle: 'text-cyan-400/80',
-      bio: 'text-zinc-300',
-      iconBg: 'bg-green-400/10 hover:bg-green-400/20 text-green-300',
-      badge: 'text-green-400/30',
-      sectionTitle: 'text-green-300',
-      sectionBg: 'bg-green-400/5',
-      sectionBorder: 'border-green-400/20',
-      linkBtn: 'bg-green-400/10 hover:bg-green-400/20 text-green-300',
-    },
-    sunset: {
-      card: 'bg-white/10 backdrop-blur-2xl text-white border border-white/20',
-      name: 'text-white',
-      subtitle: 'text-orange-100/80',
-      bio: 'text-white/80',
-      iconBg: 'bg-white/10 hover:bg-white/20 text-white/90',
-      badge: 'text-white/30',
-      sectionTitle: 'text-white/90',
-      sectionBg: 'bg-white/5',
-      sectionBorder: 'border-white/10',
-      linkBtn: 'bg-white/10 hover:bg-white/20 text-white/90',
-    },
-    ocean: {
-      card: 'bg-white/10 backdrop-blur-2xl text-white border border-white/20',
-      name: 'text-white',
-      subtitle: 'text-cyan-100/80',
-      bio: 'text-white/80',
-      iconBg: 'bg-white/10 hover:bg-white/20 text-white/90',
-      badge: 'text-white/30',
-      sectionTitle: 'text-white/90',
-      sectionBg: 'bg-white/5',
-      sectionBorder: 'border-white/10',
-      linkBtn: 'bg-white/10 hover:bg-white/20 text-white/90',
-    },
-  };
-
-  const t = themeStyles[theme] || themeStyles.minimal;
-
-  const wrapperGradients: Record<string, string> = {
-    glass: 'bg-gradient-to-br from-brand-600 via-purple-600 to-pink-600',
-    sunset: 'bg-gradient-to-br from-orange-500 via-rose-500 to-pink-600',
-    ocean: 'bg-gradient-to-br from-blue-600 via-cyan-600 to-teal-500',
-  };
-  const wrapperClass = wrapperGradients[theme];
+  const t = PREVIEW_THEMES[theme] || PREVIEW_THEMES.minimal;
+  const wrapperClass = PREVIEW_BACKDROPS[theme];
 
   return (
     <div className={wrapperClass ? `p-6 rounded-3xl ${wrapperClass}` : ''}>
@@ -264,21 +94,18 @@ export default function CardPreview({
           {/* Social Icons */}
           {activeSocials.length > 0 && (
             <div className="flex flex-wrap justify-center gap-2 mt-6">
-              {activeSocials.map(({ key, icon: Icon, label }) => {
-                const value = socialLinks[key as keyof typeof socialLinks];
-                return (
-                  <a
-                    key={key}
-                    href={getSocialUrl(key, value!)}
-                    target={key !== 'email' && key !== 'phone' ? '_blank' : undefined}
-                    rel="noopener noreferrer"
-                    title={label}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${t.iconBg}`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </a>
-                );
-              })}
+              {activeSocials.map(({ key, icon: Icon, label, href, target }) => (
+                <a
+                  key={key}
+                  href={href}
+                  target={target}
+                  rel="noopener noreferrer"
+                  title={label}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${t.iconBg}`}
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
             </div>
           )}
 
@@ -303,7 +130,7 @@ export default function CardPreview({
                 <h3 className={`text-sm font-semibold mb-3 ${t.sectionTitle}`}>Services</h3>
                 <div className="space-y-2.5">
                   {activeServices.map((service) => {
-                    const IconComp = serviceIconMap[service.icon || 'briefcase'] || Briefcase;
+                    const IconComp = getServiceIcon(service.icon);
                     return (
                       <div key={service.id} className="flex items-start gap-2.5">
                         <div
@@ -335,11 +162,11 @@ export default function CardPreview({
             {activeLinks.length > 0 && (
               <div className="space-y-2">
                 {activeLinks.map((link) => {
-                  const IconComp = linkIconMap[link.icon || 'link'] || Link;
+                  const IconComp = getLinkIcon(link.icon);
                   return (
                     <a
                       key={link.id}
-                      href={link.url.startsWith('http') ? link.url : `https://${link.url}`}
+                      href={externalUrl(link.url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${t.linkBtn}`}
@@ -361,7 +188,7 @@ export default function CardPreview({
                   {activeGallery.slice(0, 6).map((item) => (
                     <div key={item.id} className="aspect-square rounded-lg overflow-hidden">
                       <img
-                        src={getImageUrl(item.url)}
+                        src={assetUrl(item.url)}
                         alt={item.caption || ''}
                         className="w-full h-full object-cover"
                       />
