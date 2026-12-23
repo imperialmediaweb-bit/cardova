@@ -90,7 +90,7 @@ export const PREVIEW_THEMES: Record<CardTheme, PreviewTheme> = {
 
 /** Backdrop behind the translucent themes. */
 export const PREVIEW_BACKDROPS: Partial<Record<CardTheme, string>> = {
-  glass: 'bg-gradient-to-br from-brand-600 via-purple-600 to-pink-600',
+  glass: 'bg-gradient-to-br from-brass-600 via-brass-800 to-zinc-950',
   sunset: 'bg-gradient-to-br from-orange-500 via-rose-500 to-pink-600',
   ocean: 'bg-gradient-to-br from-blue-600 via-cyan-600 to-teal-500',
 };

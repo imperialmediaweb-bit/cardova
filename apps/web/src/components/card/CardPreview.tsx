@@ -74,7 +74,7 @@ export default function CardPreview({
               <img src={imgSrc} alt={displayName} className="w-full h-full object-cover" />
             ) : (
               <div
-                className="w-full h-full flex items-center justify-center bg-brand-500 text-white text-2xl font-bold"
+                className="w-full h-full flex items-center justify-center bg-brass-400 text-zinc-950 text-2xl font-bold"
                 style={brandButton(branding?.color)}
               >
                 {displayName?.charAt(0)?.toUpperCase() || '?'}
@@ -123,7 +123,7 @@ export default function CardPreview({
           {(socialLinks.email || socialLinks.phone) && (
             <a
               href={socialLinks.email ? `mailto:${socialLinks.email}` : `tel:${socialLinks.phone}`}
-              className="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-medium text-sm transition-colors"
+              className="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-brass-400 hover:bg-brass-300 text-zinc-950 rounded-lg font-medium text-sm transition-colors"
               style={brandButton(branding?.color)}
             >
               <Mail className="w-4 h-4" />

@@ -45,7 +45,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     subtitle: 'text-zinc-400',
     bio: 'text-zinc-300',
     iconBg: 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300',
-    contactBtn: 'bg-brand-500 hover:bg-brand-600 text-white',
+    contactBtn: 'bg-brass-400 hover:bg-brass-300 text-zinc-950',
     badge: 'text-zinc-600',
     actionBtn: 'text-zinc-500 hover:text-zinc-300 bg-zinc-800 hover:bg-zinc-700',
     sectionTitle: 'text-zinc-200',
@@ -55,7 +55,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     field: DARK_FIELD,
   },
   glass: {
-    bg: 'min-h-screen bg-gradient-to-br from-brand-600 via-purple-600 to-pink-600',
+    bg: 'min-h-screen bg-gradient-to-br from-brass-600 via-brass-800 to-zinc-950',
     card: 'bg-white/10 backdrop-blur-2xl border border-white/20',
     name: 'text-white',
     subtitle: 'text-white/70',

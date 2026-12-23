@@ -28,7 +28,7 @@ export default function ProfileHeader({ card, theme: t, onTrack }: ProfileHeader
           <img src={imgSrc} alt={card.displayName} className="w-full h-full object-cover" />
         ) : (
           <div
-            className="w-full h-full flex items-center justify-center bg-brand-500 text-white text-3xl font-bold"
+            className="w-full h-full flex items-center justify-center bg-brass-400 text-zinc-950 text-3xl font-bold"
             style={brandButton(card.branding?.color)}
           >
             {card.displayName.charAt(0).toUpperCase()}

@@ -35,7 +35,7 @@ const themes: {
     id: 'glass',
     name: 'Glass',
     description: 'Modern frosted',
-    bg: 'bg-gradient-to-br from-brand-500/20 to-purple-500/20',
+    bg: 'bg-gradient-to-br from-brass-500/30 to-brass-900/30',
     text: 'text-white',
   },
   {
