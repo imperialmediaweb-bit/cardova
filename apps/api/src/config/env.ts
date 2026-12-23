@@ -11,6 +11,9 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
+  // The owner's admin account, created at startup.
+  ADMIN_EMAIL: z.preprocess((val) => val || undefined, z.string().email().toLowerCase().optional()),
+  ADMIN_PASSWORD: z.preprocess((val) => val || undefined, z.string().min(12).optional()),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   CLOUDINARY_URL: z.string().optional(),

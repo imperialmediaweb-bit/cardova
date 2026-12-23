@@ -5,6 +5,27 @@ import { redis } from './config/redis';
 import { startEmailWorker } from './jobs/emailWorker';
 import bcrypt from 'bcryptjs';
 
+/** Creates the owner's admin account from ADMIN_EMAIL and ADMIN_PASSWORD, or gives an existing one the role. */
+async function ensureAdminAccount() {
+  if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD) return;
+  try {
+    await prisma.user.upsert({
+      where: { email: env.ADMIN_EMAIL },
+      update: { role: 'admin' },
+      create: {
+        email: env.ADMIN_EMAIL,
+        password: await bcrypt.hash(env.ADMIN_PASSWORD, 12),
+        name: 'Super Admin',
+        emailVerified: true,
+        role: 'admin',
+        planId: 'business',
+      },
+    });
+  } catch (err) {
+    console.error('Could not create the admin account:', (err as Error).message);
+  }
+}
+
 async function seedDemoAccounts() {
   try {
     const password = await bcrypt.hash('Demo123!', 12);
@@ -296,6 +317,7 @@ async function main() {
 
     // Seed demo accounts (safe - uses upsert, skips if exists)
     await seedDemoAccounts();
+    await ensureAdminAccount();
 
     // Test Redis connection (if configured)
     if (redis) {

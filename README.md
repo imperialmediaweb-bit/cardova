@@ -133,6 +133,7 @@ Needed for the feature to work:
 | Feature         | Variables                                                                                       |
 | --------------- | ----------------------------------------------------------------------------------------------- |
 | Payments        | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                                                    |
+| Admin account   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+ characters): created with admin rights at startup          |
 | Emails          | `RESEND_API_KEY`, or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`; sender in `EMAIL_FROM` |
 | AI writing      | At least one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`                         |
 | Uploaded images | `CLOUDINARY_URL`, or a folder that survives deploys in `STORAGE_PATH` (default `/data/uploads`) |
@@ -251,8 +252,8 @@ refresh token travels in an HTTP-only cookie. Each router lives in `apps/api/src
 | `/ai`        | Bio, services and business content                                     | Signed in                                   |
 | `/team`      | Team, members and invitations                                          | Signed in; creating needs a plan with teams |
 | `/settings`  | Profile, password, sessions, account deletion                          | Signed in                                   |
-| `/stripe`    | Checkout, billing portal, webhook                                      | Signed in; webhook is signed                |
-| `/admin`     | Statistics and user management                                         | Admin                                       |
+| `/stripe`    | Checkout, plan changes, billing portal, webhook                        | Signed in; webhook is signed                |
+| `/admin`     | Statistics, customers, plans, coupons                                  | Admin                                       |
 | `/health`    | Status check for hosting                                               | Public                                      |
 
 ## License
