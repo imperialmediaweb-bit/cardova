@@ -68,10 +68,10 @@ function emailTemplate(title: string, body: string): string {
     <!DOCTYPE html>
     <html>
     <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f9fafb; padding: 40px 20px; margin: 0;">
-      <div style="max-width: 480px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f4f1e8; padding: 40px 20px; margin: 0;">
+      <div style="max-width: 480px; margin: 0 auto; background: #fff; border-radius: 12px; border-top: 4px solid #c9a24d; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
         <div style="text-align: center; margin-bottom: 24px;">
-          <div style="display: inline-block; width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1, #a855f7); border-radius: 12px; line-height: 40px; color: white; font-weight: bold; font-size: 18px;">C</div>
+          <div style="display: inline-block; width: 40px; height: 40px; background: #141413; border: 3px solid #c9a24d; border-radius: 9px; line-height: 40px; color: #f2efe6; font-weight: 800; font-size: 24px;">C</div>
         </div>
         <h1 style="font-size: 22px; color: #111; margin: 0 0 8px; text-align: center; overflow-wrap: anywhere;">${title}</h1>
         ${body}
@@ -93,7 +93,7 @@ export async function sendVerificationEmail(email: string, token: string): Promi
       `
         <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 24px; text-align: center;">Click below to verify your email and start creating your digital business card.</p>
         <div style="text-align: center;">
-          <a href="${verifyUrl}" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Verify Email</a>
+          <a href="${verifyUrl}" style="display: inline-block; background: #141413; color: #f0d68a; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Verify Email</a>
         </div>
         <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0; text-align: center;">If you didn't create a Cardova account, you can ignore this email.</p>
       `,
@@ -111,13 +111,20 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
       `
         <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 24px; text-align: center;">Click below to set a new password. This link expires in 1 hour.</p>
         <div style="text-align: center;">
-          <a href="${resetUrl}" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Reset Password</a>
+          <a href="${resetUrl}" style="display: inline-block; background: #141413; color: #f0d68a; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Reset Password</a>
         </div>
         <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0; text-align: center;">If you didn't request this, you can ignore this email.</p>
       `,
     ),
   );
 }
+
+const WELCOME_STEPS = [
+  'Create your personal or business card',
+  'Use AI to generate your bio and services',
+  'Share your card with a simple link',
+  'Track who views your card',
+];
 
 export async function sendWelcomeEmail(email: string, name: string): Promise<void> {
   await sendEmail(
@@ -127,14 +134,17 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
       `Welcome, ${escapeHtml(name)}!`,
       `
         <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 16px; text-align: center;">Your account is verified and ready to go. Here's what you can do:</p>
-        <div style="background: #f3f4f6; border-radius: 8px; padding: 20px; margin: 0 0 24px;">
-          <p style="color: #374151; font-size: 14px; margin: 0 0 8px;">✨ Create your personal or business card</p>
-          <p style="color: #374151; font-size: 14px; margin: 0 0 8px;">🤖 Use AI to generate your bio and services</p>
-          <p style="color: #374151; font-size: 14px; margin: 0 0 8px;">📱 Share your card with a simple link</p>
-          <p style="color: #374151; font-size: 14px; margin: 0;">📊 Track who views your card</p>
-        </div>
+        <table role="presentation" style="width: 100%; background: #faf7ee; border-radius: 8px; padding: 14px 20px; margin: 0 0 24px;">
+          ${WELCOME_STEPS.map(
+            (step) => `
+          <tr>
+            <td style="width: 22px; padding: 6px 0; vertical-align: top; color: #9a7432; font-size: 14px; line-height: 20px; font-weight: bold;">&#10003;</td>
+            <td style="padding: 6px 0; color: #374151; font-size: 14px; line-height: 20px;">${step}</td>
+          </tr>`,
+          ).join('')}
+        </table>
         <div style="text-align: center;">
-          <a href="${env.CLIENT_URL}/dashboard" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Go to Dashboard</a>
+          <a href="${env.CLIENT_URL}/dashboard" style="display: inline-block; background: #141413; color: #f0d68a; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Go to Dashboard</a>
         </div>
       `,
     ),
@@ -148,13 +158,13 @@ export async function sendUpgradeEmail(
 ): Promise<void> {
   await sendEmail(
     email,
-    `Welcome to Cardova ${planName}! 🎉`,
+    `Welcome to Cardova ${planName}!`,
     emailTemplate(
       `You're on ${escapeHtml(planName)} now, ${escapeHtml(name)}!`,
       `
         <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 16px; text-align: center;">Thank you for upgrading! Everything in your plan is ready to use. You can change or cancel it anytime from Billing.</p>
         <div style="text-align: center;">
-          <a href="${env.CLIENT_URL}/dashboard" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Go to Dashboard</a>
+          <a href="${env.CLIENT_URL}/dashboard" style="display: inline-block; background: #141413; color: #f0d68a; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Go to Dashboard</a>
         </div>
       `,
     ),
@@ -174,7 +184,7 @@ export async function sendCompanyInviteEmail(
       `
         <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 24px; text-align: center;">${escapeHtml(invite.inviterName)} invited you to ${company} on Cardova, where you will have your own digital business card.</p>
         <div style="text-align: center;">
-          <a href="${invite.link}" style="display: inline-block; background: #6366f1; color: #fff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Join ${company}</a>
+          <a href="${invite.link}" style="display: inline-block; background: #141413; color: #f0d68a; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Join ${company}</a>
         </div>
         <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0; text-align: center;">This link expires in 14 days. If you don't know this company, you can ignore this email.</p>
       `,

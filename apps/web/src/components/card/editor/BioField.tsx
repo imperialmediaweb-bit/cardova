@@ -22,7 +22,7 @@ export default function BioField({ value, isBusiness, onChange, onGenerate }: Bi
 
   const handleImproveBio = async () => {
     if (!canImprove) {
-      toast('Upgrade your plan for AI bio improvement', { icon: '👑' });
+      toast('Upgrade your plan for AI bio improvement');
       return;
     }
     if (!value?.trim()) {

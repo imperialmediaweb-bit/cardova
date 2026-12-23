@@ -27,7 +27,6 @@ export default function BioTemplatesTab({ templates, onUse }: BioTemplatesTabPro
               onClick={() => templates.select(tmpl.id)}
               className="text-left p-3 rounded-xl border border-zinc-700 hover:border-brass-500 hover:bg-zinc-800/50 transition-all group"
             >
-              <span className="text-lg">{tmpl.emoji}</span>
               <p className="text-sm font-medium text-zinc-200 mt-1">{tmpl.label}</p>
               <p className="text-xs text-zinc-500 mt-0.5 line-clamp-2">
                 {tmpl.template.substring(0, 60)}...
@@ -45,7 +44,6 @@ export default function BioTemplatesTab({ templates, onUse }: BioTemplatesTabPro
           </button>
 
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-lg">{template.emoji}</span>
             <p className="text-sm font-semibold text-zinc-200">{template.label}</p>
           </div>
 

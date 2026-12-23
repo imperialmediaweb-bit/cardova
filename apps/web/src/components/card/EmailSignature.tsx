@@ -25,9 +25,9 @@ export default function EmailSignature({ card }: EmailSignatureProps) {
     <td style="vertical-align:top;">
       <strong style="font-size:16px;color:#111;">${card.displayName}</strong><br/>
       ${card.title ? `<span style="color:#666;">${card.title}${card.company ? ` at ${card.company}` : ''}</span><br/>` : ''}
-      ${card.socialLinks?.email ? `<a href="mailto:${card.socialLinks.email}" style="color:#6366f1;text-decoration:none;">${card.socialLinks.email}</a><br/>` : ''}
+      ${card.socialLinks?.email ? `<a href="mailto:${card.socialLinks.email}" style="color:#9a7432;text-decoration:none;">${card.socialLinks.email}</a><br/>` : ''}
       ${card.socialLinks?.phone ? `<span style="color:#666;">${card.socialLinks.phone}</span><br/>` : ''}
-      <a href="${cardUrl}" style="color:#6366f1;text-decoration:none;font-size:13px;">View my digital card →</a>
+      <a href="${cardUrl}" style="color:#9a7432;text-decoration:none;font-size:13px;">View my digital card →</a>
     </td>
   </tr>
 </table>`;

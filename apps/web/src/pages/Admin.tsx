@@ -99,7 +99,7 @@ export default function Admin() {
                 label="Total Views"
                 value={stats.totalViews.toLocaleString()}
                 icon={Eye}
-                color="bg-purple-500/20 text-purple-400"
+                color="bg-brass-500/20 text-brass-400"
               />
               <StatCard
                 label={`MRR (${stats.monthlySubscriptions} monthly)`}

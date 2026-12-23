@@ -70,7 +70,7 @@ export default function ThemePicker({ value, onChange }: ThemePickerProps) {
 
   const handleSelect = (theme: (typeof themes)[0]) => {
     if (theme.pro && !unlocked) {
-      toast('Your plan does not include this theme', { icon: '👑' });
+      toast('Your plan does not include this theme');
       return;
     }
     onChange(theme.id);
