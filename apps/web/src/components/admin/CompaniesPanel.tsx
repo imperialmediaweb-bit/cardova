@@ -60,8 +60,8 @@ function CompanyDetail({ id, onClosed }: { id: string; onClosed: () => void }) {
       <p className="text-sm text-zinc-400 break-words">
         Owner: {company.owner.name} ({company.owner.email}), {company.owner.plan.name} plan
         <br />
-        {company.members} people · {company.cards} cards · {company.leads} leads · {company.invites}{' '}
-        pending invitations
+        People: {company.members} · Cards: {company.cards} · Leads: {company.leads} · Pending
+        invitations: {company.invites}
       </p>
 
       <div>
@@ -204,7 +204,7 @@ export default function CompaniesPanel() {
                 {company.owner.name} · {company.owner.email} · {company.owner.plan.name}
               </p>
               <p className="text-xs text-zinc-400 mt-0.5">
-                {company.members} people, {company.cards} cards, since{' '}
+                People: {company.members} · Cards: {company.cards} · Since{' '}
                 {new Date(company.createdAt).toLocaleDateString()}
               </p>
             </div>
