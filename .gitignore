@@ -12,3 +12,6 @@ apps/api/src/**/*.js
 # Test output
 test-results
 playwright-report
+
+# Local uploads (STORAGE_PATH=./uploads)
+apps/api/uploads
