@@ -41,12 +41,16 @@ export default function ResetPassword() {
   if (!token) {
     return (
       <>
-        <Helmet><title>Invalid Link — Cardova</title></Helmet>
+        <Helmet>
+          <title>Invalid Link — Cardova</title>
+        </Helmet>
         <Navbar />
         <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
           <div className="text-center">
             <h1 className="text-2xl font-bold text-zinc-100 mb-2">Invalid Reset Link</h1>
-            <p className="text-zinc-400 mb-4">This password reset link is invalid or has expired.</p>
+            <p className="text-zinc-400 mb-4">
+              This password reset link is invalid or has expired.
+            </p>
             <Link to="/forgot-password" className="text-brass-400 hover:text-brass-300 font-medium">
               Request a new link
             </Link>
@@ -58,7 +62,9 @@ export default function ResetPassword() {
 
   return (
     <>
-      <Helmet><title>Reset Password — Cardova</title></Helmet>
+      <Helmet>
+        <title>Reset Password — Cardova</title>
+      </Helmet>
       <Navbar />
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
         <div className="w-full max-w-md">

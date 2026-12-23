@@ -9,6 +9,9 @@ export function isDemoEmail(email: string): boolean {
 
 export function assertNotDemoAccount(email: string): void {
   if (isDemoEmail(email)) {
-    throw new AppError('This is a shared demo account. Create your own account to change login details.', 403);
+    throw new AppError(
+      'This is a shared demo account. Create your own account to change login details.',
+      403,
+    );
   }
 }

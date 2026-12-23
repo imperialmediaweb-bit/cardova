@@ -29,13 +29,17 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Security
-app.use(helmet({
-  contentSecurityPolicy: env.NODE_ENV === 'production' ? false : undefined,
-}));
-app.use(cors({
-  origin: corsOrigin,
-  credentials: true,
-}));
+app.use(
+  helmet({
+    contentSecurityPolicy: env.NODE_ENV === 'production' ? false : undefined,
+  }),
+);
+app.use(
+  cors({
+    origin: corsOrigin,
+    credentials: true,
+  }),
+);
 
 // Global rate limiting
 const globalLimiter = rateLimit({
@@ -104,7 +108,10 @@ app.use('/api/whitelabel', whiteLabelRouter);
 if (env.NODE_ENV === 'production') {
   const webDist = path.resolve(__dirname, '../../web/dist');
   // Hashed build files never change: let browsers keep them for a year.
-  app.use('/assets', express.static(path.join(webDist, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(
+    '/assets',
+    express.static(path.join(webDist, 'assets'), { immutable: true, maxAge: '1y' }),
+  );
   app.use(express.static(webDist, { maxAge: '1d', index: false }));
 
   // SPA fallback: any non-API route serves index.html

@@ -71,7 +71,11 @@ net
           return;
         } else if (/^[A-Za-z0-9+/=]+$/.test(line)) {
           // Base64 credentials during AUTH LOGIN.
-          reply(line === Buffer.from('mailbox').toString('base64') ? '334 UGFzc3dvcmQ6' : '235 Authenticated');
+          reply(
+            line === Buffer.from('mailbox').toString('base64')
+              ? '334 UGFzc3dvcmQ6'
+              : '235 Authenticated',
+          );
         } else {
           reply('250 OK');
         }

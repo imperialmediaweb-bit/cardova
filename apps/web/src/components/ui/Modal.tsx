@@ -44,7 +44,9 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
         className="w-full max-w-lg bg-zinc-900 border border-zinc-700 rounded-2xl shadow-xl"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-700">
-          <h2 id="modal-title" className="text-lg font-semibold text-zinc-100">{title}</h2>
+          <h2 id="modal-title" className="text-lg font-semibold text-zinc-100">
+            {title}
+          </h2>
           <button
             type="button"
             aria-label="Close"

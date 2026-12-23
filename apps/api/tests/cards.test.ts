@@ -37,7 +37,12 @@ describe('plan limits', () => {
     await firstCardId(user.auth);
 
     const results = await Promise.all(
-      Array.from({ length: 12 }, (_, i) => request(app).post('/api/card').set(user.auth).send({ displayName: `Card ${i}` })),
+      Array.from({ length: 12 }, (_, i) =>
+        request(app)
+          .post('/api/card')
+          .set(user.auth)
+          .send({ displayName: `Card ${i}` }),
+      ),
     );
     expect(results.filter((r) => r.status === 201 || r.status === 200)).toHaveLength(9);
     expect(await prisma.card.count({ where: { userId: user.id } })).toBe(10);
@@ -46,7 +51,10 @@ describe('plan limits', () => {
   it('keeps Pro themes for Pro accounts', async () => {
     const free = await createUser();
     const cardId = await firstCardId(free.auth);
-    const res = await request(app).put(`/api/card/${cardId}`).set(free.auth).send({ theme: 'neon' });
+    const res = await request(app)
+      .put(`/api/card/${cardId}`)
+      .set(free.auth)
+      .send({ theme: 'neon' });
     expect(res.status).toBe(403);
   });
 
@@ -65,7 +73,11 @@ describe('ownership', () => {
     await firstCardId(intruder.auth);
 
     await request(app).get(`/api/card/${cardId}`).set(intruder.auth).expect(404);
-    await request(app).put(`/api/card/${cardId}`).set(intruder.auth).send({ displayName: 'Hacked' }).expect(404);
+    await request(app)
+      .put(`/api/card/${cardId}`)
+      .set(intruder.auth)
+      .send({ displayName: 'Hacked' })
+      .expect(404);
     await request(app).delete(`/api/card/${cardId}`).set(intruder.auth).expect(404);
     await request(app).get(`/api/card/${cardId}/qr`).set(intruder.auth).expect(404);
     await request(app).get(`/api/card/${cardId}/vcf`).set(intruder.auth).expect(404);
@@ -109,8 +121,6 @@ describe('public card', () => {
     const card = await prisma.card.findUniqueOrThrow({ where: { id: cardId } });
 
     await request(app).get(`/api/public/${card.username}`).query({ src: 'qr' }).expect(200);
-    await expect
-      .poll(() => prisma.cardView.count({ where: { cardId, source: 'qr' } }))
-      .toBe(1);
+    await expect.poll(() => prisma.cardView.count({ where: { cardId, source: 'qr' } })).toBe(1);
   });
 });

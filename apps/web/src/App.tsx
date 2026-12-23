@@ -32,7 +32,10 @@ function isAppHost(host: string): boolean {
   if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]') return true;
   if (h === PUBLIC_HOST || h.endsWith(`.${PUBLIC_HOST}`)) return true;
   if (h.endsWith('.railway.app')) return true;
-  const extra = (import.meta.env.VITE_APP_HOSTS as string | undefined)?.split(',').map((s) => s.trim().toLowerCase()) ?? [];
+  const extra =
+    (import.meta.env.VITE_APP_HOSTS as string | undefined)
+      ?.split(',')
+      .map((s) => s.trim().toLowerCase()) ?? [];
   return extra.includes(h);
 }
 
@@ -46,7 +49,8 @@ function App() {
     if (customHost) return;
     const token = useAuthStore.getState().accessToken;
     if (token) {
-      authApi.getMe()
+      authApi
+        .getMe()
         .then((res) => {
           setAuth(res.data.data, token);
         })
@@ -57,72 +61,76 @@ function App() {
   }, [setAuth, logout, customHost]);
 
   if (customHost) {
-    return <Suspense fallback={<PageFallback />}><PublicCard domain={host} /></Suspense>;
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <PublicCard domain={host} />
+      </Suspense>
+    );
   }
 
   return (
     <Suspense fallback={<PageFallback />}>
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/verify-email" element={<VerifyEmail />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/terms" element={<Terms />} />
-      <Route path="/privacy" element={<Privacy />} />
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <Settings />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/billing"
-        element={
-          <ProtectedRoute>
-            <Billing />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/leads"
-        element={
-          <ProtectedRoute>
-            <Leads />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/team"
-        element={
-          <ProtectedRoute>
-            <Team />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          <AdminRoute>
-            <Admin />
-          </AdminRoute>
-        }
-      />
-      <Route path="/directory" element={<Directory />} />
-      <Route path="/:username" element={<PublicCard />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Settings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing"
+          element={
+            <ProtectedRoute>
+              <Billing />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/leads"
+          element={
+            <ProtectedRoute>
+              <Leads />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/team"
+          element={
+            <ProtectedRoute>
+              <Team />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <Admin />
+            </AdminRoute>
+          }
+        />
+        <Route path="/directory" element={<Directory />} />
+        <Route path="/:username" element={<PublicCard />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </Suspense>
   );
 }

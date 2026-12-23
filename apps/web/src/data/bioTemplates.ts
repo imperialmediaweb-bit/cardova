@@ -1,9 +1,9 @@
 export interface BioTemplate {
-  id: string
-  label: string
-  emoji: string
-  template: string
-  placeholders: string[]
+  id: string;
+  label: string;
+  emoji: string;
+  template: string;
+  placeholders: string[];
 }
 
 export const bioTemplates: BioTemplate[] = [
@@ -28,7 +28,7 @@ export const bioTemplates: BioTemplate[] = [
     label: 'Marketer',
     emoji: '📈',
     template:
-      "I lead {{specialty}} at {{company}}, where I turn data into growth strategies that actually move the needle. Always experimenting, always learning.",
+      'I lead {{specialty}} at {{company}}, where I turn data into growth strategies that actually move the needle. Always experimenting, always learning.',
     placeholders: ['company', 'specialty'],
   },
   {
@@ -60,7 +60,7 @@ export const bioTemplates: BioTemplate[] = [
     label: 'Sales',
     emoji: '🤝',
     template:
-      "I help companies {{goal}} at {{company}}. I believe in consultative selling — understanding what you actually need before pitching a solution.",
+      'I help companies {{goal}} at {{company}}. I believe in consultative selling — understanding what you actually need before pitching a solution.',
     placeholders: ['company', 'goal'],
   },
   {
@@ -76,7 +76,7 @@ export const bioTemplates: BioTemplate[] = [
     label: 'Data Scientist',
     emoji: '📊',
     template:
-      "I work on {{specialty}} at {{company}}, turning complex data into clear insights that drive decisions. Background in statistics and machine learning.",
+      'I work on {{specialty}} at {{company}}, turning complex data into clear insights that drive decisions. Background in statistics and machine learning.',
     placeholders: ['company', 'specialty'],
   },
   {
@@ -84,17 +84,17 @@ export const bioTemplates: BioTemplate[] = [
     label: 'Content Creator',
     emoji: '🎬',
     template:
-      "I create content about {{specialty}} for {{audience}}. My goal is to educate and inspire through authentic storytelling and practical advice.",
+      'I create content about {{specialty}} for {{audience}}. My goal is to educate and inspire through authentic storytelling and practical advice.',
     placeholders: ['specialty', 'audience'],
   },
-]
+];
 
 export function fillTemplate(template: string, values: Record<string, string>): string {
-  let result = template
+  let result = template;
   for (const [key, value] of Object.entries(values)) {
-    result = result.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), value)
+    result = result.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), value);
   }
-  return result
+  return result;
 }
 
 export function getPlaceholderLabel(placeholder: string): string {
@@ -105,8 +105,8 @@ export function getPlaceholderLabel(placeholder: string): string {
     school: 'School / University',
     interest: 'Your Interest',
     audience: 'Your Audience',
-  }
-  return labels[placeholder] || placeholder.charAt(0).toUpperCase() + placeholder.slice(1)
+  };
+  return labels[placeholder] || placeholder.charAt(0).toUpperCase() + placeholder.slice(1);
 }
 
 export function getPlaceholderExample(placeholder: string): string {
@@ -117,6 +117,6 @@ export function getPlaceholderExample(placeholder: string): string {
     school: 'e.g. MIT',
     interest: 'e.g. AI and robotics',
     audience: 'e.g. aspiring developers',
-  }
-  return examples[placeholder] || ''
+  };
+  return examples[placeholder] || '';
 }

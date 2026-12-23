@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react';
 import BrandMark from '../brand/BrandMark';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, LayoutDashboard, Settings, CreditCard, Shield, Menu, X, MessageSquare, Users } from 'lucide-react';
+import {
+  LogOut,
+  LayoutDashboard,
+  Settings,
+  CreditCard,
+  Shield,
+  Menu,
+  X,
+  MessageSquare,
+  Users,
+} from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { authApi } from '../../api/auth';
 import Badge from '../ui/Badge';
@@ -28,14 +38,16 @@ export default function Navbar() {
     navigate('/login');
   };
 
-  const navLinks = user ? [
-    { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/leads', icon: MessageSquare, label: 'Leads' },
-    { to: '/team', icon: Users, label: 'Team' },
-    { to: '/billing', icon: CreditCard, label: 'Billing' },
-    { to: '/settings', icon: Settings, label: 'Settings' },
-    ...(user.role === 'admin' ? [{ to: '/admin', icon: Shield, label: 'Admin' }] : []),
-  ] : [];
+  const navLinks = user
+    ? [
+        { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+        { to: '/leads', icon: MessageSquare, label: 'Leads' },
+        { to: '/team', icon: Users, label: 'Team' },
+        { to: '/billing', icon: CreditCard, label: 'Billing' },
+        { to: '/settings', icon: Settings, label: 'Settings' },
+        ...(user.role === 'admin' ? [{ to: '/admin', icon: Shield, label: 'Admin' }] : []),
+      ]
+    : [];
 
   return (
     <nav className="app-nav sticky top-0 z-40">
@@ -81,10 +93,7 @@ export default function Navbar() {
                 >
                   Log in
                 </Link>
-                <Link
-                  to="/register"
-                  className="btn-primary text-sm"
-                >
+                <Link to="/register" className="btn-primary text-sm">
                   Get your card
                 </Link>
               </>
@@ -122,7 +131,10 @@ export default function Navbar() {
                   </Link>
                 ))}
                 <button
-                  onClick={() => { handleLogout(); setMobileOpen(false); }}
+                  onClick={() => {
+                    handleLogout();
+                    setMobileOpen(false);
+                  }}
                   className="flex items-center gap-3 px-3 py-2.5 text-sm text-zinc-400 hover:text-zinc-100 rounded-lg hover:bg-zinc-800 transition-colors w-full"
                 >
                   <LogOut className="w-4 h-4" />

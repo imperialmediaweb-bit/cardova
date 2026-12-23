@@ -37,20 +37,26 @@ export default function Billing() {
 
   return (
     <>
-      <Helmet><title>Billing — Cardova</title></Helmet>
+      <Helmet>
+        <title>Billing — Cardova</title>
+      </Helmet>
       <Navbar />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-        <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100 mb-2">Billing & Subscription</h1>
+        <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100 mb-2">
+          Billing & Subscription
+        </h1>
         <p className="text-zinc-400 mb-8">Manage your plan</p>
 
         {/* Current Plan */}
         <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 mb-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                user?.isPro ? 'bg-gradient-to-br from-brass-300 to-brass-600' : 'bg-zinc-800'
-              }`}>
+              <div
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                  user?.isPro ? 'bg-gradient-to-br from-brass-300 to-brass-600' : 'bg-zinc-800'
+                }`}
+              >
                 {user?.isPro ? (
                   <Crown className="w-6 h-6 text-white" />
                 ) : (
@@ -62,9 +68,7 @@ export default function Billing() {
                   {user?.isPro ? 'Pro Plan' : 'Free Plan'}
                 </h2>
                 <p className="text-sm text-zinc-500">
-                  {user?.isPro
-                    ? 'All features unlocked'
-                    : 'Upgrade to unlock all features'}
+                  {user?.isPro ? 'All features unlocked' : 'Upgrade to unlock all features'}
                 </p>
               </div>
             </div>
@@ -153,10 +157,22 @@ export default function Billing() {
           <h3 className="text-lg font-semibold text-zinc-100 mb-4">Frequently Asked Questions</h3>
           <div className="space-y-4">
             {[
-              { q: 'Can I cancel my subscription?', a: 'Yes, you can cancel your monthly subscription at any time. Your Pro features will remain active until the end of the billing period.' },
-              { q: 'What payment methods do you accept?', a: 'We accept all major credit cards, debit cards, and Apple Pay / Google Pay through Stripe.' },
-              { q: 'Is the lifetime plan really lifetime?', a: 'Yes! Pay once and get Pro features forever, including all future updates.' },
-              { q: 'Can I get a refund?', a: 'Yes, we offer a 14-day money-back guarantee. Contact us at support@cardova.app.' },
+              {
+                q: 'Can I cancel my subscription?',
+                a: 'Yes, you can cancel your monthly subscription at any time. Your Pro features will remain active until the end of the billing period.',
+              },
+              {
+                q: 'What payment methods do you accept?',
+                a: 'We accept all major credit cards, debit cards, and Apple Pay / Google Pay through Stripe.',
+              },
+              {
+                q: 'Is the lifetime plan really lifetime?',
+                a: 'Yes! Pay once and get Pro features forever, including all future updates.',
+              },
+              {
+                q: 'Can I get a refund?',
+                a: 'Yes, we offer a 14-day money-back guarantee. Contact us at support@cardova.app.',
+              },
             ].map((item) => (
               <div key={item.q}>
                 <h4 className="text-sm font-medium text-zinc-300 mb-1">{item.q}</h4>

@@ -60,9 +60,7 @@ export default function BusinessHoursEditor({ value, onChange }: BusinessHoursEd
           <div
             key={hour.day}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-colors ${
-              hour.closed
-                ? 'border-zinc-800 bg-zinc-900/30'
-                : 'border-zinc-700 bg-zinc-900/50'
+              hour.closed ? 'border-zinc-800 bg-zinc-900/30' : 'border-zinc-700 bg-zinc-900/50'
             }`}
           >
             <span className="text-sm text-zinc-300 w-20 flex-shrink-0 font-medium">

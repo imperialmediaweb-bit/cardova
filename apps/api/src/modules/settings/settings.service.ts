@@ -33,11 +33,12 @@ export class SettingsService {
       data: {
         ...(data.name !== undefined && { name: data.name }),
         ...(data.email !== undefined && { email: data.email }),
-        ...(emailChanged && verifyToken && {
-          emailVerified: false,
-          verifyToken: hashToken(verifyToken),
-          verifyTokenExpiry,
-        }),
+        ...(emailChanged &&
+          verifyToken && {
+            emailVerified: false,
+            verifyToken: hashToken(verifyToken),
+            verifyTokenExpiry,
+          }),
       },
       select: {
         id: true,

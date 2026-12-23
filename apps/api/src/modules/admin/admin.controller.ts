@@ -24,10 +24,12 @@ export class AdminController {
 
   static async updateUser(req: Request, res: Response) {
     const { userId } = req.params;
-    const data = z.object({
-      role: z.enum(['user', 'admin']).optional(),
-      isPro: z.boolean().optional(),
-    }).parse(req.body);
+    const data = z
+      .object({
+        role: z.enum(['user', 'admin']).optional(),
+        isPro: z.boolean().optional(),
+      })
+      .parse(req.body);
     const user = await AdminService.updateUser(userId, data);
     res.json({ success: true, data: user });
   }

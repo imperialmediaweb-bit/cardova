@@ -21,7 +21,10 @@ function scramble(el: HTMLElement, duration = 0.9) {
       let out = final.slice(0, settled);
       for (let i = settled; i < final.length; i += 1) {
         const ch = final[i];
-        out += ch === ' ' || ch === '.' || ch === '·' ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        out +=
+          ch === ' ' || ch === '.' || ch === '·'
+            ? ch
+            : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
       }
       el.textContent = out;
     },
@@ -52,32 +55,76 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
     const ctx = gsap.context(() => {
       // 1. Hero headline: letters drop and press into the felt.
       gsap.from('.lb-hero .lb-h1 .lb-l', {
-        y: -46, scale: 1.35, opacity: 0, filter: 'blur(6px)',
-        duration: 0.9, ease: 'expo.out', stagger: 0.035, delay: 0.15,
+        y: -46,
+        scale: 1.35,
+        opacity: 0,
+        filter: 'blur(6px)',
+        duration: 0.9,
+        ease: 'expo.out',
+        stagger: 0.035,
+        delay: 0.15,
       });
-      gsap.from('.lb-hero .lb-row', { opacity: 0, x: -18, duration: 0.8, ease: 'expo.out', stagger: 0.09, delay: 0.75 });
-      gsap.from('.lb-hero .lb-qr', { opacity: 0, rotate: 8, y: -30, duration: 1, ease: 'back.out(1.6)', delay: 1.1 });
-      gsap.from('.lb-hero .lb-rail', { opacity: 0, y: 20, duration: 0.8, ease: 'expo.out', delay: 1.2 });
+      gsap.from('.lb-hero .lb-row', {
+        opacity: 0,
+        x: -18,
+        duration: 0.8,
+        ease: 'expo.out',
+        stagger: 0.09,
+        delay: 0.75,
+      });
+      gsap.from('.lb-hero .lb-qr', {
+        opacity: 0,
+        rotate: 8,
+        y: -30,
+        duration: 1,
+        ease: 'back.out(1.6)',
+        delay: 1.1,
+      });
+      gsap.from('.lb-hero .lb-rail', {
+        opacity: 0,
+        y: 20,
+        duration: 0.8,
+        ease: 'expo.out',
+        delay: 1.2,
+      });
       gsap.from('.lb-side.left', { xPercent: -30, opacity: 0, duration: 1.6, ease: 'expo.out' });
       gsap.from('.lb-side.right', { xPercent: 30, opacity: 0, duration: 1.6, ease: 'expo.out' });
 
       // Board sinks back slightly as you scroll past it.
       gsap.to('.lb-hero .lb-frame', {
-        rotateX: 14, y: 80, scale: 0.94, ease: 'none',
+        rotateX: 14,
+        y: 80,
+        scale: 0.94,
+        ease: 'none',
         scrollTrigger: { trigger: '.lb-hero', start: 'top top', end: 'bottom top', scrub: true },
       });
-      gsap.to('.lb-side', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.lb-hero', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to('.lb-side', {
+        yPercent: -12,
+        ease: 'none',
+        scrollTrigger: { trigger: '.lb-hero', start: 'top top', end: 'bottom top', scrub: true },
+      });
 
       // 2. Section headings press in letter by letter when reached.
       gsap.utils.toArray<HTMLElement>('.lb-sec .lb-h2, .lb-steps-head .lb-h2').forEach((h) => {
         gsap.from(h.querySelectorAll('.lb-l'), {
-          y: -30, opacity: 0, rotate: () => gsap.utils.random(-12, 12), filter: 'blur(4px)',
-          duration: 0.7, ease: 'expo.out', stagger: 0.02,
+          y: -30,
+          opacity: 0,
+          rotate: () => gsap.utils.random(-12, 12),
+          filter: 'blur(4px)',
+          duration: 0.7,
+          ease: 'expo.out',
+          stagger: 0.02,
           scrollTrigger: { trigger: h, start: 'top 85%' },
         });
       });
       gsap.utils.toArray<HTMLElement>('.lb-lede').forEach((p) => {
-        gsap.from(p, { opacity: 0, y: 18, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 88%' } });
+        gsap.from(p, {
+          opacity: 0,
+          y: 18,
+          duration: 0.9,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: p, start: 'top 88%' },
+        });
       });
 
       // 3. Every board on the page flips its rows like a split-flap sign.
@@ -90,7 +137,12 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
           onEnter: () => flaps.forEach((f, i) => gsap.delayedCall(i * 0.07, () => scramble(f))),
         });
         gsap.from(board, {
-          y: 60, rotateX: -10, opacity: 0, duration: 1.1, ease: 'expo.out', transformPerspective: 1200,
+          y: 60,
+          rotateX: -10,
+          opacity: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          transformPerspective: 1200,
           scrollTrigger: { trigger: board, start: 'top 90%' },
         });
       });
@@ -111,15 +163,28 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
 
       // 5. Features rise in turn; the phone turns toward the visitor.
       gsap.from('.lb-feat', {
-        y: 40, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.1,
+        y: 40,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'expo.out',
+        stagger: 0.1,
         scrollTrigger: { trigger: '.lb-feats', start: 'top 80%' },
       });
-      gsap.fromTo('.lb-phone',
+      gsap.fromTo(
+        '.lb-phone',
         { rotateY: -32, rotateX: 12, rotateZ: -6, y: 120 },
-        { rotateY: 14, rotateX: -4, rotateZ: 3, y: -40, ease: 'none',
-          scrollTrigger: { trigger: '.lb-meet', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+        {
+          rotateY: 14,
+          rotateX: -4,
+          rotateZ: 3,
+          y: -40,
+          ease: 'none',
+          scrollTrigger: { trigger: '.lb-meet', start: 'top bottom', end: 'bottom top', scrub: 1 },
+        },
+      );
       gsap.to('.lb-phone-scroll > *', {
-        yPercent: -28, ease: 'none',
+        yPercent: -28,
+        ease: 'none',
         scrollTrigger: { trigger: '.lb-meet', start: 'top 60%', end: 'bottom 20%', scrub: 1 },
       });
 
@@ -130,17 +195,37 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
         if (!steps) return;
         const distance = () => steps.scrollWidth - window.innerWidth + 48;
         gsap.to(steps, {
-          x: () => -distance(), ease: 'none',
-          scrollTrigger: { trigger: '.lb-steps', start: 'top 80px', end: () => `+=${distance()}`, pin: true, scrub: 1, invalidateOnRefresh: true },
+          x: () => -distance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.lb-steps',
+            start: 'top 80px',
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
         });
       });
       gsap.utils.toArray<HTMLElement>('.lb-step-n').forEach((n) => {
-        gsap.from(n, { scale: 2.2, opacity: 0, rotate: -20, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: n, start: 'top 85%', containerAnimation: undefined } });
+        gsap.from(n, {
+          scale: 2.2,
+          opacity: 0,
+          rotate: -20,
+          duration: 1,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: n, start: 'top 85%', containerAnimation: undefined },
+        });
       });
 
       // 7. Brass plaques fan in, then follow the pointer magnetically.
       gsap.from('.lb-plaque', {
-        y: 80, rotate: (i: number) => (i % 2 ? 6 : -6), opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.09,
+        y: 80,
+        rotate: (i: number) => (i % 2 ? 6 : -6),
+        opacity: 0,
+        duration: 1,
+        ease: 'expo.out',
+        stagger: 0.09,
         scrollTrigger: { trigger: '.lb-plaques', start: 'top 85%' },
       });
 
@@ -149,8 +234,12 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
         const target = Number(n.dataset.count);
         const obj = { v: 0 };
         gsap.to(obj, {
-          v: target, duration: 1.4, ease: 'power3.out',
-          onUpdate: () => { n.textContent = `$${Math.round(obj.v)}`; },
+          v: target,
+          duration: 1.4,
+          ease: 'power3.out',
+          onUpdate: () => {
+            n.textContent = `$${Math.round(obj.v)}`;
+          },
           scrollTrigger: { trigger: n, start: 'top 85%' },
         });
       });
@@ -158,8 +247,12 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
 
     // Pointer effects: board tilt and moving brass sheen; magnetic buttons.
     const frame = el.querySelector<HTMLElement>('.lb-hero .lb-frame');
-    const tiltX = frame ? gsap.quickTo(frame, 'rotationY', { duration: 0.8, ease: 'power3.out' }) : null;
-    const tiltY = frame ? gsap.quickTo(frame, 'rotationX', { duration: 0.8, ease: 'power3.out' }) : null;
+    const tiltX = frame
+      ? gsap.quickTo(frame, 'rotationY', { duration: 0.8, ease: 'power3.out' })
+      : null;
+    const tiltY = frame
+      ? gsap.quickTo(frame, 'rotationX', { duration: 0.8, ease: 'power3.out' })
+      : null;
     const onMove = (e: PointerEvent) => {
       if (!frame || !tiltX || !tiltY || window.scrollY > window.innerHeight * 0.6) return;
       const r = frame.getBoundingClientRect();
@@ -183,10 +276,16 @@ export function useLobbyMotion(root: RefObject<HTMLElement>) {
         mx((e.clientX - (r.left + r.width / 2)) * strength);
         my((e.clientY - (r.top + r.height / 2)) * strength);
       };
-      const leave = () => { mx(0); my(0); };
+      const leave = () => {
+        mx(0);
+        my(0);
+      };
       m.addEventListener('pointermove', move);
       m.addEventListener('pointerleave', leave);
-      return () => { m.removeEventListener('pointermove', move); m.removeEventListener('pointerleave', leave); };
+      return () => {
+        m.removeEventListener('pointermove', move);
+        m.removeEventListener('pointerleave', leave);
+      };
     });
 
     // Fonts change line widths; measure again once they are in.

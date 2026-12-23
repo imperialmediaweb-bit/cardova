@@ -1,5 +1,26 @@
 import { useState, useEffect } from 'react';
-import { Save, Sparkles, Wand2, Building2, User, Zap, ChevronDown, ChevronRight, Globe, Image, Clock, Link2, Palette, Users, Wifi, Linkedin, AtSign, Webhook, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  Save,
+  Sparkles,
+  Wand2,
+  Building2,
+  User,
+  Zap,
+  ChevronDown,
+  ChevronRight,
+  Globe,
+  Image,
+  Clock,
+  Link2,
+  Palette,
+  Users,
+  Wifi,
+  Linkedin,
+  AtSign,
+  Webhook,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import ThemePicker from './ThemePicker';
@@ -63,12 +84,14 @@ function Section({
           </div>
           {subtitle && <p className="text-xs text-zinc-500 mt-0.5">{subtitle}</p>}
         </div>
-        {open ? <ChevronDown className="w-4 h-4 text-zinc-500" /> : <ChevronRight className="w-4 h-4 text-zinc-500" />}
+        {open ? (
+          <ChevronDown className="w-4 h-4 text-zinc-500" />
+        ) : (
+          <ChevronRight className="w-4 h-4 text-zinc-500" />
+        )}
       </button>
       {open && (
-        <div className="px-4 pb-4 pt-1 space-y-4 border-t border-zinc-800/50">
-          {children}
-        </div>
+        <div className="px-4 pb-4 pt-1 space-y-4 border-t border-zinc-800/50">{children}</div>
       )}
     </div>
   );
@@ -132,15 +155,25 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
     try {
       // Persist the domain as typed first, so the check runs against what the user sees.
       const saved = await cardApi.updateCard(form.id, { customDomain: form.customDomain });
-      onSaved?.({ id: form.id, customDomain: saved.data.data.customDomain, domainVerified: saved.data.data.domainVerified });
+      onSaved?.({
+        id: form.id,
+        customDomain: saved.data.data.customDomain,
+        domainVerified: saved.data.data.domainVerified,
+      });
       const res = await cardApi.verifyDomain(form.id);
       const { verified, message, customDomain } = res.data.data;
       // Apply both fields in one update — two updateField calls would each start from the same stale form.
-      const next = { ...form, domainVerified: verified, customDomain: customDomain ?? form.customDomain };
+      const next = {
+        ...form,
+        domainVerified: verified,
+        customDomain: customDomain ?? form.customDomain,
+      };
       setForm(next);
       onChange(next);
       onSaved?.({ id: form.id, domainVerified: verified, customDomain: next.customDomain });
-      verified ? toast.success(message, { duration: 6000 }) : toast.error(message, { duration: 8000 });
+      verified
+        ? toast.success(message, { duration: 6000 })
+        : toast.error(message, { duration: 8000 });
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Could not verify domain');
     } finally {
@@ -192,7 +225,9 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
     try {
       const ndef = new (window as any).NDEFReader();
       // src=nfc lets Analytics count taps separately from direct visits.
-      await ndef.write({ records: [{ recordType: 'url', data: publicCardUrl(form.username, 'nfc') }] });
+      await ndef.write({
+        records: [{ recordType: 'url', data: publicCardUrl(form.username, 'nfc') }],
+      });
       toast.success('Card URL written to NFC tag!');
     } catch (err: any) {
       if (err.name === 'NotAllowedError') toast.error('NFC permission denied');
@@ -202,7 +237,10 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
 
   const handleLinkedInImport = async () => {
     const url = prompt('Paste your LinkedIn profile URL:');
-    if (!url || !/linkedin\.com\/in\/[\w-]+/i.test(url)) { toast.error('Please enter a valid LinkedIn profile URL (e.g. linkedin.com/in/username)'); return; }
+    if (!url || !/linkedin\.com\/in\/[\w-]+/i.test(url)) {
+      toast.error('Please enter a valid LinkedIn profile URL (e.g. linkedin.com/in/username)');
+      return;
+    }
     toast.loading('Importing from LinkedIn...', { id: 'linkedin' });
     try {
       const res = await aiApi.importLinkedIn({ linkedinUrl: url });
@@ -236,13 +274,19 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
               : 'border-zinc-800 hover:border-zinc-700'
           }`}
         >
-          <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-            !isBusiness ? 'bg-brass-500/20 text-brass-400' : 'bg-zinc-800 text-zinc-500'
-          }`}>
+          <div
+            className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+              !isBusiness ? 'bg-brass-500/20 text-brass-400' : 'bg-zinc-800 text-zinc-500'
+            }`}
+          >
             <User className="w-4 h-4" />
           </div>
           <div className="text-left">
-            <p className={`text-sm font-semibold ${!isBusiness ? 'text-brass-400' : 'text-zinc-400'}`}>Personal</p>
+            <p
+              className={`text-sm font-semibold ${!isBusiness ? 'text-brass-400' : 'text-zinc-400'}`}
+            >
+              Personal
+            </p>
             <p className="text-[11px] text-zinc-500">Individual card</p>
           </div>
         </button>
@@ -251,18 +295,22 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           type="button"
           onClick={() => updateField('cardType', 'business')}
           className={`flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${
-            isBusiness
-              ? 'border-brass-500 bg-brass-500/5'
-              : 'border-zinc-800 hover:border-zinc-700'
+            isBusiness ? 'border-brass-500 bg-brass-500/5' : 'border-zinc-800 hover:border-zinc-700'
           }`}
         >
-          <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-            isBusiness ? 'bg-brass-500/20 text-brass-400' : 'bg-zinc-800 text-zinc-500'
-          }`}>
+          <div
+            className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+              isBusiness ? 'bg-brass-500/20 text-brass-400' : 'bg-zinc-800 text-zinc-500'
+            }`}
+          >
             <Building2 className="w-4 h-4" />
           </div>
           <div className="text-left">
-            <p className={`text-sm font-semibold ${isBusiness ? 'text-brass-400' : 'text-zinc-400'}`}>Business</p>
+            <p
+              className={`text-sm font-semibold ${isBusiness ? 'text-brass-400' : 'text-zinc-400'}`}
+            >
+              Business
+            </p>
             <p className="text-[11px] text-zinc-500">Company card</p>
           </div>
         </button>
@@ -353,7 +401,9 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           <textarea
             value={form.bio}
             onChange={(e) => updateField('bio', e.target.value)}
-            placeholder={isBusiness ? 'Tell people about your business...' : 'Tell people about yourself...'}
+            placeholder={
+              isBusiness ? 'Tell people about your business...' : 'Tell people about yourself...'
+            }
             rows={3}
             maxLength={500}
             className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brass-500 focus:border-transparent transition-colors resize-none text-sm"
@@ -365,7 +415,11 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
       {/* Business Sections */}
       {isBusiness && (
         <>
-          <Section icon={Users} title="Services" subtitle={`${(form.services || []).length} services`}>
+          <Section
+            icon={Users}
+            title="Services"
+            subtitle={`${(form.services || []).length} services`}
+          >
             <ServicesEditor
               value={form.services || []}
               onChange={(services) => updateField('services', services)}
@@ -373,7 +427,11 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
             />
           </Section>
 
-          <Section icon={Link2} title="Custom Links" subtitle={`${(form.customLinks || []).length} links`}>
+          <Section
+            icon={Link2}
+            title="Custom Links"
+            subtitle={`${(form.customLinks || []).length} links`}
+          >
             <CustomLinksEditor
               value={form.customLinks || []}
               onChange={(links) => updateField('customLinks', links)}
@@ -387,7 +445,12 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
             />
           </Section>
 
-          <Section icon={Image} title="Gallery" subtitle={`${(form.gallery || []).length} images`} defaultOpen={false}>
+          <Section
+            icon={Image}
+            title="Gallery"
+            subtitle={`${(form.gallery || []).length} images`}
+            defaultOpen={false}
+          >
             <GalleryEditor
               cardId={form.id}
               value={form.gallery || []}
@@ -399,14 +462,16 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
 
       {/* Theme */}
       <Section icon={Palette} title="Theme" subtitle={form.theme} defaultOpen={false}>
-        <ThemePicker
-          value={form.theme}
-          onChange={(theme) => updateField('theme', theme)}
-        />
+        <ThemePicker value={form.theme} onChange={(theme) => updateField('theme', theme)} />
       </Section>
 
       {/* Social Links */}
-      <Section icon={Globe} title="Social Links" subtitle="Connect your accounts" defaultOpen={false}>
+      <Section
+        icon={Globe}
+        title="Social Links"
+        subtitle="Connect your accounts"
+        defaultOpen={false}
+      >
         <SocialLinksEditor
           value={form.socialLinks || {}}
           onChange={(links) => updateField('socialLinks', links)}
@@ -414,7 +479,12 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
       </Section>
 
       {/* Integrations */}
-      <Section icon={Zap} title="Integrations" subtitle="NFC, webhooks, lead form & more" defaultOpen={false}>
+      <Section
+        icon={Zap}
+        title="Integrations"
+        subtitle="NFC, webhooks, lead form & more"
+        defaultOpen={false}
+      >
         {/* Lead Form Toggle */}
         <div className="flex items-center justify-between py-2">
           <div>
@@ -443,13 +513,16 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="block text-sm font-medium text-zinc-300">Custom Domain</label>
-            {form.customDomain && (
-              form.domainVerified ? (
-                <span className="flex items-center gap-1 text-[11px] font-medium text-green-400"><CheckCircle2 className="w-3.5 h-3.5" /> Verified</span>
+            {form.customDomain &&
+              (form.domainVerified ? (
+                <span className="flex items-center gap-1 text-[11px] font-medium text-green-400">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Verified
+                </span>
               ) : (
-                <span className="flex items-center gap-1 text-[11px] font-medium text-amber-400"><AlertCircle className="w-3.5 h-3.5" /> Not verified</span>
-              )
-            )}
+                <span className="flex items-center gap-1 text-[11px] font-medium text-amber-400">
+                  <AlertCircle className="w-3.5 h-3.5" /> Not verified
+                </span>
+              ))}
           </div>
           <div className="flex gap-2">
             <input
@@ -472,8 +545,9 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
             </Button>
           </div>
           <p className="text-[11px] text-zinc-500">
-            Add a <span className="font-mono text-zinc-400">CNAME</span> record for your domain pointing to <span className="font-mono text-zinc-400">{PUBLIC_HOST}</span>, then click Verify DNS.
-            Once verified, opening your domain shows this card.
+            Add a <span className="font-mono text-zinc-400">CNAME</span> record for your domain
+            pointing to <span className="font-mono text-zinc-400">{PUBLIC_HOST}</span>, then click
+            Verify DNS. Once verified, opening your domain shows this card.
             {!user?.isPro && <span className="text-brass-400"> Requires Pro.</span>}
           </p>
         </div>
@@ -498,7 +572,10 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
           <div className="space-y-2">
             <label className="block text-sm font-medium text-zinc-300">Webhook Events</label>
             {['view.created', 'lead.created', 'card.updated'].map((event) => (
-              <label key={event} className="flex items-center gap-2 text-sm text-zinc-400 cursor-pointer">
+              <label
+                key={event}
+                className="flex items-center gap-2 text-sm text-zinc-400 cursor-pointer"
+              >
                 <input
                   type="checkbox"
                   checked={(form.webhookEvents || []).includes(event)}
@@ -507,7 +584,10 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
                     if (e.target.checked) {
                       updateField('webhookEvents', [...events, event]);
                     } else {
-                      updateField('webhookEvents', events.filter((ev) => ev !== event));
+                      updateField(
+                        'webhookEvents',
+                        events.filter((ev) => ev !== event),
+                      );
                     }
                   }}
                   className="rounded border-zinc-600 bg-zinc-800 text-brass-500 focus:ring-brass-500"
@@ -549,7 +629,9 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
       <div className="flex items-center justify-between py-3 px-4 bg-zinc-900/50 rounded-xl border border-zinc-800">
         <div>
           <p className="text-sm font-medium text-zinc-200">Published</p>
-          <p className="text-[11px] text-zinc-500">Your card is {form.isPublished ? 'visible' : 'hidden'}</p>
+          <p className="text-[11px] text-zinc-500">
+            Your card is {form.isPublished ? 'visible' : 'hidden'}
+          </p>
         </div>
         <button
           type="button"
@@ -568,7 +650,12 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
 
       {/* Save Button - Sticky */}
       <div className="sticky bottom-4 z-10">
-        <Button onClick={handleSave} isLoading={saving} disabled={saving} className="w-full shadow-xl shadow-brass-500/10">
+        <Button
+          onClick={handleSave}
+          isLoading={saving}
+          disabled={saving}
+          className="w-full shadow-xl shadow-brass-500/10"
+        >
           <Save className="w-4 h-4 mr-2" />
           Save Card
         </Button>

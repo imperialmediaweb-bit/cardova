@@ -1,5 +1,18 @@
 import { useState } from 'react';
-import { Plus, Trash2, Sparkles, GripVertical, Briefcase, Code, Palette, Camera, Wrench, Heart, BookOpen, ShoppingBag } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  Sparkles,
+  GripVertical,
+  Briefcase,
+  Code,
+  Palette,
+  Camera,
+  Wrench,
+  Heart,
+  BookOpen,
+  ShoppingBag,
+} from 'lucide-react';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import type { ServiceItem } from '../../api/card';
@@ -83,13 +96,14 @@ export default function ServicesEditor({ value, onChange, onAIGenerate }: Servic
                 <p className="text-sm font-medium text-zinc-200 truncate">
                   {service.name || 'New Service'}
                 </p>
-                {service.price && (
-                  <p className="text-xs text-zinc-500">{service.price}</p>
-                )}
+                {service.price && <p className="text-xs text-zinc-500">{service.price}</p>}
               </div>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); removeService(service.id); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeService(service.id);
+                }}
                 className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />

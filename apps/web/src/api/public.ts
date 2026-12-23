@@ -31,8 +31,17 @@ export interface PublicCardData {
 }
 
 export type ClickType =
-  | 'twitter' | 'linkedin' | 'github' | 'instagram' | 'website' | 'email' | 'phone'
-  | 'custom_link' | 'contact' | 'vcard' | 'share';
+  | 'twitter'
+  | 'linkedin'
+  | 'github'
+  | 'instagram'
+  | 'website'
+  | 'email'
+  | 'phone'
+  | 'custom_link'
+  | 'contact'
+  | 'vcard'
+  | 'share';
 
 export const publicApi = {
   /** `src` marks how the visitor arrived (e.g. "qr") so analytics can separate QR scans. */
@@ -42,7 +51,9 @@ export const publicApi = {
     }),
 
   getCardByDomain: (host: string) =>
-    client.get<{ success: boolean; data: PublicCardData }>(`/public/by-domain/${encodeURIComponent(host)}`),
+    client.get<{ success: boolean; data: PublicCardData }>(
+      `/public/by-domain/${encodeURIComponent(host)}`,
+    ),
 
   /** Fire-and-forget click tracking; never blocks the visitor's navigation. */
   trackClick: (username: string, type: ClickType, target = '') => {

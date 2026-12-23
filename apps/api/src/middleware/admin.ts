@@ -2,11 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../config/prisma';
 import { AppError } from './errorHandler';
 
-export const adminMiddleware = async (
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-) => {
+export const adminMiddleware = async (req: Request, _res: Response, next: NextFunction) => {
   if (!req.user?.userId) {
     throw new AppError('Authentication required', 401);
   }

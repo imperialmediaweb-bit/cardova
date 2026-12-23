@@ -17,10 +17,30 @@ interface SocialLinksEditorProps {
 }
 
 const socialFields = [
-  { key: 'twitter' as const, label: 'Twitter / X', icon: Twitter, placeholder: 'https://twitter.com/username' },
-  { key: 'linkedin' as const, label: 'LinkedIn', icon: Linkedin, placeholder: 'https://linkedin.com/in/username' },
-  { key: 'github' as const, label: 'GitHub', icon: Github, placeholder: 'https://github.com/username' },
-  { key: 'instagram' as const, label: 'Instagram', icon: Instagram, placeholder: 'https://instagram.com/username' },
+  {
+    key: 'twitter' as const,
+    label: 'Twitter / X',
+    icon: Twitter,
+    placeholder: 'https://twitter.com/username',
+  },
+  {
+    key: 'linkedin' as const,
+    label: 'LinkedIn',
+    icon: Linkedin,
+    placeholder: 'https://linkedin.com/in/username',
+  },
+  {
+    key: 'github' as const,
+    label: 'GitHub',
+    icon: Github,
+    placeholder: 'https://github.com/username',
+  },
+  {
+    key: 'instagram' as const,
+    label: 'Instagram',
+    icon: Instagram,
+    placeholder: 'https://instagram.com/username',
+  },
   { key: 'website' as const, label: 'Website', icon: Globe, placeholder: 'https://example.com' },
   { key: 'email' as const, label: 'Email', icon: Mail, placeholder: 'name@example.com' },
   { key: 'phone' as const, label: 'Phone', icon: Phone, placeholder: '+1 234 567 8900' },

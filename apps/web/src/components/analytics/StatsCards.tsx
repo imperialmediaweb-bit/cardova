@@ -38,7 +38,9 @@ export default function StatsCards({ total, last30Days, topReferrer }: StatsCard
           key={stat.label}
           className="flex items-center gap-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl"
         >
-          <div className={`w-10 h-10 ${stat.bg} rounded-xl flex items-center justify-center flex-shrink-0`}>
+          <div
+            className={`w-10 h-10 ${stat.bg} rounded-xl flex items-center justify-center flex-shrink-0`}
+          >
             <stat.icon className={`w-5 h-5 ${stat.color}`} />
           </div>
           <div className="min-w-0">

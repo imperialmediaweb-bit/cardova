@@ -1,7 +1,13 @@
 import { prisma } from '../../config/prisma';
 
 export class DirectoryService {
-  static async search(query?: string, profession?: string, location?: string, page: number = 1, limit: number = 20) {
+  static async search(
+    query?: string,
+    profession?: string,
+    location?: string,
+    page: number = 1,
+    limit: number = 20,
+  ) {
     const where: any = {
       isPublished: true,
     };

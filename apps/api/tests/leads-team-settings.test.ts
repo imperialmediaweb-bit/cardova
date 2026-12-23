@@ -10,7 +10,11 @@ afterAll(() => prisma.$disconnect());
 async function cardWithLeadForm(user: TestUser) {
   const list = await request(app).get('/api/card').set(user.auth).expect(200);
   const card = list.body.data[0];
-  await request(app).put(`/api/card/${card.id}`).set(user.auth).send({ leadFormEnabled: true }).expect(200);
+  await request(app)
+    .put(`/api/card/${card.id}`)
+    .set(user.auth)
+    .send({ leadFormEnabled: true })
+    .expect(200);
   return card as { id: string; username: string };
 }
 
@@ -29,7 +33,10 @@ describe('leads', () => {
   it('validates the lead payload', async () => {
     const owner = await createUser();
     const card = await cardWithLeadForm(owner);
-    await request(app).post(`/api/leads/public/${card.username}`).send({ name: '', email: 'nope' }).expect(400);
+    await request(app)
+      .post(`/api/leads/public/${card.username}`)
+      .send({ name: '', email: 'nope' })
+      .expect(400);
   });
 
   it('lets only the card owner read, mark and delete leads', async () => {
@@ -42,7 +49,11 @@ describe('leads', () => {
       .send({ name: 'Lead', email: 'lead@example.com' })
       .expect(200);
 
-    const mine = await request(app).get('/api/leads').query({ cardId: card.id }).set(owner.auth).expect(200);
+    const mine = await request(app)
+      .get('/api/leads')
+      .query({ cardId: card.id })
+      .set(owner.auth)
+      .expect(200);
     const leadId = JSON.stringify(mine.body).match(/"id":"([^"]+)"/)![1];
 
     await request(app).put(`/api/leads/${leadId}/read`).set(intruder.auth).expect(404);
@@ -63,8 +74,14 @@ describe('teams', () => {
     const invitee = await createUser();
     await request(app).post('/api/team').set(owner.auth).send({ name: 'Crew' }).expect(201);
 
-    const known = await request(app).post('/api/team/invite').set(owner.auth).send({ email: invitee.email });
-    const unknown = await request(app).post('/api/team/invite').set(owner.auth).send({ email: 'ghost@example.com' });
+    const known = await request(app)
+      .post('/api/team/invite')
+      .set(owner.auth)
+      .send({ email: invitee.email });
+    const unknown = await request(app)
+      .post('/api/team/invite')
+      .set(owner.auth)
+      .send({ email: 'ghost@example.com' });
     expect(known.status).toBe(200);
     expect(unknown.status).toBe(200);
     expect(known.body.data.message.replace(invitee.email, 'X')).toBe(
@@ -78,7 +95,10 @@ describe('teams', () => {
     expect(invites.body.data).toHaveLength(1);
     expect(invites.body.data[0].teamName).toBe('Crew');
 
-    await request(app).post(`/api/team/invites/${invites.body.data[0].id}/accept`).set(invitee.auth).expect(200);
+    await request(app)
+      .post(`/api/team/invites/${invites.body.data[0].id}/accept`)
+      .set(invitee.auth)
+      .expect(200);
     const joined = await prisma.user.findUniqueOrThrow({ where: { id: invitee.id } });
     expect(joined.teamId).not.toBeNull();
 
@@ -91,7 +111,11 @@ describe('teams', () => {
     const invitee = await createUser();
     const stranger = await createUser();
     await request(app).post('/api/team').set(owner.auth).send({ name: 'Private' }).expect(201);
-    await request(app).post('/api/team/invite').set(owner.auth).send({ email: invitee.email }).expect(200);
+    await request(app)
+      .post('/api/team/invite')
+      .set(owner.auth)
+      .send({ email: invitee.email })
+      .expect(200);
     const invite = await prisma.teamInvite.findFirstOrThrow({ where: { userId: invitee.id } });
 
     await request(app).post(`/api/team/invites/${invite.id}/accept`).set(stranger.auth).expect(404);
@@ -116,7 +140,10 @@ describe('account settings', () => {
       .set(user.auth)
       .send({ currentPassword: PASSWORD, newPassword: 'Another123' })
       .expect(200);
-    await request(app).post('/api/auth/login').send({ email: user.email, password: 'Another123' }).expect(200);
+    await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: 'Another123' })
+      .expect(200);
   });
 
   it('keeps the shared demo accounts intact', async () => {
@@ -126,9 +153,24 @@ describe('account settings', () => {
       .set(demo.auth)
       .send({ currentPassword: PASSWORD, newPassword: 'Another123' })
       .expect(403);
-    await request(app).put('/api/settings/profile').set(demo.auth).send({ email: 'mine@example.com' }).expect(403);
-    await request(app).delete('/api/settings/account').set(demo.auth).send({ password: PASSWORD }).expect(403);
-    await request(app).put('/api/settings/profile').set(demo.auth).send({ name: 'Renamed' }).expect(200);
-    await request(app).post('/api/auth/login').send({ email: demo.email, password: PASSWORD }).expect(200);
+    await request(app)
+      .put('/api/settings/profile')
+      .set(demo.auth)
+      .send({ email: 'mine@example.com' })
+      .expect(403);
+    await request(app)
+      .delete('/api/settings/account')
+      .set(demo.auth)
+      .send({ password: PASSWORD })
+      .expect(403);
+    await request(app)
+      .put('/api/settings/profile')
+      .set(demo.auth)
+      .send({ name: 'Renamed' })
+      .expect(200);
+    await request(app)
+      .post('/api/auth/login')
+      .send({ email: demo.email, password: PASSWORD })
+      .expect(200);
   });
 });

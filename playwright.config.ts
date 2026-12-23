@@ -33,7 +33,8 @@ export default defineConfig({
         NODE_ENV: 'production',
         PORT: String(PORT),
         DATABASE_URL:
-          process.env.E2E_DATABASE_URL ?? 'postgresql://cardova:cardova@localhost:5432/cardova_test',
+          process.env.E2E_DATABASE_URL ??
+          'postgresql://cardova:cardova@localhost:5432/cardova_test',
         JWT_ACCESS_SECRET: 'e2e-access-secret-0123456789',
         JWT_REFRESH_SECRET: 'e2e-refresh-secret-0123456789',
         CLIENT_URL: `http://localhost:${PORT}`,

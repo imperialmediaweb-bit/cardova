@@ -7,7 +7,11 @@ const FREE_AI_CREDITS = 10;
 
 // Strip markdown code fences that LLMs often wrap JSON in, then parse + validate
 function parseAIJson<T>(raw: string, schema: z.ZodSchema<T>): T {
-  const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
   let parsed: unknown;
   try {
     parsed = JSON.parse(cleaned);
@@ -224,11 +228,18 @@ Return ONLY valid JSON, no markdown.`,
     return getAvailableProviders();
   }
 
-  static async importFromLinkedIn(userId: string, linkedinUrl: string, provider: LLMProvider = 'openai') {
+  static async importFromLinkedIn(
+    userId: string,
+    linkedinUrl: string,
+    provider: LLMProvider = 'openai',
+  ) {
     await AIService.checkCredits(userId);
     const result = await generateWithLLM(provider, {
       messages: [
-        { role: 'system', content: `You are a digital business card creator. Given a LinkedIn profile URL, create realistic card content based on what you can infer from the URL pattern. Return a JSON object with: displayName, title, company, location, bio (2-3 sentences first person). Return ONLY valid JSON.` },
+        {
+          role: 'system',
+          content: `You are a digital business card creator. Given a LinkedIn profile URL, create realistic card content based on what you can infer from the URL pattern. Return a JSON object with: displayName, title, company, location, bio (2-3 sentences first person). Return ONLY valid JSON.`,
+        },
         { role: 'user', content: `LinkedIn URL: ${linkedinUrl}` },
       ],
       maxTokens: 400,

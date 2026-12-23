@@ -13,13 +13,22 @@ export class LeadsService {
   }
 
   // Submit lead (public - no auth needed)
-  static async submitLead(username: string, data: { name: string; email: string; phone?: string; message?: string }) {
+  static async submitLead(
+    username: string,
+    data: { name: string; email: string; phone?: string; message?: string },
+  ) {
     const card = await prisma.card.findUnique({ where: { username } });
     if (!card || !card.isPublished || !card.leadFormEnabled) {
       throw new AppError('Card not found or lead form not enabled', 404);
     }
     const lead = await prisma.lead.create({
-      data: { cardId: card.id, name: data.name, email: data.email, phone: data.phone || '', message: data.message || '' },
+      data: {
+        cardId: card.id,
+        name: data.name,
+        email: data.email,
+        phone: data.phone || '',
+        message: data.message || '',
+      },
     });
     dispatchCardWebhook(card, 'lead.created', { lead, cardUsername: username });
     return lead;
@@ -29,7 +38,12 @@ export class LeadsService {
   static async getLeads(userId: string, page: number = 1, limit: number = 20, cardId?: string) {
     const card = await this.resolveCard(userId, cardId);
     const [leads, total] = await Promise.all([
-      prisma.lead.findMany({ where: { cardId: card.id }, orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit }),
+      prisma.lead.findMany({
+        where: { cardId: card.id },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
       prisma.lead.count({ where: { cardId: card.id } }),
     ]);
     const unread = await prisma.lead.count({ where: { cardId: card.id, isRead: false } });
@@ -47,7 +61,10 @@ export class LeadsService {
   // Mark all as read
   static async markAllRead(userId: string, cardId?: string) {
     const card = await this.resolveCard(userId, cardId);
-    await prisma.lead.updateMany({ where: { cardId: card.id, isRead: false }, data: { isRead: true } });
+    await prisma.lead.updateMany({
+      where: { cardId: card.id, isRead: false },
+      data: { isRead: true },
+    });
     return { message: 'All leads marked as read' };
   }
 
@@ -67,7 +84,9 @@ export class LeadsService {
     const unread = await prisma.lead.count({ where: { cardId: card.id, isRead: false } });
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const last30 = await prisma.lead.count({ where: { cardId: card.id, createdAt: { gte: thirtyDaysAgo } } });
+    const last30 = await prisma.lead.count({
+      where: { cardId: card.id, createdAt: { gte: thirtyDaysAgo } },
+    });
     return { total, unread, last30 };
   }
 }

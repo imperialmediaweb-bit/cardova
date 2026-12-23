@@ -66,7 +66,10 @@ export default function GalleryEditor({ cardId, value, onChange }: GalleryEditor
 
       <div className="grid grid-cols-3 gap-2">
         {value.map((item) => (
-          <div key={item.id} className="relative group aspect-square rounded-lg overflow-hidden bg-zinc-800">
+          <div
+            key={item.id}
+            className="relative group aspect-square rounded-lg overflow-hidden bg-zinc-800"
+          >
             <img
               src={getImageUrl(item.url)}
               alt={item.caption || 'Gallery image'}

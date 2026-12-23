@@ -28,9 +28,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {error && <p className="text-sm text-red-400">{error}</p>}
-        {helperText && !error && (
-          <p className="text-sm text-zinc-500">{helperText}</p>
-        )}
+        {helperText && !error && <p className="text-sm text-zinc-500">{helperText}</p>}
       </div>
     );
   },

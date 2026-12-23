@@ -20,7 +20,9 @@ export interface TestUser {
   auth: { Authorization: string };
 }
 
-export async function createUser(options: { isPro?: boolean; email?: string; role?: 'user' | 'admin' } = {}): Promise<TestUser> {
+export async function createUser(
+  options: { isPro?: boolean; email?: string; role?: 'user' | 'admin' } = {},
+): Promise<TestUser> {
   counter += 1;
   const email = options.email ?? `user${counter}-${Date.now()}@example.com`;
   const user = await prisma.user.create({

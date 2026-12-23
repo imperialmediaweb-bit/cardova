@@ -1,5 +1,18 @@
 import { useState } from 'react';
-import { Plus, Trash2, GripVertical, Link, Calendar, ShoppingBag, Camera, FileText, Map, Star, Menu, ExternalLink } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  GripVertical,
+  Link,
+  Calendar,
+  ShoppingBag,
+  Camera,
+  FileText,
+  Map,
+  Star,
+  Menu,
+  ExternalLink,
+} from 'lucide-react';
 import Input from '../ui/Input';
 import type { CustomLink } from '../../api/card';
 
@@ -71,13 +84,14 @@ export default function CustomLinksEditor({ value, onChange }: CustomLinksEditor
                 <p className="text-sm font-medium text-zinc-200 truncate">
                   {link.title || 'New Link'}
                 </p>
-                {link.url && (
-                  <p className="text-xs text-zinc-500 truncate">{link.url}</p>
-                )}
+                {link.url && <p className="text-xs text-zinc-500 truncate">{link.url}</p>}
               </div>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); removeLink(link.id); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeLink(link.id);
+                }}
                 className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />

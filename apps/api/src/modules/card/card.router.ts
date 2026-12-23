@@ -28,8 +28,16 @@ router.post('/', asyncHandler(CardController.createCard));
 router.get('/:cardId', asyncHandler(CardController.getCard));
 router.put('/:cardId', asyncHandler(CardController.updateCard));
 router.delete('/:cardId', asyncHandler(CardController.deleteCard));
-router.post('/:cardId/upload-avatar', upload.single('avatar'), asyncHandler(CardController.uploadAvatar));
-router.post('/:cardId/upload-gallery', upload.single('image'), asyncHandler(CardController.uploadGalleryImage));
+router.post(
+  '/:cardId/upload-avatar',
+  upload.single('avatar'),
+  asyncHandler(CardController.uploadAvatar),
+);
+router.post(
+  '/:cardId/upload-gallery',
+  upload.single('image'),
+  asyncHandler(CardController.uploadGalleryImage),
+);
 router.get('/:cardId/qr', asyncHandler(CardController.getQR));
 router.get('/:cardId/vcf', asyncHandler(CardController.getVCF));
 router.post('/:cardId/verify-domain', asyncHandler(CardController.verifyDomain));

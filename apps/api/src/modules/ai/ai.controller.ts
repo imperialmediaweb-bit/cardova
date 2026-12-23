@@ -80,7 +80,11 @@ export class AIController {
 
   static async importLinkedIn(req: Request, res: Response) {
     const data = importLinkedInSchema.parse(req.body);
-    const result = await AIService.importFromLinkedIn(req.user!.userId, data.linkedinUrl, data.provider);
+    const result = await AIService.importFromLinkedIn(
+      req.user!.userId,
+      data.linkedinUrl,
+      data.provider,
+    );
     res.json({ success: true, data: result });
   }
 

@@ -17,16 +17,38 @@ export class TeamService {
   }
 
   static async getTeam(userId: string) {
-    const user = await prisma.user.findUnique({ where: { id: userId }, include: { ownedTeam: true } });
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { ownedTeam: true },
+    });
     if (!user) throw new AppError('User not found', 404);
 
-    const team = user.ownedTeam || (user.teamId ? await prisma.team.findUnique({ where: { id: user.teamId }, include: { members: { select: { id: true, name: true, email: true, cards: { select: { username: true } } } }, owner: { select: { id: true, name: true, email: true } } } }) : null);
+    const team =
+      user.ownedTeam ||
+      (user.teamId
+        ? await prisma.team.findUnique({
+            where: { id: user.teamId },
+            include: {
+              members: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                  cards: { select: { username: true } },
+                },
+              },
+              owner: { select: { id: true, name: true, email: true } },
+            },
+          })
+        : null);
     if (!team) return null;
 
     const teamWithMembers = await prisma.team.findUnique({
       where: { id: team.id },
       include: {
-        members: { select: { id: true, name: true, email: true, cards: { select: { username: true } } } },
+        members: {
+          select: { id: true, name: true, email: true, cards: { select: { username: true } } },
+        },
         owner: { select: { id: true, name: true, email: true } },
         ...(team.ownerId === userId && {
           invites: { select: { id: true, createdAt: true, user: { select: { email: true } } } },
@@ -47,10 +69,15 @@ export class TeamService {
     });
     if (!team) throw new AppError('Team not found', 404);
     if (team._count.members + team._count.invites >= team.maxCards) {
-      throw new AppError(`Team limit reached (${team.maxCards} members including pending invites)`, 400);
+      throw new AppError(
+        `Team limit reached (${team.maxCards} members including pending invites)`,
+        400,
+      );
     }
 
-    const genericResponse = { message: `If ${email} has a Cardova account, they will see your invitation.` };
+    const genericResponse = {
+      message: `If ${email} has a Cardova account, they will see your invitation.`,
+    };
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user || user.teamId || user.id === ownerId) return genericResponse;
@@ -89,7 +116,8 @@ export class TeamService {
 
       const user = await tx.user.findUnique({ where: { id: userId } });
       if (!user) throw new AppError('User not found', 404);
-      if (user.teamId) throw new AppError('Leave your current team before joining another one', 409);
+      if (user.teamId)
+        throw new AppError('Leave your current team before joining another one', 409);
       if (invite.team._count.members >= invite.team.maxCards) {
         throw new AppError('This team is full', 400);
       }
@@ -108,9 +136,13 @@ export class TeamService {
 
   /** Lets a member leave on their own; owners delete the team instead. */
   static async leaveTeam(userId: string) {
-    const user = await prisma.user.findUnique({ where: { id: userId }, include: { ownedTeam: true } });
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { ownedTeam: true },
+    });
     if (!user) throw new AppError('User not found', 404);
-    if (user.ownedTeam) throw new AppError('Owners cannot leave their own team. Delete the team instead.', 400);
+    if (user.ownedTeam)
+      throw new AppError('Owners cannot leave their own team. Delete the team instead.', 400);
     if (!user.teamId) throw new AppError('You are not in a team', 400);
 
     await prisma.user.update({ where: { id: userId }, data: { teamId: null } });

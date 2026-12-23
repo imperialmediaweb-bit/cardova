@@ -31,8 +31,16 @@ export default function Directory() {
     queryKey: ['directory', filters, page],
     queryFn: () =>
       client
-        .get<{ success: boolean; data: { cards: DirectoryCard[]; total: number; pages: number; page: number } }>('/directory/search', {
-          params: { q: filters.q || undefined, profession: filters.profession || undefined, location: filters.location || undefined, page },
+        .get<{
+          success: boolean;
+          data: { cards: DirectoryCard[]; total: number; pages: number; page: number };
+        }>('/directory/search', {
+          params: {
+            q: filters.q || undefined,
+            profession: filters.profession || undefined,
+            location: filters.location || undefined,
+            page,
+          },
         })
         .then((r) => r.data.data),
   });
@@ -62,7 +70,10 @@ export default function Directory() {
     <>
       <Helmet>
         <title>Directory — Find Professionals on Cardova</title>
-        <meta name="description" content="Browse and discover professionals, businesses, and freelancers on Cardova. Search by profession, location, or name." />
+        <meta
+          name="description"
+          content="Browse and discover professionals, businesses, and freelancers on Cardova. Search by profession, location, or name."
+        />
       </Helmet>
       <Navbar />
 
@@ -227,7 +238,9 @@ export default function Directory() {
           <div className="text-center py-20">
             <Users className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-zinc-300 mb-2">No cards found</h3>
-            <p className="text-sm text-zinc-500">Try a different search or browse popular categories above.</p>
+            <p className="text-sm text-zinc-500">
+              Try a different search or browse popular categories above.
+            </p>
           </div>
         )}
       </div>

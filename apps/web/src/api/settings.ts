@@ -13,7 +13,10 @@ export const settingsApi = {
     }),
 
   getSessions: () =>
-    client.get<{ success: boolean; data: Array<{ id: string; createdAt: string; expiresAt: string }> }>('/settings/sessions'),
+    client.get<{
+      success: boolean;
+      data: Array<{ id: string; createdAt: string; expiresAt: string }>;
+    }>('/settings/sessions'),
 
   revokeAllSessions: () =>
     client.delete<{ success: boolean; data: { message: string } }>('/settings/sessions'),

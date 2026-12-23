@@ -8,7 +8,9 @@ import toast from 'react-hot-toast';
 export default function Register() {
   // A name typed on the landing page board arrives here prefilled.
   const location = useLocation();
-  const [name, setName] = useState<string>((location.state as { name?: string } | null)?.name ?? '');
+  const [name, setName] = useState<string>(
+    (location.state as { name?: string } | null)?.name ?? '',
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -43,14 +45,17 @@ export default function Register() {
   if (success) {
     return (
       <>
-        <Helmet><title>Check Your Email — Cardova</title></Helmet>
+        <Helmet>
+          <title>Check Your Email — Cardova</title>
+        </Helmet>
         <AuthShell
           title="Check your email"
           lede="One last step before your name goes up on the board."
           footer={<Link to="/login">Back to login</Link>}
         >
           <p className="lb-auth-lede lb-auth-done" data-in>
-            We sent a verification link to <strong>{email}</strong>. Click the link to activate your account.
+            We sent a verification link to <strong>{email}</strong>. Click the link to activate your
+            account.
           </p>
         </AuthShell>
       </>
@@ -59,12 +64,18 @@ export default function Register() {
 
   return (
     <>
-      <Helmet><title>Sign Up — Cardova</title></Helmet>
+      <Helmet>
+        <title>Sign Up — Cardova</title>
+      </Helmet>
       <AuthShell
         title="Put your name up"
         lede="Your digital business card, ready in a minute. Free to start."
         aside={{ href: '/login', label: 'Log in' }}
-        footer={<>Already have an account? <Link to="/login">Log in</Link></>}
+        footer={
+          <>
+            Already have an account? <Link to="/login">Log in</Link>
+          </>
+        }
       >
         <form onSubmit={handleSubmit}>
           <Field

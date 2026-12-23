@@ -2,7 +2,9 @@ import nodemailer from 'nodemailer';
 import { env } from '../config/env';
 
 // Resend uses a simple HTTP API
-let resendClient: { send: (opts: { from: string; to: string; subject: string; html: string }) => Promise<void> } | null = null;
+let resendClient: {
+  send: (opts: { from: string; to: string; subject: string; html: string }) => Promise<void>;
+} | null = null;
 
 if (env.RESEND_API_KEY) {
   resendClient = {

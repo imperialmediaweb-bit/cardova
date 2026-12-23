@@ -43,7 +43,9 @@ try {
   // Tables exist but no migration ever completed: the schema came from `db push`
   // (an empty or half-written history table can be left from earlier attempts).
   if (hasTables && applied === 0) {
-    console.log('Existing database without migration history: syncing schema and recording baseline');
+    console.log(
+      'Existing database without migration history: syncing schema and recording baseline',
+    );
     for (const migration of failed) {
       prisma('migrate', 'resolve', '--rolled-back', migration);
     }

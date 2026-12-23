@@ -24,7 +24,8 @@ export default function VerifyEmail() {
       return;
     }
 
-    authApi.verifyEmail(token)
+    authApi
+      .verifyEmail(token)
       .then((res) => {
         setStatus('success');
         setMessage(res.data.message || 'Email verified successfully!');
@@ -51,7 +52,9 @@ export default function VerifyEmail() {
 
   return (
     <>
-      <Helmet><title>Verify Email — Cardova</title></Helmet>
+      <Helmet>
+        <title>Verify Email — Cardova</title>
+      </Helmet>
       <Navbar />
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
         <div className="text-center max-w-md">

@@ -36,8 +36,7 @@ export interface UsersResponse {
 }
 
 export const adminApi = {
-  getStats: () =>
-    client.get<{ success: boolean; data: AdminStats }>('/admin/stats'),
+  getStats: () => client.get<{ success: boolean; data: AdminStats }>('/admin/stats'),
 
   listUsers: (page: number = 1, search?: string) =>
     client.get<{ success: boolean; data: UsersResponse }>('/admin/users', {

@@ -1,6 +1,11 @@
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from './auth.schema';
+import {
+  registerSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from './auth.schema';
 
 const REFRESH_COOKIE_OPTIONS = {
   httpOnly: true,

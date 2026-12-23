@@ -2,7 +2,10 @@ import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 
 export class WhiteLabelService {
-  static async create(ownerId: string, data: { domain: string; brandName: string; primaryColor?: string }) {
+  static async create(
+    ownerId: string,
+    data: { domain: string; brandName: string; primaryColor?: string },
+  ) {
     const owner = await prisma.user.findUnique({ where: { id: ownerId } });
     if (!owner?.isPro) throw new AppError('Pro plan required to use White-Label.', 403);
 
@@ -21,7 +24,11 @@ export class WhiteLabelService {
     return prisma.whiteLabel.findUnique({ where: { domain } });
   }
 
-  static async update(ownerId: string, id: string, data: { brandName?: string; logoUrl?: string; primaryColor?: string; isActive?: boolean }) {
+  static async update(
+    ownerId: string,
+    id: string,
+    data: { brandName?: string; logoUrl?: string; primaryColor?: string; isActive?: boolean },
+  ) {
     const wl = await prisma.whiteLabel.findFirst({ where: { id, ownerId } });
     if (!wl) throw new AppError('White label config not found', 404);
     return prisma.whiteLabel.update({ where: { id }, data });

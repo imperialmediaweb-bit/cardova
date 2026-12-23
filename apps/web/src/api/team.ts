@@ -32,10 +32,14 @@ export const teamApi = {
   createTeam: (name: string) => client.post<Envelope<Team>>('/team', { name }),
   updateTeam: (data: { name?: string }) => client.put<Envelope<Team>>('/team', data),
   deleteTeam: () => client.delete<{ success: boolean }>('/team'),
-  inviteMember: (email: string) => client.post<Envelope<{ message: string }>>('/team/invite', { email }),
-  removeMember: (memberId: string) => client.delete<{ success: boolean }>(`/team/members/${memberId}`),
+  inviteMember: (email: string) =>
+    client.post<Envelope<{ message: string }>>('/team/invite', { email }),
+  removeMember: (memberId: string) =>
+    client.delete<{ success: boolean }>(`/team/members/${memberId}`),
   listInvites: () => client.get<Envelope<TeamInvite[]>>('/team/invites'),
-  acceptInvite: (inviteId: string) => client.post<Envelope<{ message: string }>>(`/team/invites/${inviteId}/accept`),
-  declineInvite: (inviteId: string) => client.delete<Envelope<{ message: string }>>(`/team/invites/${inviteId}`),
+  acceptInvite: (inviteId: string) =>
+    client.post<Envelope<{ message: string }>>(`/team/invites/${inviteId}/accept`),
+  declineInvite: (inviteId: string) =>
+    client.delete<Envelope<{ message: string }>>(`/team/invites/${inviteId}`),
   leaveTeam: () => client.post<Envelope<{ message: string }>>('/team/leave'),
 };

@@ -224,7 +224,9 @@ export class AuthService {
     const user = await prisma.user.findUnique({ where: { email } });
     // Always return success to prevent email enumeration
     if (!user || user.emailVerified) {
-      return { message: 'If that email exists and is unverified, a new verification link has been sent.' };
+      return {
+        message: 'If that email exists and is unverified, a new verification link has been sent.',
+      };
     }
 
     const verifyToken = crypto.randomBytes(32).toString('hex');
@@ -240,7 +242,9 @@ export class AuthService {
       await sendVerificationEmail(user.email, verifyToken);
     }
 
-    return { message: 'If that email exists and is unverified, a new verification link has been sent.' };
+    return {
+      message: 'If that email exists and is unverified, a new verification link has been sent.',
+    };
   }
 
   static async getMe(userId: string) {

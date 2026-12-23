@@ -45,7 +45,9 @@ export default function Settings() {
       const res = await settingsApi.updateProfile({ name, email });
       updateUser(res.data.data);
       if (emailChanged) {
-        toast.success('Profile updated. Check your new email for a verification link.', { duration: 6000 });
+        toast.success('Profile updated. Check your new email for a verification link.', {
+          duration: 6000,
+        });
       } else {
         toast.success('Profile updated');
       }
@@ -85,7 +87,11 @@ export default function Settings() {
       toast.error('Please type DELETE to confirm');
       return;
     }
-    if (!window.confirm('This will permanently delete your account and all data. This cannot be undone. Continue?')) {
+    if (
+      !window.confirm(
+        'This will permanently delete your account and all data. This cannot be undone. Continue?',
+      )
+    ) {
       return;
     }
     setDeleting(true);
@@ -114,11 +120,15 @@ export default function Settings() {
 
   return (
     <>
-      <Helmet><title>Settings — Cardova</title></Helmet>
+      <Helmet>
+        <title>Settings — Cardova</title>
+      </Helmet>
       <Navbar />
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100 mb-8">Account Settings</h1>
+        <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100 mb-8">
+          Account Settings
+        </h1>
 
         {/* Profile */}
         <section className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 mb-6">
@@ -133,12 +143,7 @@ export default function Settings() {
           </div>
 
           <form onSubmit={handleUpdateProfile} className="space-y-4">
-            <Input
-              label="Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} required />
             <Input
               label="Email"
               type="email"

@@ -24,11 +24,7 @@ function escapeVCF(str: string): string {
 }
 
 export function buildVCard(data: VCardData): string {
-  const lines: string[] = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    `FN:${escapeVCF(data.displayName)}`,
-  ];
+  const lines: string[] = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${escapeVCF(data.displayName)}`];
 
   if (data.title) {
     lines.push(`TITLE:${escapeVCF(data.title)}`);

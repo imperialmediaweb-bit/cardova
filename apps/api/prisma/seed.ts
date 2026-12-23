@@ -121,15 +121,49 @@ async function main() {
           email: 'hello@bellacucina.nyc',
         },
         services: [
-          { id: 'svc1', name: 'Dine-In Experience', description: 'Authentic Italian dining with handmade pasta and wood-fired pizza', price: '$$', icon: 'heart' },
-          { id: 'svc2', name: 'Private Events', description: 'Host your celebration in our private dining room for up to 40 guests', price: 'From $2,500', icon: 'briefcase' },
-          { id: 'svc3', name: 'Catering', description: 'Full-service Italian catering for corporate events and weddings', price: 'From $45/person', icon: 'shopping-bag' },
-          { id: 'svc4', name: 'Cooking Classes', description: 'Learn to make fresh pasta and classic Italian dishes with Chef Marco', price: '$120/person', icon: 'book-open' },
+          {
+            id: 'svc1',
+            name: 'Dine-In Experience',
+            description: 'Authentic Italian dining with handmade pasta and wood-fired pizza',
+            price: '$$',
+            icon: 'heart',
+          },
+          {
+            id: 'svc2',
+            name: 'Private Events',
+            description: 'Host your celebration in our private dining room for up to 40 guests',
+            price: 'From $2,500',
+            icon: 'briefcase',
+          },
+          {
+            id: 'svc3',
+            name: 'Catering',
+            description: 'Full-service Italian catering for corporate events and weddings',
+            price: 'From $45/person',
+            icon: 'shopping-bag',
+          },
+          {
+            id: 'svc4',
+            name: 'Cooking Classes',
+            description: 'Learn to make fresh pasta and classic Italian dishes with Chef Marco',
+            price: '$120/person',
+            icon: 'book-open',
+          },
         ],
         customLinks: [
-          { id: 'lnk1', title: 'Reserve a Table', url: 'https://bellacucina.nyc/reserve', icon: 'calendar' },
+          {
+            id: 'lnk1',
+            title: 'Reserve a Table',
+            url: 'https://bellacucina.nyc/reserve',
+            icon: 'calendar',
+          },
           { id: 'lnk2', title: 'View Our Menu', url: 'https://bellacucina.nyc/menu', icon: 'menu' },
-          { id: 'lnk3', title: 'Order Delivery', url: 'https://bellacucina.nyc/delivery', icon: 'shopping-bag' },
+          {
+            id: 'lnk3',
+            title: 'Order Delivery',
+            url: 'https://bellacucina.nyc/delivery',
+            icon: 'shopping-bag',
+          },
         ],
         businessHours: [
           { day: 'Monday', open: '', close: '', closed: true },
@@ -181,17 +215,70 @@ async function main() {
           email: 'hello@luminous.digital',
         },
         services: [
-          { id: 'asvc1', name: 'Web Design & Development', description: 'Custom websites that convert visitors into customers, built with modern tech', price: 'From $3,500', icon: 'code' },
-          { id: 'asvc2', name: 'Brand Identity', description: 'Logo, color palette, typography and brand guidelines that tell your story', price: 'From $2,000', icon: 'palette' },
-          { id: 'asvc3', name: 'Social Media Management', description: 'Content creation, scheduling and community management across all platforms', price: '$1,200/mo', icon: 'heart' },
-          { id: 'asvc4', name: 'SEO & Paid Ads', description: 'Google Ads, Meta Ads and organic SEO to drive qualified traffic', price: 'From $800/mo', icon: 'briefcase' },
-          { id: 'asvc5', name: 'Photography & Video', description: 'Professional product photography, brand videos and social media content', price: 'From $500', icon: 'camera' },
+          {
+            id: 'asvc1',
+            name: 'Web Design & Development',
+            description:
+              'Custom websites that convert visitors into customers, built with modern tech',
+            price: 'From $3,500',
+            icon: 'code',
+          },
+          {
+            id: 'asvc2',
+            name: 'Brand Identity',
+            description:
+              'Logo, color palette, typography and brand guidelines that tell your story',
+            price: 'From $2,000',
+            icon: 'palette',
+          },
+          {
+            id: 'asvc3',
+            name: 'Social Media Management',
+            description:
+              'Content creation, scheduling and community management across all platforms',
+            price: '$1,200/mo',
+            icon: 'heart',
+          },
+          {
+            id: 'asvc4',
+            name: 'SEO & Paid Ads',
+            description: 'Google Ads, Meta Ads and organic SEO to drive qualified traffic',
+            price: 'From $800/mo',
+            icon: 'briefcase',
+          },
+          {
+            id: 'asvc5',
+            name: 'Photography & Video',
+            description: 'Professional product photography, brand videos and social media content',
+            price: 'From $500',
+            icon: 'camera',
+          },
         ],
         customLinks: [
-          { id: 'alnk1', title: 'View Our Portfolio', url: 'https://luminous.digital/work', icon: 'star' },
-          { id: 'alnk2', title: 'Book a Free Consultation', url: 'https://luminous.digital/book', icon: 'calendar' },
-          { id: 'alnk3', title: 'Download Our Services PDF', url: 'https://luminous.digital/services.pdf', icon: 'file-text' },
-          { id: 'alnk4', title: 'Client Reviews', url: 'https://luminous.digital/reviews', icon: 'star' },
+          {
+            id: 'alnk1',
+            title: 'View Our Portfolio',
+            url: 'https://luminous.digital/work',
+            icon: 'star',
+          },
+          {
+            id: 'alnk2',
+            title: 'Book a Free Consultation',
+            url: 'https://luminous.digital/book',
+            icon: 'calendar',
+          },
+          {
+            id: 'alnk3',
+            title: 'Download Our Services PDF',
+            url: 'https://luminous.digital/services.pdf',
+            icon: 'file-text',
+          },
+          {
+            id: 'alnk4',
+            title: 'Client Reviews',
+            url: 'https://luminous.digital/reviews',
+            icon: 'star',
+          },
         ],
         businessHours: [
           { day: 'Monday', open: '09:00', close: '18:00', closed: false },
@@ -222,7 +309,9 @@ async function main() {
       viewedAt.setDate(viewedAt.getDate() - daysAgo);
       views.push({
         cardId: card.id,
-        referrer: ['twitter', 'linkedin', 'direct', 'qr', 'email', 'instagram', 'google'][Math.floor(Math.random() * 7)],
+        referrer: ['twitter', 'linkedin', 'direct', 'qr', 'email', 'instagram', 'google'][
+          Math.floor(Math.random() * 7)
+        ],
         viewedAt,
       });
     }
@@ -236,9 +325,32 @@ async function main() {
   if (restaurantCard) {
     await prisma.lead.createMany({
       data: [
-        { cardId: restaurantCard.id, name: 'Emily Watson', email: 'emily@example.com', phone: '+1 555 0101', message: 'Hi! We\'d love to book a private event for 25 people on March 15th. Is your private room available?', isRead: false },
-        { cardId: restaurantCard.id, name: 'David Park', email: 'david.park@company.com', message: 'Interested in your catering services for a corporate lunch (50 people). Can you send pricing?', isRead: true },
-        { cardId: restaurantCard.id, name: 'Sofia Martinez', email: 'sofia@gmail.com', phone: '+1 555 0202', message: 'Do you offer gluten-free pasta options? My daughter has celiac and we\'d love to dine with you.', isRead: false },
+        {
+          cardId: restaurantCard.id,
+          name: 'Emily Watson',
+          email: 'emily@example.com',
+          phone: '+1 555 0101',
+          message:
+            "Hi! We'd love to book a private event for 25 people on March 15th. Is your private room available?",
+          isRead: false,
+        },
+        {
+          cardId: restaurantCard.id,
+          name: 'David Park',
+          email: 'david.park@company.com',
+          message:
+            'Interested in your catering services for a corporate lunch (50 people). Can you send pricing?',
+          isRead: true,
+        },
+        {
+          cardId: restaurantCard.id,
+          name: 'Sofia Martinez',
+          email: 'sofia@gmail.com',
+          phone: '+1 555 0202',
+          message:
+            "Do you offer gluten-free pasta options? My daughter has celiac and we'd love to dine with you.",
+          isRead: false,
+        },
       ],
     });
   }
@@ -246,10 +358,40 @@ async function main() {
   if (agencyCard) {
     await prisma.lead.createMany({
       data: [
-        { cardId: agencyCard.id, name: 'James Thompson', email: 'james@startupxyz.com', phone: '+1 555 0303', message: 'We just raised our Series A and need a complete rebrand + new website. Budget around $15K. Can we chat?', isRead: false },
-        { cardId: agencyCard.id, name: 'Rachel Kim', email: 'rachel@boutique.co', message: 'Love your portfolio! We need social media management for our boutique. What\'s your availability?', isRead: true },
-        { cardId: agencyCard.id, name: 'Michael Brown', email: 'mbrown@realestate.com', phone: '+1 555 0404', message: 'Need a landing page for a new property development. Tight deadline - 2 weeks. Possible?', isRead: false },
-        { cardId: agencyCard.id, name: 'Lisa Chen', email: 'lisa@techfirm.io', message: 'Interested in your SEO services. Our organic traffic dropped 40% last quarter. Need help ASAP.', isRead: false },
+        {
+          cardId: agencyCard.id,
+          name: 'James Thompson',
+          email: 'james@startupxyz.com',
+          phone: '+1 555 0303',
+          message:
+            'We just raised our Series A and need a complete rebrand + new website. Budget around $15K. Can we chat?',
+          isRead: false,
+        },
+        {
+          cardId: agencyCard.id,
+          name: 'Rachel Kim',
+          email: 'rachel@boutique.co',
+          message:
+            "Love your portfolio! We need social media management for our boutique. What's your availability?",
+          isRead: true,
+        },
+        {
+          cardId: agencyCard.id,
+          name: 'Michael Brown',
+          email: 'mbrown@realestate.com',
+          phone: '+1 555 0404',
+          message:
+            'Need a landing page for a new property development. Tight deadline - 2 weeks. Possible?',
+          isRead: false,
+        },
+        {
+          cardId: agencyCard.id,
+          name: 'Lisa Chen',
+          email: 'lisa@techfirm.io',
+          message:
+            'Interested in your SEO services. Our organic traffic dropped 40% last quarter. Need help ASAP.',
+          isRead: false,
+        },
       ],
     });
   }

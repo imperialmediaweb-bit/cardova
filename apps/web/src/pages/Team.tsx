@@ -110,16 +110,24 @@ export default function Team() {
 
   return (
     <>
-      <Helmet><title>Team — Cardova</title></Helmet>
+      <Helmet>
+        <title>Team — Cardova</title>
+      </Helmet>
       <Navbar />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-6">
-          <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100">Team</h1>
-          <p className="text-sm text-zinc-500 mt-1">Bring your colleagues' cards together under one team</p>
+          <h1 className="font-board text-3xl font-bold uppercase tracking-[0.06em] text-zinc-100">
+            Team
+          </h1>
+          <p className="text-sm text-zinc-500 mt-1">
+            Bring your colleagues' cards together under one team
+          </p>
         </div>
 
         {isLoading ? (
-          <div className="flex justify-center py-16"><Spinner size="lg" /></div>
+          <div className="flex justify-center py-16">
+            <Spinner size="lg" />
+          </div>
         ) : team ? (
           <TeamView
             team={team}
@@ -130,10 +138,12 @@ export default function Team() {
             onInvite={() => inviteMutation.mutate(inviteEmail.trim())}
             inviting={inviteMutation.isPending}
             onRemove={(member) => {
-              if (window.confirm(`Remove ${member.name} from the team?`)) removeMutation.mutate(member.id);
+              if (window.confirm(`Remove ${member.name} from the team?`))
+                removeMutation.mutate(member.id);
             }}
             onDelete={() => {
-              if (window.confirm('Delete this team? Members keep their cards.')) deleteMutation.mutate();
+              if (window.confirm('Delete this team? Members keep their cards.'))
+                deleteMutation.mutate();
             }}
             deleting={deleteMutation.isPending}
             onLeave={() => {
@@ -159,7 +169,9 @@ export default function Team() {
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-zinc-100">Create a team</h2>
-                  <p className="text-xs text-zinc-500">Invite up to 5 people. Each member keeps their own account and cards.</p>
+                  <p className="text-xs text-zinc-500">
+                    Invite up to 5 people. Each member keeps their own account and cards.
+                  </p>
                 </div>
               </div>
 
@@ -180,15 +192,22 @@ export default function Team() {
                       onChange={(e) => setTeamName(e.target.value)}
                     />
                   </div>
-                  <Button type="submit" className="sm:self-end" isLoading={createMutation.isPending} disabled={!teamName.trim()}>
+                  <Button
+                    type="submit"
+                    className="sm:self-end"
+                    isLoading={createMutation.isPending}
+                    disabled={!teamName.trim()}
+                  >
                     Create team
                   </Button>
                 </form>
               ) : (
                 <p className="text-sm text-zinc-400">
                   Teams are part of Pro.{' '}
-                  <Link to="/billing" className="text-brass-400 hover:text-brass-300">Upgrade to create one</Link>.
-                  You can still join a team when someone invites you.
+                  <Link to="/billing" className="text-brass-400 hover:text-brass-300">
+                    Upgrade to create one
+                  </Link>
+                  . You can still join a team when someone invites you.
                 </p>
               )}
             </section>
@@ -246,7 +265,9 @@ function TeamView(props: TeamViewProps) {
       {isOwner && (
         <section className="p-6 bg-zinc-900/50 border border-zinc-800 rounded-xl">
           <h3 className="text-sm font-semibold text-zinc-200 mb-1">Invite a member</h3>
-          <p className="text-xs text-zinc-500 mb-4">They need a Cardova account and join once they accept from their Team page.</p>
+          <p className="text-xs text-zinc-500 mb-4">
+            They need a Cardova account and join once they accept from their Team page.
+          </p>
           <form
             className="flex flex-col sm:flex-row gap-3"
             onSubmit={(e) => {
@@ -264,12 +285,21 @@ function TeamView(props: TeamViewProps) {
                 disabled={seatsFull}
               />
             </div>
-            <Button type="submit" className="sm:self-end" isLoading={props.inviting} disabled={seatsFull || !props.inviteEmail.trim()}>
+            <Button
+              type="submit"
+              className="sm:self-end"
+              isLoading={props.inviting}
+              disabled={seatsFull || !props.inviteEmail.trim()}
+            >
               <UserPlus className="w-4 h-4 mr-2" />
               Invite
             </Button>
           </form>
-          {seatsFull && <p className="text-xs text-amber-400 mt-3">All seats are taken. Remove a member to invite someone new.</p>}
+          {seatsFull && (
+            <p className="text-xs text-amber-400 mt-3">
+              All seats are taken. Remove a member to invite someone new.
+            </p>
+          )}
         </section>
       )}
 
@@ -280,7 +310,11 @@ function TeamView(props: TeamViewProps) {
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-200 truncate">
                 {member.name}
-                {member.id === team.owner.id && <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-brass-500/10 text-brass-400">OWNER</span>}
+                {member.id === team.owner.id && (
+                  <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-brass-500/10 text-brass-400">
+                    OWNER
+                  </span>
+                )}
               </p>
               <p className="text-xs text-zinc-500 truncate">{member.email}</p>
               {member.cards.length > 0 && (
@@ -313,7 +347,10 @@ function TeamView(props: TeamViewProps) {
         ))}
         {isOwner &&
           pendingInvites.map((invite) => (
-            <div key={invite.id} className="px-6 py-4 flex items-center gap-3 text-sm text-zinc-500">
+            <div
+              key={invite.id}
+              className="px-6 py-4 flex items-center gap-3 text-sm text-zinc-500"
+            >
               <Clock className="w-4 h-4" />
               <span className="truncate">{invite.user.email}</span>
               <span className="text-xs">· invitation pending</span>
@@ -337,17 +374,25 @@ function InviteList(props: {
         Team invitations
       </h2>
       {props.invites.map((invite) => (
-        <div key={invite.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          key={invite.id}
+          className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
           <p className="text-sm text-zinc-300">
-            <span className="font-medium text-zinc-100">{invite.ownerName}</span> invited you to join{' '}
-            <span className="font-medium text-zinc-100">{invite.teamName}</span>
+            <span className="font-medium text-zinc-100">{invite.ownerName}</span> invited you to
+            join <span className="font-medium text-zinc-100">{invite.teamName}</span>
           </p>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => props.onAccept(invite.id)} disabled={props.busy}>
               <Check className="w-4 h-4 mr-1" />
               Accept
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => props.onDecline(invite.id)} disabled={props.busy}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => props.onDecline(invite.id)}
+              disabled={props.busy}
+            >
               Decline
             </Button>
           </div>

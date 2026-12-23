@@ -1,4 +1,12 @@
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 
 interface ViewsChartProps {
   data: Array<{ date: string; count: number }>;
@@ -23,12 +31,7 @@ export default function ViewsChart({ data }: ViewsChartProps) {
             tick={{ fill: '#71717a' }}
             interval="preserveStartEnd"
           />
-          <YAxis
-            stroke="#71717a"
-            fontSize={12}
-            tick={{ fill: '#71717a' }}
-            allowDecimals={false}
-          />
+          <YAxis stroke="#71717a" fontSize={12} tick={{ fill: '#71717a' }} allowDecimals={false} />
           <Tooltip
             contentStyle={{
               backgroundColor: '#18181b',

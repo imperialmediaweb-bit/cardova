@@ -33,7 +33,10 @@ function checkoutCompleted(userId: string, sessionId: string, plan: 'monthly' | 
 describe('Stripe webhook', () => {
   it('rejects events with a bad signature', async () => {
     const user = await createUser();
-    const res = await sendStripeEvent(checkoutCompleted(user.id, 'cs_forged', 'lifetime'), 'whsec_wrong');
+    const res = await sendStripeEvent(
+      checkoutCompleted(user.id, 'cs_forged', 'lifetime'),
+      'whsec_wrong',
+    );
     expect(res.status).toBe(400);
     const stored = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(stored.isPro).toBe(false);
@@ -54,8 +57,14 @@ describe('Stripe webhook', () => {
   it('removes Pro when a subscription ends, unless the user bought lifetime', async () => {
     const monthly = await createUser();
     const lifetime = await createUser();
-    await prisma.user.update({ where: { id: monthly.id }, data: { stripeCustomerId: 'cus_monthly' } });
-    await prisma.user.update({ where: { id: lifetime.id }, data: { stripeCustomerId: 'cus_lifetime' } });
+    await prisma.user.update({
+      where: { id: monthly.id },
+      data: { stripeCustomerId: 'cus_monthly' },
+    });
+    await prisma.user.update({
+      where: { id: lifetime.id },
+      data: { stripeCustomerId: 'cus_lifetime' },
+    });
     await sendStripeEvent(checkoutCompleted(monthly.id, 'cs_monthly', 'monthly')).expect(200);
     await sendStripeEvent(checkoutCompleted(lifetime.id, 'cs_lifetime', 'lifetime')).expect(200);
 
@@ -94,7 +103,11 @@ describe('outgoing webhook targets', () => {
     await request(app)
       .put(`/api/card/${card.id}`)
       .set(user.auth)
-      .send({ webhookUrl: 'https://93.184.216.34/hook', webhookEvents: ['card.updated', 'lead.created'], leadFormEnabled: true })
+      .send({
+        webhookUrl: 'https://93.184.216.34/hook',
+        webhookEvents: ['card.updated', 'lead.created'],
+        leadFormEnabled: true,
+      })
       .expect(200);
 
     await request(app).get(`/api/public/${card.username}`).expect(200);
@@ -104,9 +117,9 @@ describe('outgoing webhook targets', () => {
       .expect(200);
 
     await vi.waitFor(() => {
-      const events = fetchMock.mock.calls.map((call) => (call as unknown[])[1] as RequestInit).map(
-        (init) => (init.headers as Record<string, string>)['X-Cardova-Event'],
-      );
+      const events = fetchMock.mock.calls
+        .map((call) => (call as unknown[])[1] as RequestInit)
+        .map((init) => (init.headers as Record<string, string>)['X-Cardova-Event']);
       expect(events).toEqual(expect.arrayContaining(['card.updated', 'lead.created']));
       expect(events).not.toContain('view.created');
     });

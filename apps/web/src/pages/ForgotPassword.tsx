@@ -28,7 +28,9 @@ export default function ForgotPassword() {
 
   return (
     <>
-      <Helmet><title>Forgot Password — Cardova</title></Helmet>
+      <Helmet>
+        <title>Forgot Password — Cardova</title>
+      </Helmet>
       <Navbar />
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
         <div className="w-full max-w-md">
@@ -38,8 +40,13 @@ export default function ForgotPassword() {
                 <Mail className="w-8 h-8 text-brass-400" />
               </div>
               <h1 className="text-2xl font-bold text-zinc-100 mb-2">Check your email</h1>
-              <p className="text-zinc-400">If an account exists with that email, we sent a password reset link.</p>
-              <Link to="/login" className="inline-block mt-6 text-brass-400 hover:text-brass-300 font-medium text-sm">
+              <p className="text-zinc-400">
+                If an account exists with that email, we sent a password reset link.
+              </p>
+              <Link
+                to="/login"
+                className="inline-block mt-6 text-brass-400 hover:text-brass-300 font-medium text-sm"
+              >
                 Back to login
               </Link>
             </div>

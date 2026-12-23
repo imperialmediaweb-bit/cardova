@@ -1,4 +1,29 @@
-import { Twitter, Linkedin, Github, Instagram, Globe, Mail, Phone, MapPin, Clock, ExternalLink, Briefcase, Code, Palette, Camera, Wrench, Heart, BookOpen, ShoppingBag, Link, Calendar, FileText, Map, Star, Menu } from 'lucide-react';
+import {
+  Twitter,
+  Linkedin,
+  Github,
+  Instagram,
+  Globe,
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  ExternalLink,
+  Briefcase,
+  Code,
+  Palette,
+  Camera,
+  Wrench,
+  Heart,
+  BookOpen,
+  ShoppingBag,
+  Link,
+  Calendar,
+  FileText,
+  Map,
+  Star,
+  Menu,
+} from 'lucide-react';
 import type { ServiceItem, CustomLink, BusinessHour, GalleryItem } from '../../api/card';
 
 interface CardPreviewProps {
@@ -38,13 +63,26 @@ const socialIcons = [
 ] as const;
 
 const serviceIconMap: Record<string, React.ElementType> = {
-  briefcase: Briefcase, code: Code, palette: Palette, camera: Camera,
-  wrench: Wrench, heart: Heart, 'book-open': BookOpen, 'shopping-bag': ShoppingBag,
+  briefcase: Briefcase,
+  code: Code,
+  palette: Palette,
+  camera: Camera,
+  wrench: Wrench,
+  heart: Heart,
+  'book-open': BookOpen,
+  'shopping-bag': ShoppingBag,
 };
 
 const linkIconMap: Record<string, React.ElementType> = {
-  link: Link, calendar: Calendar, 'shopping-bag': ShoppingBag, camera: Camera,
-  'file-text': FileText, map: Map, star: Star, menu: Menu, 'external-link': ExternalLink,
+  link: Link,
+  calendar: Calendar,
+  'shopping-bag': ShoppingBag,
+  camera: Camera,
+  'file-text': FileText,
+  map: Map,
+  star: Star,
+  menu: Menu,
+  'external-link': ExternalLink,
 };
 
 export default function CardPreview({
@@ -71,9 +109,7 @@ export default function CardPreview({
       : `${apiUrl}${avatarUrl}`
     : null;
 
-  const activeSocials = socialIcons.filter(
-    (s) => socialLinks[s.key as keyof typeof socialLinks],
-  );
+  const activeSocials = socialIcons.filter((s) => socialLinks[s.key as keyof typeof socialLinks]);
 
   const getSocialUrl = (key: string, value: string) => {
     if (key === 'email') return `mailto:${value}`;
@@ -93,7 +129,21 @@ export default function CardPreview({
   const activeHours = businessHours.filter((h) => h.day);
   const activeGallery = gallery.filter((g) => g.url);
 
-  const themeStyles: Record<string, { card: string; name: string; subtitle: string; bio: string; iconBg: string; badge: string; sectionTitle: string; sectionBg: string; sectionBorder: string; linkBtn: string }> = {
+  const themeStyles: Record<
+    string,
+    {
+      card: string;
+      name: string;
+      subtitle: string;
+      bio: string;
+      iconBg: string;
+      badge: string;
+      sectionTitle: string;
+      sectionBg: string;
+      sectionBorder: string;
+      linkBtn: string;
+    }
+  > = {
     minimal: {
       card: 'bg-white text-zinc-900 shadow-xl',
       name: 'text-zinc-900',
@@ -209,9 +259,7 @@ export default function CardPreview({
           )}
 
           {/* Bio */}
-          {bio && (
-            <p className={`text-sm mt-4 leading-relaxed ${t.bio}`}>{bio}</p>
-          )}
+          {bio && <p className={`text-sm mt-4 leading-relaxed ${t.bio}`}>{bio}</p>}
 
           {/* Social Icons */}
           {activeSocials.length > 0 && (
@@ -258,14 +306,18 @@ export default function CardPreview({
                     const IconComp = serviceIconMap[service.icon || 'briefcase'] || Briefcase;
                     return (
                       <div key={service.id} className="flex items-start gap-2.5">
-                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${t.iconBg}`}>
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${t.iconBg}`}
+                        >
                           <IconComp className="w-3.5 h-3.5" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
                             <p className={`text-xs font-medium ${t.name}`}>{service.name}</p>
                             {service.price && (
-                              <span className={`text-xs flex-shrink-0 ${t.subtitle}`}>{service.price}</span>
+                              <span className={`text-xs flex-shrink-0 ${t.subtitle}`}>
+                                {service.price}
+                              </span>
                             )}
                           </div>
                           {service.description && (
@@ -322,7 +374,9 @@ export default function CardPreview({
             {/* Business Hours */}
             {activeHours.length > 0 && (
               <div className={`rounded-xl p-4 ${t.sectionBg} border ${t.sectionBorder}`}>
-                <h3 className={`text-sm font-semibold mb-3 flex items-center gap-1.5 ${t.sectionTitle}`}>
+                <h3
+                  className={`text-sm font-semibold mb-3 flex items-center gap-1.5 ${t.sectionTitle}`}
+                >
                   <Clock className="w-3.5 h-3.5" />
                   Hours
                 </h3>
@@ -342,11 +396,7 @@ export default function CardPreview({
         )}
 
         {/* Powered by Cardova */}
-        {!isPro && (
-          <p className={`mt-6 text-xs text-center ${t.badge}`}>
-            Powered by Cardova
-          </p>
-        )}
+        {!isPro && <p className={`mt-6 text-xs text-center ${t.badge}`}>Powered by Cardova</p>}
       </div>
     </div>
   );

@@ -19,11 +19,7 @@ declare global {
   }
 }
 
-export const authMiddleware = async (
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-) => {
+export const authMiddleware = async (req: Request, _res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith('Bearer ')) {
     throw new AppError('Authentication required', 401);

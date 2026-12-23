@@ -18,15 +18,11 @@ interface LLMOptions {
 }
 
 // Initialize clients (only if API key is provided)
-const openaiClient = env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: env.OPENAI_API_KEY })
-  : null;
+const openaiClient = env.OPENAI_API_KEY ? new OpenAI({ apiKey: env.OPENAI_API_KEY }) : null;
 const anthropicClient = env.ANTHROPIC_API_KEY
   ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
   : null;
-const geminiClient = env.GEMINI_API_KEY
-  ? new GoogleGenerativeAI(env.GEMINI_API_KEY)
-  : null;
+const geminiClient = env.GEMINI_API_KEY ? new GoogleGenerativeAI(env.GEMINI_API_KEY) : null;
 
 async function callOpenAI(options: LLMOptions): Promise<string> {
   if (!openaiClient) {
@@ -94,10 +90,7 @@ async function callGemini(options: LLMOptions): Promise<string> {
   return text;
 }
 
-export async function generateWithLLM(
-  provider: LLMProvider,
-  options: LLMOptions,
-): Promise<string> {
+export async function generateWithLLM(provider: LLMProvider, options: LLMOptions): Promise<string> {
   switch (provider) {
     case 'openai':
       return callOpenAI(options);

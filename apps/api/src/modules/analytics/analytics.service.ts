@@ -64,7 +64,10 @@ export class AnalyticsService {
       const key = dayKey(view.viewedAt);
       viewsByDayMap.set(key, (viewsByDayMap.get(key) || 0) + 1);
     });
-    const viewsByDay = Array.from(viewsByDayMap.entries()).map(([date, count]) => ({ date, count }));
+    const viewsByDay = Array.from(viewsByDayMap.entries()).map(([date, count]) => ({
+      date,
+      count,
+    }));
 
     // Top referrers
     const referrerMap = new Map<string, number>();
@@ -93,14 +96,25 @@ export class AnalyticsService {
     };
 
     // Link clicks, last 30 days, grouped by link type + target
-    const clickMap = new Map<string, { type: string; label: string; target: string; count: number }>();
+    const clickMap = new Map<
+      string,
+      { type: string; label: string; target: string; count: number }
+    >();
     clicks.forEach((c) => {
       const key = `${c.linkType}|${c.target}`;
       const existing = clickMap.get(key);
       if (existing) existing.count++;
-      else clickMap.set(key, { type: c.linkType, label: CLICK_LABELS[c.linkType] || c.linkType, target: c.target, count: 1 });
+      else
+        clickMap.set(key, {
+          type: c.linkType,
+          label: CLICK_LABELS[c.linkType] || c.linkType,
+          target: c.target,
+          count: 1,
+        });
     });
-    const linkClicks = Array.from(clickMap.values()).sort((a, b) => b.count - a.count).slice(0, 20);
+    const linkClicks = Array.from(clickMap.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 20);
 
     return {
       views: viewsByDay,

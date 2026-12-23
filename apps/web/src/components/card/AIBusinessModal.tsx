@@ -49,9 +49,12 @@ export default function AIBusinessModal({
     if (isOpen) {
       setBusinessName(defaultCompany);
       setLocation(defaultLocation);
-      aiApi.getProviders().then((res) => {
-        setAvailableProviders(res.data.data.providers);
-      }).catch(() => {});
+      aiApi
+        .getProviders()
+        .then((res) => {
+          setAvailableProviders(res.data.data.providers);
+        })
+        .catch(() => {});
     }
   }, [isOpen, defaultCompany, defaultLocation]);
 
@@ -138,7 +141,10 @@ export default function AIBusinessModal({
         {/* Mode selector */}
         <div className="flex gap-1 p-1 bg-zinc-800 rounded-lg">
           <button
-            onClick={() => { setMode('all'); setPreview(null); }}
+            onClick={() => {
+              setMode('all');
+              setPreview(null);
+            }}
             className={`flex items-center gap-1.5 flex-1 justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
               mode === 'all' ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:text-zinc-300'
             }`}
@@ -147,9 +153,14 @@ export default function AIBusinessModal({
             Full Business Setup
           </button>
           <button
-            onClick={() => { setMode('services'); setPreview(null); }}
+            onClick={() => {
+              setMode('services');
+              setPreview(null);
+            }}
             className={`flex items-center gap-1.5 flex-1 justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-              mode === 'services' ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:text-zinc-300'
+              mode === 'services'
+                ? 'bg-zinc-700 text-zinc-100'
+                : 'text-zinc-400 hover:text-zinc-300'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -204,7 +215,9 @@ export default function AIBusinessModal({
         )}
         {mode === 'services' && (
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-zinc-300">Description (optional)</label>
+            <label className="block text-sm font-medium text-zinc-300">
+              Description (optional)
+            </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -249,7 +262,9 @@ export default function AIBusinessModal({
 
             {preview.businessHours?.length > 0 && (
               <div>
-                <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">Business Hours</p>
+                <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">
+                  Business Hours
+                </p>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
                   {preview.businessHours.map((h: any) => (
                     <div key={h.day} className="flex justify-between text-zinc-400">
@@ -267,7 +282,9 @@ export default function AIBusinessModal({
                   Links ({preview.customLinks.length})
                 </p>
                 {preview.customLinks.map((l: any) => (
-                  <p key={l.id} className="text-sm text-zinc-300">{l.title}</p>
+                  <p key={l.id} className="text-sm text-zinc-300">
+                    {l.title}
+                  </p>
                 ))}
               </div>
             )}

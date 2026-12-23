@@ -69,14 +69,12 @@ export const cardApi = {
   createCard: (displayName?: string) =>
     client.post<{ success: boolean; data: CardData }>('/card', { displayName }),
 
-  getCard: (cardId: string) =>
-    client.get<{ success: boolean; data: CardData }>(`/card/${cardId}`),
+  getCard: (cardId: string) => client.get<{ success: boolean; data: CardData }>(`/card/${cardId}`),
 
   updateCard: (cardId: string, data: Partial<CardData>) =>
     client.put<{ success: boolean; data: CardData }>(`/card/${cardId}`, data),
 
-  deleteCard: (cardId: string) =>
-    client.delete<{ success: boolean }>(`/card/${cardId}`),
+  deleteCard: (cardId: string) => client.delete<{ success: boolean }>(`/card/${cardId}`),
 
   verifyDomain: (cardId: string) =>
     client.post<{
@@ -112,9 +110,7 @@ export const cardApi = {
     );
   },
 
-  getQRCode: (cardId: string) =>
-    client.get(`/card/${cardId}/qr`, { responseType: 'blob' }),
+  getQRCode: (cardId: string) => client.get(`/card/${cardId}/qr`, { responseType: 'blob' }),
 
-  getVCF: (cardId: string) =>
-    client.get(`/card/${cardId}/vcf`, { responseType: 'blob' }),
+  getVCF: (cardId: string) => client.get(`/card/${cardId}/vcf`, { responseType: 'blob' }),
 };

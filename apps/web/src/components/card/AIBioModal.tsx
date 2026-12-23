@@ -4,7 +4,12 @@ import Modal from '../ui/Modal';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import { aiApi, AIProvider } from '../../api/ai';
-import { bioTemplates, fillTemplate, getPlaceholderLabel, getPlaceholderExample } from '../../data/bioTemplates';
+import {
+  bioTemplates,
+  fillTemplate,
+  getPlaceholderLabel,
+  getPlaceholderExample,
+} from '../../data/bioTemplates';
 import toast from 'react-hot-toast';
 
 interface AIBioModalProps {
@@ -51,12 +56,15 @@ export default function AIBioModal({
   // Fetch available providers on mount
   useEffect(() => {
     if (isOpen) {
-      aiApi.getProviders().then((res) => {
-        setAvailableProviders(res.data.data.providers);
-      }).catch(() => {
-        // Fallback to openai only
-        setAvailableProviders(['openai']);
-      });
+      aiApi
+        .getProviders()
+        .then((res) => {
+          setAvailableProviders(res.data.data.providers);
+        })
+        .catch(() => {
+          // Fallback to openai only
+          setAvailableProviders(['openai']);
+        });
     }
   }, [isOpen]);
 
@@ -97,7 +105,10 @@ export default function AIBioModal({
   };
 
   const handleGenerate = async () => {
-    const keywords = keywordsInput.split(',').map((k) => k.trim()).filter(Boolean);
+    const keywords = keywordsInput
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean);
     if (!jobTitle || !company || keywords.length === 0) {
       toast.error('Please fill in all fields');
       return;
@@ -141,7 +152,9 @@ export default function AIBioModal({
           <button
             onClick={() => setTab('templates')}
             className={`flex items-center gap-1.5 flex-1 justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-              tab === 'templates' ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:text-zinc-300'
+              tab === 'templates'
+                ? 'bg-zinc-700 text-zinc-100'
+                : 'text-zinc-400 hover:text-zinc-300'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -171,7 +184,9 @@ export default function AIBioModal({
                   >
                     <span className="text-lg">{tmpl.emoji}</span>
                     <p className="text-sm font-medium text-zinc-200 mt-1">{tmpl.label}</p>
-                    <p className="text-xs text-zinc-500 mt-0.5 line-clamp-2">{tmpl.template.substring(0, 60)}...</p>
+                    <p className="text-xs text-zinc-500 mt-0.5 line-clamp-2">
+                      {tmpl.template.substring(0, 60)}...
+                    </p>
                   </button>
                 ))}
               </div>
@@ -190,7 +205,9 @@ export default function AIBioModal({
 
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-lg">{selectedTemplateData?.emoji}</span>
-                  <p className="text-sm font-semibold text-zinc-200">{selectedTemplateData?.label}</p>
+                  <p className="text-sm font-semibold text-zinc-200">
+                    {selectedTemplateData?.label}
+                  </p>
                 </div>
 
                 {selectedTemplateData?.placeholders.map((p) => (
@@ -281,7 +298,9 @@ export default function AIBioModal({
                         : 'border-zinc-700 hover:border-zinc-600'
                     }`}
                   >
-                    <p className={`text-xs font-medium ${tone === t.value ? 'text-brass-400' : 'text-zinc-300'}`}>
+                    <p
+                      className={`text-xs font-medium ${tone === t.value ? 'text-brass-400' : 'text-zinc-300'}`}
+                    >
                       {t.label}
                     </p>
                     <p className="text-[10px] text-zinc-500 mt-0.5">{t.desc}</p>
@@ -302,20 +321,12 @@ export default function AIBioModal({
                   <Button onClick={handleUseAI} className="flex-1">
                     Use this bio
                   </Button>
-                  <Button
-                    variant="secondary"
-                    onClick={handleGenerate}
-                    isLoading={loading}
-                  >
+                  <Button variant="secondary" onClick={handleGenerate} isLoading={loading}>
                     Regenerate
                   </Button>
                 </>
               ) : (
-                <Button
-                  onClick={handleGenerate}
-                  isLoading={loading}
-                  className="w-full"
-                >
+                <Button onClick={handleGenerate} isLoading={loading} className="w-full">
                   <Sparkles className="w-4 h-4 mr-2" />
                   Generate with {providerLabels[provider].name}
                 </Button>

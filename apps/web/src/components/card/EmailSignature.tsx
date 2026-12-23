@@ -16,7 +16,11 @@ export default function EmailSignature({ card }: EmailSignatureProps) {
     // src=email attributes visits from the signature in Analytics.
     const cardUrl = publicCardUrl(card.username, 'email');
     const apiUrl = import.meta.env.VITE_API_URL || '';
-    const avatarSrc = card.avatarUrl ? (card.avatarUrl.startsWith('http') ? card.avatarUrl : `${apiUrl}${card.avatarUrl}`) : '';
+    const avatarSrc = card.avatarUrl
+      ? card.avatarUrl.startsWith('http')
+        ? card.avatarUrl
+        : `${apiUrl}${card.avatarUrl}`
+      : '';
 
     return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#333;">
   <tr>
@@ -51,7 +55,9 @@ export default function EmailSignature({ card }: EmailSignatureProps) {
         {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
         {copied ? 'Copied!' : 'Copy HTML Signature'}
       </Button>
-      <p className="text-xs text-zinc-500">Paste this HTML into your email client's signature settings (Gmail, Outlook, etc.)</p>
+      <p className="text-xs text-zinc-500">
+        Paste this HTML into your email client's signature settings (Gmail, Outlook, etc.)
+      </p>
     </div>
   );
 }

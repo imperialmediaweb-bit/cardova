@@ -19,7 +19,10 @@ export const aiApi = {
     }>('/ai/generate-bio', data),
 
   improveBio: (data: { bio: string; provider?: AIProvider }) =>
-    client.post<{ success: boolean; data: { bio: string; provider: AIProvider } }>('/ai/improve-bio', data),
+    client.post<{ success: boolean; data: { bio: string; provider: AIProvider } }>(
+      '/ai/improve-bio',
+      data,
+    ),
 
   generateServices: (data: {
     businessName: string;
@@ -29,7 +32,10 @@ export const aiApi = {
   }) =>
     client.post<{
       success: boolean;
-      data: { services: Array<{ name: string; description: string; price: string }>; provider: AIProvider };
+      data: {
+        services: Array<{ name: string; description: string; price: string }>;
+        provider: AIProvider;
+      };
     }>('/ai/generate-services', data),
 
   generateBusinessContent: (data: {
@@ -52,5 +58,8 @@ export const aiApi = {
     }>('/ai/generate-business-content', data),
 
   importLinkedIn: (data: { linkedinUrl: string; provider?: AIProvider }) =>
-    client.post<{ success: boolean; data: { content: any; provider: AIProvider } }>('/ai/import-linkedin', data),
+    client.post<{ success: boolean; data: { content: any; provider: AIProvider } }>(
+      '/ai/import-linkedin',
+      data,
+    ),
 };

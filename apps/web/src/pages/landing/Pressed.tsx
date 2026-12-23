@@ -5,7 +5,9 @@ function tilt(seed: number): CSSProperties {
   const r = Math.sin(seed * 12.9898) * 43758.5453;
   const f = r - Math.floor(r);
   const g = (Math.sin(seed * 78.233) * 12345.678) % 1;
-  return { transform: `rotate(${(f * 3 - 1.5).toFixed(2)}deg) translateY(${(Math.abs(g) * 2 - 1).toFixed(1)}px)` };
+  return {
+    transform: `rotate(${(f * 3 - 1.5).toFixed(2)}deg) translateY(${(Math.abs(g) * 2 - 1).toFixed(1)}px)`,
+  };
 }
 
 interface PressedProps {

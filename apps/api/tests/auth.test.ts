@@ -63,21 +63,27 @@ describe('registration and email verification', () => {
 describe('login and refresh tokens', () => {
   it('rejects a wrong password', async () => {
     const user = await createUser();
-    const res = await request(app).post('/api/auth/login').send({ email: user.email, password: 'Wrong1234' });
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: 'Wrong1234' });
     expect(res.status).toBe(401);
   });
 
   it('handles parallel logins of the same account', async () => {
     const user = await createUser();
     const responses = await Promise.all(
-      [1, 2, 3].map(() => request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD })),
+      [1, 2, 3].map(() =>
+        request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD }),
+      ),
     );
     expect(responses.map((r) => r.status)).toEqual([200, 200, 200]);
   });
 
   it('stores refresh tokens hashed and rotates them on use', async () => {
     const user = await createUser();
-    const login = await request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD });
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: PASSWORD });
     const cookie = refreshCookie(login);
     const rawToken = decodeURIComponent(cookie.split('=')[1]);
 
@@ -94,7 +100,9 @@ describe('login and refresh tokens', () => {
 
   it('lets only one of two concurrent refreshes with the same token succeed', async () => {
     const user = await createUser();
-    const login = await request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD });
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: PASSWORD });
     const cookie = refreshCookie(login);
 
     const results = await Promise.all([
@@ -106,7 +114,9 @@ describe('login and refresh tokens', () => {
 
   it('invalidates the refresh token on logout', async () => {
     const user = await createUser();
-    const login = await request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD });
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: PASSWORD });
     const cookie = refreshCookie(login);
 
     await request(app).post('/api/auth/logout').set('Cookie', cookie).expect(200);
@@ -123,7 +133,9 @@ describe('login and refresh tokens', () => {
 describe('password reset', () => {
   it('resets the password with the emailed token and revokes every session', async () => {
     const user = await createUser();
-    const login = await request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD });
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: PASSWORD });
     const cookie = refreshCookie(login);
 
     await request(app).post('/api/auth/forgot-password').send({ email: user.email }).expect(200);
@@ -131,17 +143,30 @@ describe('password reset', () => {
     const stored = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(stored.resetToken).toBe(hashToken(token));
 
-    await request(app).post('/api/auth/reset-password').send({ token, password: 'Changed123' }).expect(200);
-    await request(app).post('/api/auth/reset-password').send({ token, password: 'Again1234' }).expect(400);
+    await request(app)
+      .post('/api/auth/reset-password')
+      .send({ token, password: 'Changed123' })
+      .expect(200);
+    await request(app)
+      .post('/api/auth/reset-password')
+      .send({ token, password: 'Again1234' })
+      .expect(400);
     await request(app).post('/api/auth/refresh').set('Cookie', cookie).expect(401);
-    await request(app).post('/api/auth/login').send({ email: user.email, password: 'Changed123' }).expect(200);
+    await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: 'Changed123' })
+      .expect(200);
   });
 
   it('answers the same way for unknown emails and never resets demo accounts', async () => {
     const before = sentTokens.reset.length;
-    const unknown = await request(app).post('/api/auth/forgot-password').send({ email: 'nobody@example.com' });
+    const unknown = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: 'nobody@example.com' });
     await createUser({ email: 'visitor@demo.cardova.app' });
-    const demo = await request(app).post('/api/auth/forgot-password').send({ email: 'visitor@demo.cardova.app' });
+    const demo = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: 'visitor@demo.cardova.app' });
 
     expect(unknown.status).toBe(200);
     expect(demo.body.message).toBe(unknown.body.message);

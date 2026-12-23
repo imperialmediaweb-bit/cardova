@@ -43,12 +43,18 @@ export default function Login() {
 
   return (
     <>
-      <Helmet><title>Log In — Cardova</title></Helmet>
+      <Helmet>
+        <title>Log In — Cardova</title>
+      </Helmet>
       <AuthShell
         title="Welcome back"
         lede="Log in to update your card, see who viewed it and answer your leads."
         aside={{ href: '/register', label: 'Sign up' }}
-        footer={<>Don't have an account? <Link to="/register">Sign up</Link></>}
+        footer={
+          <>
+            Don't have an account? <Link to="/register">Sign up</Link>
+          </>
+        }
       >
         <form onSubmit={handleSubmit}>
           <Field
@@ -86,12 +92,18 @@ export default function Login() {
               key={a.email}
               type="button"
               className={email === a.email ? 'on' : ''}
-              onClick={() => { setEmail(a.email); setPassword(a.password); }}
+              onClick={() => {
+                setEmail(a.email);
+                setPassword(a.password);
+              }}
               aria-label={`Fill in the ${a.name} demo account (${a.kind}, ${a.plan})`}
             >
               <span>{a.name}</span>
               <span className="lb-lead" aria-hidden="true" />
-              <span className="tier"><span className="kind">{a.kind} · </span>{a.plan}</span>
+              <span className="tier">
+                <span className="kind">{a.kind} · </span>
+                {a.plan}
+              </span>
               <span className="fill">{email === a.email ? 'Filled' : 'Fill in'}</span>
             </button>
           ))}
@@ -103,7 +115,25 @@ export default function Login() {
 
 // The three public demo accounts (created on startup). The admin account is never listed here.
 const DEMO_ACCOUNTS = [
-  { name: 'Sarah Chen', kind: 'Personal', plan: 'Free', email: 'sarah@demo.cardova.app', password: 'Demo123!' },
-  { name: 'Bella Cucina', kind: 'Restaurant', plan: 'Pro', email: 'bella@demo.cardova.app', password: 'Demo123!' },
-  { name: 'Luminous Digital', kind: 'Agency', plan: 'Pro', email: 'luminous@demo.cardova.app', password: 'Demo123!' },
+  {
+    name: 'Sarah Chen',
+    kind: 'Personal',
+    plan: 'Free',
+    email: 'sarah@demo.cardova.app',
+    password: 'Demo123!',
+  },
+  {
+    name: 'Bella Cucina',
+    kind: 'Restaurant',
+    plan: 'Pro',
+    email: 'bella@demo.cardova.app',
+    password: 'Demo123!',
+  },
+  {
+    name: 'Luminous Digital',
+    kind: 'Agency',
+    plan: 'Pro',
+    email: 'luminous@demo.cardova.app',
+    password: 'Demo123!',
+  },
 ];

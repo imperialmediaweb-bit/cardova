@@ -9,19 +9,65 @@ interface ThemePickerProps {
   onChange: (theme: ThemeId) => void;
 }
 
-const themes: { id: ThemeId; name: string; description: string; bg: string; text: string; pro?: boolean }[] = [
-  { id: 'minimal', name: 'Minimal', description: 'Clean and elegant', bg: 'bg-white', text: 'text-zinc-900' },
-  { id: 'bold', name: 'Bold', description: 'Dark and striking', bg: 'bg-zinc-900', text: 'text-white' },
-  { id: 'glass', name: 'Glass', description: 'Modern frosted', bg: 'bg-gradient-to-br from-brand-500/20 to-purple-500/20', text: 'text-white' },
-  { id: 'neon', name: 'Neon', description: 'Electric vibes', bg: 'bg-gradient-to-br from-green-400/30 to-cyan-400/30', text: 'text-white', pro: true },
-  { id: 'sunset', name: 'Sunset', description: 'Warm gradient', bg: 'bg-gradient-to-br from-orange-400/30 to-rose-400/30', text: 'text-white', pro: true },
-  { id: 'ocean', name: 'Ocean', description: 'Deep & calm', bg: 'bg-gradient-to-br from-blue-500/30 to-teal-400/30', text: 'text-white', pro: true },
+const themes: {
+  id: ThemeId;
+  name: string;
+  description: string;
+  bg: string;
+  text: string;
+  pro?: boolean;
+}[] = [
+  {
+    id: 'minimal',
+    name: 'Minimal',
+    description: 'Clean and elegant',
+    bg: 'bg-white',
+    text: 'text-zinc-900',
+  },
+  {
+    id: 'bold',
+    name: 'Bold',
+    description: 'Dark and striking',
+    bg: 'bg-zinc-900',
+    text: 'text-white',
+  },
+  {
+    id: 'glass',
+    name: 'Glass',
+    description: 'Modern frosted',
+    bg: 'bg-gradient-to-br from-brand-500/20 to-purple-500/20',
+    text: 'text-white',
+  },
+  {
+    id: 'neon',
+    name: 'Neon',
+    description: 'Electric vibes',
+    bg: 'bg-gradient-to-br from-green-400/30 to-cyan-400/30',
+    text: 'text-white',
+    pro: true,
+  },
+  {
+    id: 'sunset',
+    name: 'Sunset',
+    description: 'Warm gradient',
+    bg: 'bg-gradient-to-br from-orange-400/30 to-rose-400/30',
+    text: 'text-white',
+    pro: true,
+  },
+  {
+    id: 'ocean',
+    name: 'Ocean',
+    description: 'Deep & calm',
+    bg: 'bg-gradient-to-br from-blue-500/30 to-teal-400/30',
+    text: 'text-white',
+    pro: true,
+  },
 ];
 
 export default function ThemePicker({ value, onChange }: ThemePickerProps) {
   const { user } = useAuthStore();
 
-  const handleSelect = (theme: typeof themes[0]) => {
+  const handleSelect = (theme: (typeof themes)[0]) => {
     if (theme.pro && !user?.isPro) {
       toast('This theme requires Pro', { icon: '👑' });
       return;

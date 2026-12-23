@@ -33,7 +33,10 @@ test.afterAll(async () => {
 
 test('sign up asks the visitor to confirm their email', async () => {
   await page.goto('/');
-  await page.getByRole('link', { name: /get started|sign up|create/i }).first().click();
+  await page
+    .getByRole('link', { name: /get started|sign up|create/i })
+    .first()
+    .click();
   await expect(page).toHaveURL(/register/);
 
   await page.getByLabel('Full Name').fill(user.name);
@@ -74,13 +77,17 @@ test('profile details are edited and saved', async () => {
   await page.getByLabel('Title').fill('Quality Engineer');
   await page.getByLabel('Company').fill('Cardova QA Lab');
   await page.getByLabel('Location').fill('Cluj-Napoca, RO');
-  await page.getByPlaceholder('Tell people about yourself...').fill('I break things so customers never have to.');
+  await page
+    .getByPlaceholder('Tell people about yourself...')
+    .fill('I break things so customers never have to.');
 
   await page.getByRole('button', { name: /Social Links/ }).click();
   await page.getByPlaceholder('https://example.com').fill('https://quinn.example.com');
   await page.getByPlaceholder('name@example.com').fill(user.email);
   await page.getByPlaceholder('+1 234 567 8900').fill('+40 700 000 000');
-  await page.getByPlaceholder('https://linkedin.com/in/username').fill('https://linkedin.com/in/quinn');
+  await page
+    .getByPlaceholder('https://linkedin.com/in/username')
+    .fill('https://linkedin.com/in/quinn');
 
   await page.getByRole('button', { name: 'Save Card' }).click();
   await expectToast(page, 'Card saved!');
@@ -96,11 +103,14 @@ test('an avatar image is uploaded', async () => {
 });
 
 test('a non-image file is rejected as avatar', async () => {
-  await page.locator('input[type="file"]').first().setInputFiles({
-    name: 'notes.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('not an image'),
-  });
+  await page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({
+      name: 'notes.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('not an image'),
+    });
   await expectToast(page, 'Only image files are allowed');
 });
 
@@ -161,7 +171,9 @@ test('switching to a business card unlocks services, links, hours and gallery', 
 
   await page.getByRole('button', { name: 'Add Service' }).click();
   await page.getByLabel('Service Name').fill('Exploratory Testing');
-  await page.getByPlaceholder('Brief description of this service...').fill('Finding the bugs nobody wrote a test for.');
+  await page
+    .getByPlaceholder('Brief description of this service...')
+    .fill('Finding the bugs nobody wrote a test for.');
   await page.getByLabel('Price').fill('From $99');
 
   await page.getByRole('button', { name: 'Add Link' }).click();
@@ -216,7 +228,12 @@ test('AI generation reports a clear error when no AI provider is configured', as
   await dialog.getByLabel('Company').fill('Cardova QA Lab');
   await dialog.getByLabel('Keywords (comma-separated)').fill('testing, automation');
   await dialog.getByRole('button', { name: /^Generate with/ }).click();
-  await expect(page.getByRole('status').filter({ hasText: /not configured|failed/i }).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole('status')
+      .filter({ hasText: /not configured|failed/i })
+      .first(),
+  ).toBeVisible();
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
 });
@@ -231,8 +248,13 @@ test('a visitor sees the business card, clicks a link and sends a lead', async (
     'https://booking.example.com/quinn',
   );
 
-  const popupPromise = visitor.context().waitForEvent('page').catch(() => null);
-  await visitor.getByRole('link', { name: /Book a session/ }).click({ modifiers: ['ControlOrMeta'] });
+  const popupPromise = visitor
+    .context()
+    .waitForEvent('page')
+    .catch(() => null);
+  await visitor
+    .getByRole('link', { name: /Book a session/ })
+    .click({ modifiers: ['ControlOrMeta'] });
   (await popupPromise)?.close();
 
   await visitor.getByPlaceholder('Your name').fill('Morgan Buyer');
@@ -249,7 +271,10 @@ test('the lead arrives in the Leads inbox and can be handled', async () => {
   await expect(page.getByText('Morgan Buyer')).toBeVisible();
   await expect(page.getByText('Can you test our checkout next week?')).toBeVisible();
 
-  await page.getByTitle(/Mark as read/).first().click();
+  await page
+    .getByTitle(/Mark as read/)
+    .first()
+    .click();
   await expectToast(page, /marked|read/i).catch(() => undefined);
   await expect(page.getByTitle(/Mark as read/)).toHaveCount(0);
 });
@@ -351,7 +376,9 @@ test('as Pro the user creates a second card and uses a Pro theme', async () => {
 
   await page.getByRole('button', { name: /^Theme/ }).click();
   await page.getByRole('button', { name: /Neon/ }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'This theme requires Pro' })).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'This theme requires Pro' })).toHaveCount(
+    0,
+  );
   await page.getByRole('button', { name: /^Save/ }).first().click();
   await expectToast(page, /saved/i);
 });

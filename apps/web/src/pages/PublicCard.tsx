@@ -2,7 +2,34 @@ import { useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useQuery } from '@tanstack/react-query';
-import { Download, Share2, Twitter, Linkedin, Github, Instagram, Globe, Mail, Phone, MapPin, Clock, ExternalLink, Briefcase, Code, Palette, Camera, Wrench, Heart, BookOpen, ShoppingBag, Link as LinkIcon, Calendar, FileText, Map, Star, Menu } from 'lucide-react';
+import {
+  Download,
+  Share2,
+  Twitter,
+  Linkedin,
+  Github,
+  Instagram,
+  Globe,
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  ExternalLink,
+  Briefcase,
+  Code,
+  Palette,
+  Camera,
+  Wrench,
+  Heart,
+  BookOpen,
+  ShoppingBag,
+  Link as LinkIcon,
+  Calendar,
+  FileText,
+  Map,
+  Star,
+  Menu,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import Spinner from '../components/ui/Spinner';
 import Button from '../components/ui/Button';
@@ -24,13 +51,26 @@ const socialIcons = [
 ] as const;
 
 const serviceIconMap: Record<string, React.ElementType> = {
-  briefcase: Briefcase, code: Code, palette: Palette, camera: Camera,
-  wrench: Wrench, heart: Heart, 'book-open': BookOpen, 'shopping-bag': ShoppingBag,
+  briefcase: Briefcase,
+  code: Code,
+  palette: Palette,
+  camera: Camera,
+  wrench: Wrench,
+  heart: Heart,
+  'book-open': BookOpen,
+  'shopping-bag': ShoppingBag,
 };
 
 const linkIconMap: Record<string, React.ElementType> = {
-  link: LinkIcon, calendar: Calendar, 'shopping-bag': ShoppingBag, camera: Camera,
-  'file-text': FileText, map: Map, star: Star, menu: Menu, 'external-link': ExternalLink,
+  link: LinkIcon,
+  calendar: Calendar,
+  'shopping-bag': ShoppingBag,
+  camera: Camera,
+  'file-text': FileText,
+  map: Map,
+  star: Star,
+  menu: Menu,
+  'external-link': ExternalLink,
 };
 
 function getSocialUrl(key: string, value: string) {
@@ -60,10 +100,16 @@ export default function PublicCard({ domain }: PublicCardProps) {
   const [leadSending, setLeadSending] = useState(false);
   const [leadSent, setLeadSent] = useState(false);
 
-  const { data: card, isLoading, error } = useQuery({
+  const {
+    data: card,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: domain ? ['public-card-domain', domain] : ['public-card', params.username, src],
     queryFn: () =>
-      (domain ? publicApi.getCardByDomain(domain) : publicApi.getCard(params.username!, src)).then((res) => res.data.data),
+      (domain ? publicApi.getCardByDomain(domain) : publicApi.getCard(params.username!, src)).then(
+        (res) => res.data.data,
+      ),
     enabled: !!(domain || params.username),
     retry: false,
   });
@@ -79,11 +125,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
       if (!card) return;
       track('vcard');
 
-      const lines = [
-        'BEGIN:VCARD',
-        'VERSION:3.0',
-        `FN:${card.displayName}`,
-      ];
+      const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${card.displayName}`];
       if (card.title) lines.push(`TITLE:${card.title}`);
       if (card.company) lines.push(`ORG:${card.company}`);
       if (card.location) lines.push(`ADR;TYPE=WORK:;;${card.location};;;;`);
@@ -131,13 +173,19 @@ export default function PublicCard({ domain }: PublicCardProps) {
   if (error || !card) {
     return (
       <>
-        <Helmet><title>Card Not Found — Cardova</title></Helmet>
+        <Helmet>
+          <title>Card Not Found — Cardova</title>
+        </Helmet>
         <div className="min-h-screen flex items-center justify-center bg-zinc-950 px-4">
           <div className="text-center">
             <p className="text-6xl font-bold text-zinc-700 mb-4">404</p>
             <h1 className="text-xl font-bold text-zinc-100 mb-2">Card not found</h1>
-            <p className="text-zinc-400 mb-6">This card doesn't exist or hasn't been published yet.</p>
-            <Link to="/" className="btn-primary">Get your own card</Link>
+            <p className="text-zinc-400 mb-6">
+              This card doesn't exist or hasn't been published yet.
+            </p>
+            <Link to="/" className="btn-primary">
+              Get your own card
+            </Link>
           </div>
         </div>
       </>
@@ -160,7 +208,24 @@ export default function PublicCard({ domain }: PublicCardProps) {
   const businessHours = ((card.businessHours || []) as BusinessHour[]).filter((h) => h.day);
   const gallery = ((card.gallery || []) as GalleryItem[]).filter((g) => g.url);
 
-  const themeStyles: Record<string, { bg: string; card: string; name: string; subtitle: string; bio: string; iconBg: string; contactBtn: string; badge: string; actionBtn: string; sectionTitle: string; sectionBg: string; sectionBorder: string; linkBtn: string }> = {
+  const themeStyles: Record<
+    string,
+    {
+      bg: string;
+      card: string;
+      name: string;
+      subtitle: string;
+      bio: string;
+      iconBg: string;
+      contactBtn: string;
+      badge: string;
+      actionBtn: string;
+      sectionTitle: string;
+      sectionBg: string;
+      sectionBorder: string;
+      linkBtn: string;
+    }
+  > = {
     minimal: {
       bg: 'bg-zinc-50 min-h-screen',
       card: 'bg-white shadow-2xl shadow-zinc-200/50',
@@ -260,13 +325,25 @@ export default function PublicCard({ domain }: PublicCardProps) {
       <Helmet>
         <title>{card.displayName} — Cardova</title>
         <meta property="og:title" content={card.displayName} />
-        <meta property="og:description" content={card.bio || `${card.title || ''} ${card.company ? `at ${card.company}` : ''}`.trim() || 'Digital business card on Cardova'} />
+        <meta
+          property="og:description"
+          content={
+            card.bio ||
+            `${card.title || ''} ${card.company ? `at ${card.company}` : ''}`.trim() ||
+            'Digital business card on Cardova'
+          }
+        />
         {imgSrc && <meta property="og:image" content={imgSrc} />}
         <meta property="og:url" content={publicCardUrl(card.username)} />
         <meta property="og:type" content="profile" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={card.displayName} />
-        <meta name="twitter:description" content={card.bio || `${card.title || ''} ${card.company ? `at ${card.company}` : ''}`.trim()} />
+        <meta
+          name="twitter:description"
+          content={
+            card.bio || `${card.title || ''} ${card.company ? `at ${card.company}` : ''}`.trim()
+          }
+        />
         {imgSrc && <meta name="twitter:image" content={imgSrc} />}
       </Helmet>
 
@@ -306,9 +383,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
               )}
 
               {/* Bio */}
-              {card.bio && (
-                <p className={`text-sm mt-5 leading-relaxed ${t.bio}`}>{card.bio}</p>
-              )}
+              {card.bio && <p className={`text-sm mt-5 leading-relaxed ${t.bio}`}>{card.bio}</p>}
 
               {/* Social Icons */}
               {activeSocials.length > 0 && (
@@ -335,11 +410,19 @@ export default function PublicCard({ domain }: PublicCardProps) {
               {/* Contact Button */}
               {(card.socialLinks?.email || card.socialLinks?.phone) && (
                 <a
-                  href={card.socialLinks.phone ? `tel:${card.socialLinks.phone}` : `mailto:${card.socialLinks.email}`}
+                  href={
+                    card.socialLinks.phone
+                      ? `tel:${card.socialLinks.phone}`
+                      : `mailto:${card.socialLinks.email}`
+                  }
                   onClick={() => track('contact', card.socialLinks.phone ? 'phone' : 'email')}
                   className={`mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-colors ${t.contactBtn}`}
                 >
-                  {card.socialLinks.phone ? <Phone className="w-4 h-4" /> : <Mail className="w-4 h-4" />}
+                  {card.socialLinks.phone ? (
+                    <Phone className="w-4 h-4" />
+                  ) : (
+                    <Mail className="w-4 h-4" />
+                  )}
                   {card.socialLinks.phone ? 'Call Me' : 'Contact Me'}
                 </a>
               )}
@@ -367,18 +450,26 @@ export default function PublicCard({ domain }: PublicCardProps) {
                         const IconComp = serviceIconMap[service.icon || 'briefcase'] || Briefcase;
                         return (
                           <div key={service.id} className="flex items-start gap-3">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${t.iconBg}`}>
+                            <div
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${t.iconBg}`}
+                            >
                               <IconComp className="w-4 h-4" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <p className={`text-sm font-medium ${t.name}`}>{service.name}</p>
                                 {service.price && (
-                                  <span className={`text-xs font-medium flex-shrink-0 ${t.subtitle}`}>{service.price}</span>
+                                  <span
+                                    className={`text-xs font-medium flex-shrink-0 ${t.subtitle}`}
+                                  >
+                                    {service.price}
+                                  </span>
                                 )}
                               </div>
                               {service.description && (
-                                <p className={`text-xs mt-0.5 leading-relaxed ${t.bio}`}>{service.description}</p>
+                                <p className={`text-xs mt-0.5 leading-relaxed ${t.bio}`}>
+                                  {service.description}
+                                </p>
                               )}
                             </div>
                           </div>
@@ -417,7 +508,10 @@ export default function PublicCard({ domain }: PublicCardProps) {
                     <h3 className={`text-sm font-semibold mb-3 ${t.sectionTitle}`}>Gallery</h3>
                     <div className="grid grid-cols-3 gap-2">
                       {gallery.map((item) => (
-                        <div key={item.id} className="aspect-square rounded-lg overflow-hidden group relative">
+                        <div
+                          key={item.id}
+                          className="aspect-square rounded-lg overflow-hidden group relative"
+                        >
                           <img
                             src={getImageUrl(item.url)}
                             alt={item.caption || ''}
@@ -437,7 +531,9 @@ export default function PublicCard({ domain }: PublicCardProps) {
                 {/* Business Hours */}
                 {businessHours.length > 0 && (
                   <div className={`rounded-xl p-5 ${t.sectionBg} border ${t.sectionBorder}`}>
-                    <h3 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${t.sectionTitle}`}>
+                    <h3
+                      className={`text-sm font-semibold mb-3 flex items-center gap-2 ${t.sectionTitle}`}
+                    >
                       <Clock className="w-4 h-4" />
                       Business Hours
                     </h3>
@@ -458,11 +554,17 @@ export default function PublicCard({ domain }: PublicCardProps) {
 
             {/* Action Buttons */}
             <div className="flex gap-2 mt-6 justify-center">
-              <button onClick={handleDownloadVCF} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${t.actionBtn}`}>
+              <button
+                onClick={handleDownloadVCF}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${t.actionBtn}`}
+              >
                 <Download className="w-4 h-4" />
                 Save Contact
               </button>
-              <button onClick={handleShare} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${t.actionBtn}`}>
+              <button
+                onClick={handleShare}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${t.actionBtn}`}
+              >
                 <Share2 className="w-4 h-4" />
                 Share
               </button>
@@ -472,22 +574,75 @@ export default function PublicCard({ domain }: PublicCardProps) {
             {card.leadFormEnabled && !leadSent && (
               <div className={`mt-6 rounded-xl p-5 ${t.sectionBg} border ${t.sectionBorder}`}>
                 <h3 className={`text-sm font-semibold mb-3 ${t.sectionTitle}`}>Get in Touch</h3>
-                <form onSubmit={async (e) => { e.preventDefault(); setLeadSending(true); try { await leadsApi.submitLead(username!, leadForm); setLeadSent(true); toast.success('Message sent!'); } catch { toast.error('Failed to send. Try again.'); } finally { setLeadSending(false); } }} className="space-y-2">
-                  <input value={leadForm.name} onChange={(e) => setLeadForm({...leadForm, name: e.target.value})} placeholder="Your name" aria-label="Your name" required className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30" />
-                  <input value={leadForm.email} onChange={(e) => setLeadForm({...leadForm, email: e.target.value})} type="email" placeholder="Your email" aria-label="Your email" required className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30" />
-                  <input value={leadForm.phone || ''} onChange={(e) => setLeadForm({...leadForm, phone: e.target.value})} type="tel" placeholder="Phone (optional)" aria-label="Phone (optional)" className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30" />
-                  <textarea value={leadForm.message} onChange={(e) => setLeadForm({...leadForm, message: e.target.value})} placeholder="Message (optional)" aria-label="Message (optional)" rows={2} className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30 resize-none" />
-                  <button type="submit" disabled={leadSending} className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors ${t.contactBtn} disabled:opacity-50`}>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setLeadSending(true);
+                    try {
+                      await leadsApi.submitLead(username!, leadForm);
+                      setLeadSent(true);
+                      toast.success('Message sent!');
+                    } catch {
+                      toast.error('Failed to send. Try again.');
+                    } finally {
+                      setLeadSending(false);
+                    }
+                  }}
+                  className="space-y-2"
+                >
+                  <input
+                    value={leadForm.name}
+                    onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
+                    placeholder="Your name"
+                    aria-label="Your name"
+                    required
+                    className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30"
+                  />
+                  <input
+                    value={leadForm.email}
+                    onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                    type="email"
+                    placeholder="Your email"
+                    aria-label="Your email"
+                    required
+                    className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30"
+                  />
+                  <input
+                    value={leadForm.phone || ''}
+                    onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
+                    type="tel"
+                    placeholder="Phone (optional)"
+                    aria-label="Phone (optional)"
+                    className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30"
+                  />
+                  <textarea
+                    value={leadForm.message}
+                    onChange={(e) => setLeadForm({ ...leadForm, message: e.target.value })}
+                    placeholder="Message (optional)"
+                    aria-label="Message (optional)"
+                    rows={2}
+                    className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30 resize-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={leadSending}
+                    className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors ${t.contactBtn} disabled:opacity-50`}
+                  >
                     {leadSending ? 'Sending...' : 'Send Message'}
                   </button>
                 </form>
               </div>
             )}
             {card.leadFormEnabled && leadSent && (
-              <div className={`mt-6 rounded-xl p-5 text-center ${t.sectionBg} border ${t.sectionBorder}`}>
+              <div
+                className={`mt-6 rounded-xl p-5 text-center ${t.sectionBg} border ${t.sectionBorder}`}
+              >
                 <p className={`text-sm ${t.sectionTitle}`}>Thanks! Message sent successfully.</p>
                 <button
-                  onClick={() => { setLeadSent(false); setLeadForm({ name: '', email: '', phone: '', message: '' }); }}
+                  onClick={() => {
+                    setLeadSent(false);
+                    setLeadForm({ name: '', email: '', phone: '', message: '' });
+                  }}
                   className={`mt-3 text-xs underline ${t.sectionTitle}`}
                 >
                   Send another message

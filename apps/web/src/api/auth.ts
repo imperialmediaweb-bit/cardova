@@ -4,8 +4,7 @@ export const authApi = {
   register: (data: { email: string; password: string; name: string }) =>
     client.post('/auth/register', data),
 
-  login: (data: { email: string; password: string }) =>
-    client.post('/auth/login', data),
+  login: (data: { email: string; password: string }) => client.post('/auth/login', data),
 
   logout: () => client.post('/auth/logout'),
 
@@ -13,15 +12,12 @@ export const authApi = {
 
   getMe: () => client.get('/auth/me'),
 
-  verifyEmail: (token: string) =>
-    client.post(`/auth/verify-email?token=${token}`),
+  verifyEmail: (token: string) => client.post(`/auth/verify-email?token=${token}`),
 
-  forgotPassword: (email: string) =>
-    client.post('/auth/forgot-password', { email }),
+  forgotPassword: (email: string) => client.post('/auth/forgot-password', { email }),
 
   resetPassword: (token: string, password: string) =>
     client.post('/auth/reset-password', { token, password }),
 
-  resendVerification: (email: string) =>
-    client.post('/auth/resend-verification', { email }),
+  resendVerification: (email: string) => client.post('/auth/resend-verification', { email }),
 };

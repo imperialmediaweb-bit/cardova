@@ -2,7 +2,27 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, BarChart3, Crown, ExternalLink, Copy, Check, Eye, TrendingUp, Globe, Share2, QrCode, Download, Sparkles, ArrowRight, X, Plus, Trash2, CreditCard, MousePointerClick } from 'lucide-react';
+import {
+  LayoutDashboard,
+  BarChart3,
+  Crown,
+  ExternalLink,
+  Copy,
+  Check,
+  Eye,
+  TrendingUp,
+  Globe,
+  Share2,
+  QrCode,
+  Download,
+  Sparkles,
+  ArrowRight,
+  X,
+  Plus,
+  Trash2,
+  CreditCard,
+  MousePointerClick,
+} from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import CardEditor from '../components/card/CardEditor';
 import CardPreview from '../components/card/CardPreview';
@@ -29,7 +49,11 @@ export default function Dashboard() {
   const [creatingCard, setCreatingCard] = useState(false);
   const [deletingCardId, setDeletingCardId] = useState<string | null>(null);
 
-  const { data: cards, isLoading: cardsLoading, error: cardsError } = useQuery({
+  const {
+    data: cards,
+    isLoading: cardsLoading,
+    error: cardsError,
+  } = useQuery({
     queryKey: ['cards'],
     queryFn: () => cardApi.listCards().then((res) => res.data.data),
   });
@@ -133,7 +157,9 @@ export default function Dashboard() {
     if (navigator.share) {
       try {
         await navigator.share({ title: cardForm?.displayName, url });
-      } catch { /* cancelled */ }
+      } catch {
+        /* cancelled */
+      }
     } else {
       copyLink();
     }
@@ -210,7 +236,9 @@ export default function Dashboard() {
   if (cards && cardCount === 0) {
     return (
       <>
-        <Helmet><title>Dashboard — Cardova</title></Helmet>
+        <Helmet>
+          <title>Dashboard — Cardova</title>
+        </Helmet>
         <Navbar />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-12 text-center">
@@ -231,7 +259,9 @@ export default function Dashboard() {
 
   return (
     <>
-      <Helmet><title>Dashboard — Cardova</title></Helmet>
+      <Helmet>
+        <title>Dashboard — Cardova</title>
+      </Helmet>
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
@@ -273,7 +303,9 @@ export default function Dashboard() {
                         className="p-1 rounded-lg text-zinc-600 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Delete card"
                       >
-                        <Trash2 className={`w-3.5 h-3.5 ${deletingCardId === card.id ? 'animate-pulse' : ''}`} />
+                        <Trash2
+                          className={`w-3.5 h-3.5 ${deletingCardId === card.id ? 'animate-pulse' : ''}`}
+                        />
                       </button>
                     )}
                   </div>
@@ -334,14 +366,20 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2 mt-1">
                   <div className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg">
                     <span className="text-xs text-zinc-500">{PUBLIC_HOST}/</span>
-                    <span className="text-xs text-zinc-200 font-medium">{displayCard.username}</span>
+                    <span className="text-xs text-zinc-200 font-medium">
+                      {displayCard.username}
+                    </span>
                   </div>
                   <button
                     onClick={copyLink}
                     className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
                     title="Copy link"
                   >
-                    {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+                    {copied ? (
+                      <Check className="w-4 h-4 text-green-400" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
                   </button>
                   <a
                     href={`/${displayCard.username}`}
@@ -438,20 +476,24 @@ export default function Dashboard() {
         )}
 
         {/* Welcome / Onboarding Banner */}
-        {showWelcome && displayCard && !displayCard.bio && Object.keys(displayCard.socialLinks || {}).length === 0 && (
-          <div className="flex items-start gap-3 mb-6 p-4 bg-gradient-to-br from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl">
-            <p className="flex-1 text-sm text-brass-200">
-              👋 Welcome! Get started: add your bio, pick a theme, add social links, then share your card.
-            </p>
-            <button
-              onClick={() => setShowWelcome(false)}
-              className="p-1 rounded-lg text-brass-300/70 hover:text-brass-200 hover:bg-brass-500/10 transition-colors flex-shrink-0"
-              title="Dismiss"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+        {showWelcome &&
+          displayCard &&
+          !displayCard.bio &&
+          Object.keys(displayCard.socialLinks || {}).length === 0 && (
+            <div className="flex items-start gap-3 mb-6 p-4 bg-gradient-to-br from-brass-500/10 to-brass-500/[0.03] border border-brass-500/30 rounded-xl">
+              <p className="flex-1 text-sm text-brass-200">
+                👋 Welcome! Get started: add your bio, pick a theme, add social links, then share
+                your card.
+              </p>
+              <button
+                onClick={() => setShowWelcome(false)}
+                className="p-1 rounded-lg text-brass-300/70 hover:text-brass-200 hover:bg-brass-500/10 transition-colors flex-shrink-0"
+                title="Dismiss"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
         {/* Tabs */}
         <div className="flex gap-1 p-1 bg-zinc-900 rounded-xl w-fit mb-6 border border-zinc-800">
@@ -547,16 +589,24 @@ export default function Dashboard() {
                       <QrCode className="w-4 h-4 text-brass-400" />
                       <span className="text-xs text-zinc-500">QR Scans — 30 Days</span>
                     </div>
-                    <p className="text-xl font-bold text-zinc-100">{analyticsData.qrScans?.last30 ?? 0}</p>
-                    <p className="text-[11px] text-zinc-600 mt-0.5">{analyticsData.qrScans?.total ?? 0} all time</p>
+                    <p className="text-xl font-bold text-zinc-100">
+                      {analyticsData.qrScans?.last30 ?? 0}
+                    </p>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">
+                      {analyticsData.qrScans?.total ?? 0} all time
+                    </p>
                   </div>
                   <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl">
                     <div className="flex items-center gap-2 mb-1">
                       <MousePointerClick className="w-4 h-4 text-green-400" />
                       <span className="text-xs text-zinc-500">Link Clicks — 30 Days</span>
                     </div>
-                    <p className="text-xl font-bold text-zinc-100">{analyticsData.clicks?.last30 ?? 0}</p>
-                    <p className="text-[11px] text-zinc-600 mt-0.5">{analyticsData.clicks?.total ?? 0} all time</p>
+                    <p className="text-xl font-bold text-zinc-100">
+                      {analyticsData.clicks?.last30 ?? 0}
+                    </p>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">
+                      {analyticsData.clicks?.total ?? 0} all time
+                    </p>
                   </div>
                   <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl">
                     <div className="flex items-center gap-2 mb-1">
@@ -564,14 +614,20 @@ export default function Dashboard() {
                       <span className="text-xs text-zinc-500">Click-through Rate</span>
                     </div>
                     <p className="text-xl font-bold text-zinc-100">
-                      {viewsLast30 > 0 ? `${Math.round(((analyticsData.clicks?.last30 ?? 0) / viewsLast30) * 100)}%` : '—'}
+                      {viewsLast30 > 0
+                        ? `${Math.round(((analyticsData.clicks?.last30 ?? 0) / viewsLast30) * 100)}%`
+                        : '—'}
                     </p>
-                    <p className="text-[11px] text-zinc-600 mt-0.5">clicks per view, last 30 days</p>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">
+                      clicks per view, last 30 days
+                    </p>
                   </div>
                 </div>
 
                 <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-5 lg:p-6">
-                  <h3 className="text-base font-semibold text-zinc-100 mb-4">Views — Last 30 Days</h3>
+                  <h3 className="text-base font-semibold text-zinc-100 mb-4">
+                    Views — Last 30 Days
+                  </h3>
                   <ViewsChart data={analyticsData.views} />
                 </div>
 
@@ -579,22 +635,36 @@ export default function Dashboard() {
                   {/* Traffic sources */}
                   <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-5 lg:p-6">
                     <h3 className="text-base font-semibold text-zinc-100 mb-1">Traffic Sources</h3>
-                    <p className="text-xs text-zinc-500 mb-4">How visitors reached this card in the last 30 days — QR codes, NFC tags and email signatures are tagged automatically</p>
+                    <p className="text-xs text-zinc-500 mb-4">
+                      How visitors reached this card in the last 30 days — QR codes, NFC tags and
+                      email signatures are tagged automatically
+                    </p>
                     {analyticsData.sources?.length ? (
                       <div className="space-y-1">
                         {analyticsData.sources.map((s) => {
-                          const pct = viewsLast30 > 0 ? Math.round((s.count / viewsLast30) * 100) : 0;
+                          const pct =
+                            viewsLast30 > 0 ? Math.round((s.count / viewsLast30) * 100) : 0;
                           return (
-                            <div key={s.source} className="py-2.5 px-3 rounded-lg hover:bg-zinc-800/50 transition-colors">
+                            <div
+                              key={s.source}
+                              className="py-2.5 px-3 rounded-lg hover:bg-zinc-800/50 transition-colors"
+                            >
                               <div className="flex items-center justify-between mb-1.5">
                                 <span className="text-sm text-zinc-300 flex items-center gap-2">
-                                  {s.source === 'qr' && <QrCode className="w-3.5 h-3.5 text-brass-400" />}
+                                  {s.source === 'qr' && (
+                                    <QrCode className="w-3.5 h-3.5 text-brass-400" />
+                                  )}
                                   {s.label}
                                 </span>
-                                <span className="text-sm font-medium text-zinc-400">{s.count} <span className="text-zinc-600">({pct}%)</span></span>
+                                <span className="text-sm font-medium text-zinc-400">
+                                  {s.count} <span className="text-zinc-600">({pct}%)</span>
+                                </span>
                               </div>
                               <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-                                <div className="h-full bg-brass-500/70 rounded-full" style={{ width: `${pct}%` }} />
+                                <div
+                                  className="h-full bg-brass-500/70 rounded-full"
+                                  style={{ width: `${pct}%` }}
+                                />
                               </div>
                             </div>
                           );
@@ -608,7 +678,9 @@ export default function Dashboard() {
                   {/* Link clicks */}
                   <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-5 lg:p-6">
                     <h3 className="text-base font-semibold text-zinc-100 mb-1">Link Clicks</h3>
-                    <p className="text-xs text-zinc-500 mb-4">What visitors tapped on your card in the last 30 days</p>
+                    <p className="text-xs text-zinc-500 mb-4">
+                      What visitors tapped on your card in the last 30 days
+                    </p>
                     {analyticsData.clicks?.items?.length ? (
                       <div className="space-y-1">
                         {analyticsData.clicks.items.map((c, i) => (
@@ -617,18 +689,27 @@ export default function Dashboard() {
                             className="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-zinc-800/50 transition-colors"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="text-xs text-zinc-600 w-5 flex-shrink-0">{i + 1}.</span>
+                              <span className="text-xs text-zinc-600 w-5 flex-shrink-0">
+                                {i + 1}.
+                              </span>
                               <div className="min-w-0">
                                 <p className="text-sm text-zinc-300 truncate">{c.label}</p>
-                                {c.target && <p className="text-[11px] text-zinc-600 truncate">{c.target}</p>}
+                                {c.target && (
+                                  <p className="text-[11px] text-zinc-600 truncate">{c.target}</p>
+                                )}
                               </div>
                             </div>
-                            <span className="text-sm font-medium text-zinc-400 flex-shrink-0 ml-3">{c.count}</span>
+                            <span className="text-sm font-medium text-zinc-400 flex-shrink-0 ml-3">
+                              {c.count}
+                            </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-zinc-600 py-4">No clicks yet. Clicks on social icons, custom links, Call/Email and Save Contact are counted here.</p>
+                      <p className="text-sm text-zinc-600 py-4">
+                        No clicks yet. Clicks on social icons, custom links, Call/Email and Save
+                        Contact are counted here.
+                      </p>
                     )}
                   </div>
                 </div>
@@ -643,7 +724,9 @@ export default function Dashboard() {
                         >
                           <div className="flex items-center gap-3">
                             <span className="text-xs text-zinc-600 w-5">{i + 1}.</span>
-                            <span className="text-sm text-zinc-300">{ref.referrer || 'Direct'}</span>
+                            <span className="text-sm text-zinc-300">
+                              {ref.referrer || 'Direct'}
+                            </span>
                           </div>
                           <span className="text-sm font-medium text-zinc-400">{ref.count}</span>
                         </div>

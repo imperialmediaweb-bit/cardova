@@ -10,8 +10,17 @@ const VIEW_SOURCES = ['direct', 'qr', 'nfc', 'email', 'domain'] as const;
 type ViewSource = (typeof VIEW_SOURCES)[number];
 
 export const CLICK_TYPES = [
-  'twitter', 'linkedin', 'github', 'instagram', 'website', 'email', 'phone',
-  'custom_link', 'contact', 'vcard', 'share',
+  'twitter',
+  'linkedin',
+  'github',
+  'instagram',
+  'website',
+  'email',
+  'phone',
+  'custom_link',
+  'contact',
+  'vcard',
+  'share',
 ] as const;
 
 const clickSchema = z.object({
@@ -59,7 +68,8 @@ function referrerDomain(req: Request): string {
 function recordView(req: Request, card: Card, forcedSource?: ViewSource) {
   const raw = typeof req.query.src === 'string' ? req.query.src.toLowerCase() : '';
   const source: ViewSource =
-    forcedSource ?? ((VIEW_SOURCES as readonly string[]).includes(raw) ? (raw as ViewSource) : 'direct');
+    forcedSource ??
+    ((VIEW_SOURCES as readonly string[]).includes(raw) ? (raw as ViewSource) : 'direct');
 
   // Fire and forget — never slow down or fail the public page for analytics.
   const referrer = referrerDomain(req);
@@ -91,7 +101,10 @@ export class PublicController {
 
   /** Resolves a card by its verified custom domain (used when the app is opened on that host). */
   static async getCardByDomain(req: Request, res: Response) {
-    const host = String(req.params.host || '').toLowerCase().replace(/^www\./, '').split(':')[0];
+    const host = String(req.params.host || '')
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .split(':')[0];
     if (!host) throw new AppError('Card not found', 404);
 
     const card = await prisma.card.findFirst({
@@ -116,7 +129,10 @@ export class PublicController {
     const parsed = clickSchema.safeParse(req.body);
     if (!parsed.success) throw new AppError('Invalid click payload', 400);
 
-    const card = await prisma.card.findUnique({ where: { username }, select: { id: true, isPublished: true } });
+    const card = await prisma.card.findUnique({
+      where: { username },
+      select: { id: true, isPublished: true },
+    });
     if (!card || !card.isPublished) throw new AppError('Card not found', 404);
 
     const data: Prisma.CardClickUncheckedCreateInput = {

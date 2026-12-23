@@ -153,7 +153,10 @@ export class CardService {
     if (data.customDomain !== undefined) {
       customDomain = data.customDomain ? normalizeDomain(data.customDomain) : null;
       if (customDomain && !isValidDomain(customDomain)) {
-        throw new AppError('That does not look like a valid domain name (e.g. cards.yourbusiness.com)', 400);
+        throw new AppError(
+          'That does not look like a valid domain name (e.g. cards.yourbusiness.com)',
+          400,
+        );
       }
     }
     const domainChanged = customDomain !== undefined && customDomain !== card.customDomain;
