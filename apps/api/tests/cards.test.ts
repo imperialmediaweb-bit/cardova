@@ -20,6 +20,19 @@ describe('default card', () => {
   });
 });
 
+describe('card addresses', () => {
+  it('stay unique when people with the same name create cards at the same moment', async () => {
+    const users = await Promise.all(Array.from({ length: 8 }, () => createUser({ plan: 'plus' })));
+    const replies = await Promise.all(
+      users.map((user) =>
+        request(app).post('/api/card').set(user.auth).send({ displayName: 'Same Name' }),
+      ),
+    );
+    expect(replies.map((reply) => reply.status)).toEqual(users.map(() => 201));
+    expect(new Set(replies.map((reply) => reply.body.data.username)).size).toBe(users.length);
+  });
+});
+
 describe('plan limits', () => {
   it('keeps a free account at one card under parallel create requests', async () => {
     const user = await createUser();

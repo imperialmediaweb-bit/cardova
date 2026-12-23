@@ -10,11 +10,15 @@ const MAX_SLUG_LENGTH = 24;
  * Generates a URL-safe, globally unique username by slugifying the base name
  * and appending a numeric suffix until no collision remains. The result always
  * satisfies updateCardSchema (3–30 chars, not reserved) so later saves succeed.
+ * Call it in the transaction that creates the card: the address is held until it commits.
  */
 export async function generateUniqueUsername(
   base: string,
-  db: Prisma.TransactionClient = prisma,
+  tx: Prisma.TransactionClient,
 ): Promise<string> {
+  // Two people with the same name must not be handed the same free address at once.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('card-usernames'))`;
+
   let slug = base
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '-')
@@ -32,7 +36,7 @@ export async function generateUniqueUsername(
     const candidate = suffix === 0 ? slug : `${slug}-${suffix}`;
     const taken =
       RESERVED_USERNAMES.includes(candidate) ||
-      (await db.card.findUnique({ where: { username: candidate } }));
+      (await tx.card.findUnique({ where: { username: candidate } }));
     if (!taken) return candidate;
     suffix++;
   }
