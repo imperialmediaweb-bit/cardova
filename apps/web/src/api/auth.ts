@@ -14,6 +14,9 @@ export const authApi = {
 
   verifyEmail: (token: string) => client.post(`/auth/verify-email?token=${token}`),
 
+  cancelEmailChange: (token: string) =>
+    client.post<{ message: string }>('/auth/cancel-email-change', { token }),
+
   forgotPassword: (email: string) => client.post('/auth/forgot-password', { email }),
 
   resetPassword: (token: string, password: string) =>

@@ -30,11 +30,15 @@ export interface AdminUser {
   email: string;
   role: string;
   plan: { id: string; name: string };
-  subscription: Omit<Subscription, 'planId'> | null;
+  /** Normally one at most; every live one is listed because each is charged. */
+  subscriptions: (Omit<Subscription, 'planId'> & {
+    id: string;
+    plan: { id: string; name: string };
+  })[];
   emailVerified: boolean;
   aiCreditsUsed: number;
   createdAt: string;
-  cards: { username: string; cardType: string }[];
+  cards: { id: string; username: string; cardType: string; companyId: string | null }[];
 }
 
 export type AdminUserSummary = Pick<

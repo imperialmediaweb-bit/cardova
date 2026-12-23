@@ -8,28 +8,34 @@ datasource db {
 }
 
 model User {
-  id                String         @id @default(cuid())
-  email             String         @unique
-  password          String
-  name              String
-  emailVerified     Boolean        @default(false)
-  verifyToken       String?
-  verifyTokenExpiry DateTime?
-  resetToken        String?
-  resetTokenExpiry  DateTime?
-  role              String         @default("user")
-  planId            String         @default("free")
-  plan              Plan           @relation(fields: [planId], references: [id])
-  subscription      Subscription?
-  aiCreditsUsed     Int            @default(0)
-  stripeCustomerId  String?
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-  cards             Card[]
-  payments          Payment[]
-  refreshTokens     RefreshToken[]
-  ownedCompany      Company?
-  membership        CompanyMember?
+  id                      String         @id @default(cuid())
+  email                   String         @unique
+  password                String
+  name                    String
+  emailVerified           Boolean        @default(false)
+  verifyToken             String?
+  verifyTokenExpiry       DateTime?
+  /// New address waiting to be confirmed; the current one works until then.
+  pendingEmail            String?
+  /// Kept after use, so the link can say the address is already confirmed.
+  pendingEmailToken       String?
+  pendingEmailExpiry      DateTime?
+  pendingEmailCancelToken String?
+  resetToken              String?
+  resetTokenExpiry        DateTime?
+  role                    String         @default("user")
+  planId                  String         @default("free")
+  plan                    Plan           @relation(fields: [planId], references: [id])
+  subscriptions           Subscription[]
+  aiCreditsUsed           Int            @default(0)
+  stripeCustomerId        String?
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+  cards                   Card[]
+  payments                Payment[]
+  refreshTokens           RefreshToken[]
+  ownedCompany            Company?
+  membership              CompanyMember?
 
   @@index([planId])
 }
@@ -58,7 +64,7 @@ model Plan {
 model Subscription {
   /// Stripe subscription id.
   id                String   @id
-  userId            String   @unique
+  userId            String
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   planId            String
   plan              Plan     @relation(fields: [planId], references: [id])
@@ -69,10 +75,13 @@ model Subscription {
   amount            Int
   currentPeriodEnd  DateTime
   cancelAtPeriodEnd Boolean  @default(false)
+  /// Last invoice the customer was told could not be paid.
+  failedInvoiceId   String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
   @@index([planId])
+  @@index([userId])
 }
 
 model RefreshToken {

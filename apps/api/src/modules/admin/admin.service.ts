@@ -6,8 +6,11 @@ import { releaseAccount } from '../company/members.service';
 import { StripeService } from '../stripe/stripe.service';
 
 const planName = { select: { id: true, name: true } } as const;
+const cardFields = { id: true, username: true, cardType: true, companyId: true } as const;
 const subscriptionFields = {
   select: {
+    id: true,
+    plan: planName,
     status: true,
     interval: true,
     amount: true,
@@ -102,21 +105,25 @@ export class AdminService {
           email: true,
           role: true,
           plan: planName,
-          subscription: subscriptionFields,
+          subscriptions: subscriptionFields,
           emailVerified: true,
           aiCreditsUsed: true,
           createdAt: true,
-          cards: {
-            select: { username: true, cardType: true },
-          },
+          cards: { select: cardFields, orderBy: { createdAt: 'asc' } },
+          // Cards given by a company sit in its owner's account.
+          membership: { select: { cards: { select: cardFields, orderBy: { createdAt: 'asc' } } } },
         },
       }),
       prisma.user.count({ where }),
     ]);
 
     return {
-      users: users.map((u) => ({
+      users: users.map(({ membership, cards, ...u }) => ({
         ...u,
+        cards: [
+          ...cards,
+          ...(membership?.cards ?? []).filter((c) => !cards.some((own) => own.id === c.id)),
+        ],
         createdAt: u.createdAt.toISOString(),
       })),
       total,
@@ -134,7 +141,7 @@ export class AdminService {
         email: true,
         role: true,
         plan: planName,
-        subscription: subscriptionFields,
+        subscriptions: subscriptionFields,
         emailVerified: true,
         aiCreditsUsed: true,
         stripeCustomerId: true,

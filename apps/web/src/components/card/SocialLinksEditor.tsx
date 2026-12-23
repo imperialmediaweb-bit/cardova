@@ -1,5 +1,6 @@
 import { Twitter, Linkedin, Github, Instagram, Globe, Mail, Phone } from 'lucide-react';
 import Input from '../ui/Input';
+import { socialLinkProblem } from './cardDisplay';
 
 interface SocialLinks {
   twitter?: string;
@@ -55,15 +56,19 @@ export default function SocialLinksEditor({ value, onChange }: SocialLinksEditor
     <div className="space-y-3">
       <label className="block text-sm font-medium text-zinc-300">Social Links</label>
       {socialFields.map((field) => (
-        <div key={field.key} className="flex items-center gap-3">
+        <div key={field.key} className="flex items-start gap-3">
           <div className="flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-zinc-800 text-zinc-400">
             <field.icon className="w-4 h-4" />
           </div>
-          <Input
-            value={value[field.key] || ''}
-            onChange={(e) => handleChange(field.key, e.target.value)}
-            placeholder={field.placeholder}
-          />
+          <div className="flex-1 min-w-0">
+            <Input
+              aria-label={field.label}
+              value={value[field.key] || ''}
+              onChange={(e) => handleChange(field.key, e.target.value)}
+              placeholder={field.placeholder}
+              error={socialLinkProblem(field.key, value[field.key] || '') ?? undefined}
+            />
+          </div>
         </div>
       ))}
     </div>

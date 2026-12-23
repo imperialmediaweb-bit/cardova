@@ -260,6 +260,13 @@ export class InvitesService {
     return prisma.$transaction((tx) => join(tx, invite, userId));
   }
 
+  /** Either link was sent only to the invited person, so holding one is enough to say no. */
+  static async declineByToken(token: string) {
+    const { invite } = await findByToken(token);
+    await prisma.companyInvite.deleteMany({ where: { id: invite.id } });
+    return { message: 'Invitation declined' };
+  }
+
   /**
    * Creates the invited person's account. The emailed link proves the address is theirs,
    * so they join right away. The copied link does not: they confirm their email first and

@@ -23,6 +23,7 @@ const router = Router();
 
 // Join links are opened before the person has an account.
 router.get('/join/:token', joinLimit, asyncHandler(c.previewJoin));
+router.delete('/join/:token', joinLimit, asyncHandler(c.declineJoin));
 router.post('/join/:token/register', joinLimit, asyncHandler(c.registerAndJoin));
 
 router.use(asyncHandler(authMiddleware));

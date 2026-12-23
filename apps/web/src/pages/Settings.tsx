@@ -5,6 +5,7 @@ import { User, Lock, Trash2, Shield, LogOut } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
+import FormError from '../components/ui/FormError';
 import { settingsApi } from '../api/settings';
 import { getErrorMessage } from '../api/errors';
 import { useAuthStore } from '../stores/authStore';
@@ -38,6 +39,7 @@ export default function Settings() {
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [deleteProblem, setDeleteProblem] = useState<string | null>(null);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,8 +49,10 @@ export default function Settings() {
       const res = await settingsApi.updateProfile({ name, email });
       updateUser(res.data.data);
       if (emailChanged) {
-        toast.success('Profile updated. Check your new email for a verification link.', {
-          duration: 6000,
+        // The current address stays in use until the new one is confirmed.
+        setEmail(res.data.data.email);
+        toast.success(`Open the link we sent to ${email} to finish the change.`, {
+          duration: 8000,
         });
       } else {
         toast.success('Profile updated');
@@ -57,6 +61,16 @@ export default function Settings() {
       toast.error(getErrorMessage(err, 'Failed to update profile'));
     } finally {
       setProfileSaving(false);
+    }
+  };
+
+  const handleCancelEmailChange = async () => {
+    try {
+      const res = await settingsApi.cancelEmailChange();
+      updateUser({ pendingEmail: null });
+      toast.success(res.data.data.message);
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to cancel the change'));
     }
   };
 
@@ -85,8 +99,13 @@ export default function Settings() {
   };
 
   const handleDeleteAccount = async () => {
+    setDeleteProblem(null);
+    if (!deletePassword) {
+      setDeleteProblem('Enter your password');
+      return;
+    }
     if (deleteConfirm !== 'DELETE') {
-      toast.error('Please type DELETE to confirm');
+      setDeleteProblem('Type DELETE in capital letters to confirm');
       return;
     }
     if (
@@ -103,7 +122,7 @@ export default function Settings() {
       logout();
       navigate('/');
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to delete account'));
+      setDeleteProblem(getErrorMessage(err, 'Failed to delete account'));
     } finally {
       setDeleting(false);
     }
@@ -151,8 +170,23 @@ export default function Settings() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              helperText="A new address is used only after you confirm it"
               required
             />
+            {user?.pendingEmail && (
+              <div className="p-3 bg-brass-500/10 border border-brass-500/30 rounded-lg text-sm text-zinc-300">
+                Waiting for you to open the link sent to{' '}
+                <span className="font-medium break-all">{user.pendingEmail}</span>. Until then you
+                log in with {user.email}.{' '}
+                <button
+                  type="button"
+                  onClick={handleCancelEmailChange}
+                  className="text-brass-400 hover:text-brass-300 font-medium"
+                >
+                  Cancel the change
+                </button>
+              </div>
+            )}
             <Button type="submit" isLoading={profileSaving}>
               Save Changes
             </Button>
@@ -244,6 +278,7 @@ export default function Settings() {
               onChange={(e) => setDeleteConfirm(e.target.value)}
               placeholder="DELETE"
             />
+            <FormError message={deleteProblem} />
             <Button
               variant="secondary"
               onClick={handleDeleteAccount}

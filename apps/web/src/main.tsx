@@ -13,7 +13,8 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000,
+      // Short, so that going back to a page shows what has changed meanwhile.
+      staleTime: 30 * 1000,
     },
   },
 });
@@ -30,6 +31,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             position="top-right"
             toastOptions={{
               duration: 4000,
+              // Errors ask for something to be done, so they stay long enough to be read.
+              error: { duration: 10000 },
               style: {
                 background: '#18181b',
                 color: '#fafafa',

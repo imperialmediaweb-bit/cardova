@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
+import { z } from 'zod';
 import { AuthService } from './auth.service';
+import { cancelEmailChangeByToken } from './emailChange';
 import {
   registerSchema,
   loginSchema,
@@ -29,6 +31,11 @@ export class AuthController {
     }
     const result = await AuthService.verifyEmail(token);
     res.json({ success: true, ...result });
+  }
+
+  static async cancelEmailChange(req: Request, res: Response) {
+    const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
+    res.json({ success: true, ...(await cancelEmailChangeByToken(token)) });
   }
 
   static async login(req: Request, res: Response) {

@@ -8,6 +8,7 @@ const router = Router();
 router.use(asyncHandler(authMiddleware));
 
 router.put('/profile', asyncHandler(SettingsController.updateProfile));
+router.delete('/email-change', asyncHandler(SettingsController.cancelEmailChange));
 router.put('/password', asyncHandler(SettingsController.changePassword));
 router.delete('/account', asyncHandler(SettingsController.deleteAccount));
 router.get('/sessions', asyncHandler(SettingsController.getSessions));

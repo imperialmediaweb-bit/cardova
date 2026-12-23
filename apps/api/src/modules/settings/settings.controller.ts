@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
+import { cancelEmailChange } from '../auth/emailChange';
 import { SettingsService } from './settings.service';
 import { updateProfileSchema, changePasswordSchema } from './settings.schema';
 
@@ -8,6 +9,10 @@ export class SettingsController {
     const data = updateProfileSchema.parse(req.body);
     const result = await SettingsService.updateProfile(req.user!.userId, data);
     res.json({ success: true, data: result });
+  }
+
+  static async cancelEmailChange(req: Request, res: Response) {
+    res.json({ success: true, data: await cancelEmailChange(req.user!.userId) });
   }
 
   static async changePassword(req: Request, res: Response) {

@@ -18,6 +18,7 @@ const router = Router();
 
 router.post('/register', asyncHandler(AuthController.register));
 router.post('/verify-email', asyncHandler(AuthController.verifyEmail));
+router.post('/cancel-email-change', asyncHandler(AuthController.cancelEmailChange));
 router.post('/login', asyncHandler(AuthController.login));
 router.post('/refresh', asyncHandler(AuthController.refresh));
 router.post('/logout', asyncHandler(AuthController.logout));

@@ -12,7 +12,13 @@ import type { CardBranding } from '../../api/public';
 import { assetUrl } from '../../config/site';
 import { brandButton } from '../../lib/company';
 import CompanyLogo from './CompanyLogo';
-import { externalUrl, getActiveSocials, getLinkIcon, getServiceIcon } from './cardDisplay';
+import {
+  externalUrl,
+  getActiveSocials,
+  getLinkIcon,
+  getServiceIcon,
+  hoursLabel,
+} from './cardDisplay';
 import { PREVIEW_BACKDROPS, PREVIEW_THEMES } from './previewThemes';
 
 interface CardPreviewProps {
@@ -222,9 +228,7 @@ export default function CardPreview({
                   {activeHours.map((hour) => (
                     <div key={hour.day} className={`flex justify-between text-xs ${t.bio}`}>
                       <span className="font-medium">{hour.day.slice(0, 3)}</span>
-                      <span className={hour.closed ? 'opacity-50' : ''}>
-                        {hour.closed ? 'Closed' : `${hour.open} - ${hour.close}`}
-                      </span>
+                      <span className={hour.closed ? 'opacity-50' : ''}>{hoursLabel(hour)}</span>
                     </div>
                   ))}
                 </div>

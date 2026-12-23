@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { env } from './config/env';
+import { asyncHandler } from './middleware/asyncHandler';
 import { errorHandler } from './middleware/errorHandler';
 import { authRouter } from './modules/auth/auth.router';
 import { cardRouter } from './modules/card/card.router';
@@ -22,6 +23,7 @@ import { planRouter } from './modules/plans/plan.router';
 import { companyRouter } from './modules/company/company.router';
 import { whiteLabelRouter } from './modules/whitelabel/whitelabel.router';
 import { directoryRouter } from './modules/directory/directory.router';
+import { pageStatus, robots, sitemap } from './webPages';
 
 const app = express();
 
@@ -106,6 +108,9 @@ app.use('/api/directory', directoryRouter);
 app.use('/api/company', companyRouter);
 app.use('/api/whitelabel', whiteLabelRouter);
 
+app.get('/sitemap.xml', asyncHandler(sitemap));
+app.get('/robots.txt', robots);
+
 // Serve frontend static files in production
 if (env.NODE_ENV === 'production') {
   const webDist = path.resolve(__dirname, '../../web/dist');
@@ -116,10 +121,11 @@ if (env.NODE_ENV === 'production') {
   );
   app.use(express.static(webDist, { maxAge: '1d', index: false }));
 
-  // SPA fallback: any non-API route serves index.html
-  app.get('*', (_req, res, next) => {
-    if (_req.path.startsWith('/api')) return next();
-    res.sendFile(path.join(webDist, 'index.html'));
+  // SPA fallback: any non-API route serves index.html, which shows its own "not found" page.
+  app.get('*', async (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    const status = await pageStatus(req.path, req.hostname).catch(() => 200);
+    res.status(status).sendFile(path.join(webDist, 'index.html'));
   });
 }
 

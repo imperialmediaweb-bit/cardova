@@ -120,6 +120,7 @@ export default function Dashboard() {
       toast.success('New card created!');
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to create card'));
+      queryClient.invalidateQueries({ queryKey: ['cards'] });
     } finally {
       setCreatingCard(false);
     }
@@ -138,6 +139,7 @@ export default function Dashboard() {
       toast.success('Card deleted');
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to delete card'));
+      queryClient.invalidateQueries({ queryKey: ['cards'] });
     } finally {
       setDeletingCardId(null);
     }

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
+import { pageStatus } from '../src/webPages';
 import { createUser, resetDatabase } from './helpers';
 
 beforeAll(resetDatabase);
@@ -135,5 +136,81 @@ describe('public card', () => {
 
     await request(app).get(`/api/public/${card.username}`).query({ src: 'qr' }).expect(200);
     await expect.poll(() => prisma.cardView.count({ where: { cardId, source: 'qr' } })).toBe(1);
+  });
+});
+
+describe('card content', () => {
+  it('accepts only web addresses as social links, without blocking old cards', async () => {
+    const user = await createUser();
+    const id = await firstCardId(user.auth);
+    const save = (socialLinks: object) =>
+      request(app).put(`/api/card/${id}`).set(user.auth).send({ socialLinks });
+
+    for (const website of ['javascript:alert(1)', 'data:text/html,x', 'just text', 'ftp://a.com']) {
+      const res = await save({ website }).expect(400);
+      expect(res.body.message).toContain('https://');
+    }
+    await save({ email: 'nope' }).expect(400);
+    await save({ phone: 'call me' }).expect(400);
+    await save({
+      website: 'https://example.com/a?b=1',
+      linkedin: 'linkedin.com/in/someone',
+      email: 'a@example.com',
+      phone: '+1 (212) 555-0142',
+      github: '',
+    }).expect(200);
+
+    await prisma.card.update({ where: { id }, data: { socialLinks: { twitter: '@old handle' } } });
+    await save({ twitter: '@old handle', website: 'https://example.com' }).expect(200);
+  });
+
+  it('gives open days the usual hours when none were set', async () => {
+    const user = await createUser();
+    const id = await firstCardId(user.auth);
+    const res = await request(app)
+      .put(`/api/card/${id}`)
+      .set(user.auth)
+      .send({
+        businessHours: [
+          { day: 'Saturday', open: '', close: '', closed: false },
+          { day: 'Sunday', open: '', close: '', closed: true },
+        ],
+      })
+      .expect(200);
+    expect(res.body.data.businessHours).toEqual([
+      { day: 'Saturday', open: '09:00', close: '18:00', closed: false },
+      { day: 'Sunday', open: '', close: '', closed: true },
+    ]);
+  });
+});
+
+describe('addresses for search engines', () => {
+  it('lists online cards in the sitemap and answers 404 where there is nothing', async () => {
+    const user = await createUser();
+    const id = await firstCardId(user.auth);
+    const { username } = await prisma.card.update({
+      where: { id },
+      data: { isPublished: true },
+    });
+    const sitemap = await request(app).get('/sitemap.xml').expect(200);
+    expect(sitemap.headers['content-type']).toContain('xml');
+    expect(sitemap.text).toContain(`/${username}</loc>`);
+
+    const status = (path: string, host = 'cardova.net') => pageStatus(path, host);
+    expect(await status('/')).toBe(200);
+    expect(await status('/billing/')).toBe(200);
+    expect(await status('/join/abc')).toBe(200);
+    expect(await status(`/${username}`)).toBe(200);
+    expect(await status('/nobody-here')).toBe(404);
+    expect(await status('/no/such/page')).toBe(404);
+
+    await prisma.card.update({
+      where: { id },
+      data: { customDomain: 'cards.acme.com', domainVerified: true },
+    });
+    expect(await status('/anything', 'cards.acme.com')).toBe(200);
+    await prisma.card.update({ where: { id }, data: { isPublished: false } });
+    expect(await status(`/${username}`)).toBe(404);
+    expect((await request(app).get('/sitemap.xml')).text).not.toContain(`/${username}</loc>`);
   });
 });

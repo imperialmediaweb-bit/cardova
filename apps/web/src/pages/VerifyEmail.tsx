@@ -9,9 +9,12 @@ import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import { authApi } from '../api/auth';
 import { getErrorMessage } from '../api/errors';
+import { useAuthStore } from '../stores/authStore';
 
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
+  const user = useAuthStore((state) => state.user);
+  const updateUser = useAuthStore((state) => state.updateUser);
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('');
   const [resendEmail, setResendEmail] = useState('');
@@ -30,12 +33,19 @@ export default function VerifyEmail() {
       .then((res) => {
         setStatus('success');
         setMessage(res.data.message || 'Email verified successfully!');
+        // Someone already signed in may have confirmed a new address.
+        if (useAuthStore.getState().accessToken) {
+          authApi
+            .getMe()
+            .then((me) => updateUser(me.data.data))
+            .catch(() => {});
+        }
       })
       .catch((err) => {
         setStatus('error');
         setMessage(getErrorMessage(err, 'Verification failed.'));
       });
-  }, [searchParams]);
+  }, [searchParams, updateUser]);
 
   const handleResend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,10 +78,12 @@ export default function VerifyEmail() {
           {status === 'success' && (
             <>
               <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
-              <h1 className="text-2xl font-bold text-zinc-100 mb-2">Email Verified</h1>
+              <h1 className="text-2xl font-bold text-zinc-100 mb-2">
+                {message.startsWith('Email already') ? 'Email already confirmed' : 'Email Verified'}
+              </h1>
               <p className="text-zinc-400 mb-6">{message}</p>
-              <Link to="/login" className="btn-primary">
-                Log in to your account
+              <Link to={user ? '/dashboard' : '/login'} className="btn-primary">
+                {user ? 'Go to your dashboard' : 'Log in to your account'}
               </Link>
             </>
           )}

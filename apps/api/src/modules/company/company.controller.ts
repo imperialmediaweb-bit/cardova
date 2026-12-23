@@ -65,6 +65,7 @@ export const CompanyController = {
   declineMyInvite: reply((req) => InvitesService.declineMine(req.user!.email, req.params.inviteId)),
 
   previewJoin: reply((req) => InvitesService.preview(req.params.token)),
+  declineJoin: reply((req) => InvitesService.declineByToken(req.params.token)),
   registerAndJoin: reply(
     (req) => InvitesService.register(req.params.token, joinSchema.parse(req.body)),
     201,

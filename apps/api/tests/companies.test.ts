@@ -121,6 +121,18 @@ describe('invitations', () => {
     expect(await ok(invited, 'get', '/my-invites')).toHaveLength(0);
   });
 
+  it('can be declined from the link, without an account', async () => {
+    const owner = await openCompany('plus');
+    const invite = { email: 'no.thanks@example.com', name: 'N', cardId: 'new' };
+    const { link } = await ok(owner, 'post', '/invites', invite);
+    const path = `/api/company/join/${tokenOf(link)}`;
+    await request(app).delete(path).expect(200);
+    await request(app).get(path).expect(404);
+    expect(await ok(owner, 'get', '/invites')).toHaveLength(0);
+    // The company may ask again.
+    await ok(owner, 'post', '/invites', { ...invite, cardId: null });
+  });
+
   it('can be accepted or declined from the account', async () => {
     const owner = await openCompany('plus');
     const user = await createUser();
@@ -233,7 +245,7 @@ describe('company cards', () => {
 
   it('show the company branding and forced theme', async () => {
     const owner = await openCompany('plus', 'Brand Co');
-    const { card } = await hire(owner, { cardId: 'new' });
+    const { user, card } = await hire(owner, { cardId: 'new' });
     await ok(owner, 'put', '', { primaryColor: '#112233', cardTheme: 'glass' });
     await call(owner, 'put', '', { primaryColor: 'red' }).expect(400);
     await call(owner, 'put', '', { website: 'javascript:alert(1)' }).expect(400);
@@ -248,6 +260,23 @@ describe('company cards', () => {
       .set(owner.auth)
       .attach('logo', Buffer.from('<svg/>'), { filename: 'a.svg', contentType: 'image/svg+xml' })
       .expect(400);
+
+    // An employee allowed to change the design is told, not shown a change that has no effect.
+    await prisma.companyMember.update({
+      where: { userId: user.id },
+      data: { permissions: ['edit_card', 'change_design'] },
+    });
+    const theme = await request(app)
+      .put(`/api/card/${card.id}`)
+      .set(user.auth)
+      .send({ theme: 'bold' })
+      .expect(409);
+    expect(theme.body.message).toContain('company sets the theme');
+    await request(app)
+      .put(`/api/card/${card.id}`)
+      .set(user.auth)
+      .send({ theme: card.theme, title: 'Chef' })
+      .expect(200);
 
     const page = await request(app).get(`/api/public/${card.username}`).expect(200);
     expect(page.body.data).toMatchObject({

@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
+import * as email from '../src/utils/email';
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
 import { stripe as configuredStripe } from '../src/config/stripe';
@@ -69,6 +70,20 @@ async function subscriber(planId: string, interval = 'month', amount = 999) {
   ).expect(200);
   return { ...user, customer };
 }
+
+/** What Stripe has on file for the customer opening a checkout. */
+function mockStripeAccount(subscriptions: object[], openCheckouts: string[] = []) {
+  vi.spyOn(stripe.subscriptions, 'list').mockResolvedValue({ data: subscriptions } as never);
+  vi.spyOn(stripe.checkout.sessions, 'list').mockResolvedValue({
+    data: openCheckouts.map((id) => ({ id })),
+  } as never);
+  return {
+    expire: vi.spyOn(stripe.checkout.sessions, 'expire').mockResolvedValue({} as never),
+  };
+}
+
+const checkout = (user: TestUser, planId: string) =>
+  request(app).post('/api/stripe/checkout').set(user.auth).send({ planId, interval: 'month' });
 
 async function addCards(userId: string, count: number) {
   for (let i = 0; i < count; i++) {
@@ -172,11 +187,121 @@ describe('subscribing', () => {
   it('activates the plan from the webhook and refuses a second subscription', async () => {
     const user = await subscriber('plus');
     expect(await planOf(user.id)).toBe('plus');
+    mockStripeAccount([subscription(user.customer, 'plus')]);
     await request(app)
       .post('/api/stripe/checkout')
       .set(user.auth)
       .send({ planId: 'turbo', interval: 'month' })
       .expect(409);
+  });
+
+  it('asks Stripe too, before the webhook has arrived', async () => {
+    const user = await createUser();
+    const customer = `cus_${user.id}`;
+    await prisma.user.update({ where: { id: user.id }, data: { stripeCustomerId: customer } });
+    mockStripeAccount([subscription(customer, 'plus')]);
+    await checkout(user, 'turbo').expect(409);
+    expect(await planOf(user.id)).toBe('plus');
+  });
+
+  it('closes other open checkout pages, and forgets subscriptions Stripe no longer has', async () => {
+    const user = await subscriber('plus');
+    vi.spyOn(stripe.products, 'create').mockResolvedValue({} as never);
+    vi.spyOn(stripe.checkout.sessions, 'create').mockResolvedValue({ url: 'x' } as never);
+    const { expire } = mockStripeAccount([], ['cs_other_tab']);
+    await checkout(user, 'turbo').expect(200);
+    expect(expire).toHaveBeenCalledWith('cs_other_tab');
+    expect(await prisma.subscription.count({ where: { userId: user.id } })).toBe(0);
+    expect(await planOf(user.id)).toBe('free');
+  });
+
+  it('cancels a second subscription that gets through, with the money as credit', async () => {
+    const user = await subscriber('plus');
+    const cancel = vi.spyOn(stripe.subscriptions, 'cancel').mockResolvedValue({} as never);
+    await sendEvent(
+      'customer.subscription.created',
+      subscription(user.customer, 'turbo', { id: `sub_second_${user.id}` }),
+    ).expect(200);
+    expect(cancel).toHaveBeenCalledWith(`sub_second_${user.id}`, {
+      prorate: true,
+      invoice_now: true,
+    });
+    const kept = await prisma.subscription.findMany({ where: { userId: user.id } });
+    expect(kept.map((s) => s.id)).toEqual([`sub_${user.customer}`]);
+    expect(await planOf(user.id)).toBe('plus');
+  });
+
+  it('keeps the plan of the other subscription when one of two ends', async () => {
+    const user = await subscriber('plus');
+    await prisma.subscription.create({
+      data: {
+        id: `sub_turbo_${user.id}`,
+        userId: user.id,
+        planId: 'turbo',
+        status: 'active',
+        interval: 'month',
+        amount: 2999,
+        currentPeriodEnd: new Date(Date.now() + DAY * 1000),
+      },
+    });
+    const listed = await request(app)
+      .get(`/api/admin/users?search=${user.email}`)
+      .set(admin.auth)
+      .expect(200);
+    expect(listed.body.data.users[0].subscriptions).toHaveLength(2);
+
+    await sendEvent(
+      'customer.subscription.deleted',
+      subscription(user.customer, 'plus', { status: 'canceled' }),
+    ).expect(200);
+    expect(await planOf(user.id)).toBe('turbo');
+    await sendEvent(
+      'customer.subscription.deleted',
+      subscription(user.customer, 'turbo', { id: `sub_turbo_${user.id}`, status: 'canceled' }),
+    ).expect(200);
+    expect(await planOf(user.id)).toBe('free');
+  });
+
+  it('follows a yearly subscription to the end of its year', async () => {
+    const user = await subscriber('plus');
+    const yearEnd = Math.floor(Date.now() / 1000) + 365 * DAY;
+    await sendEvent(
+      'customer.subscription.updated',
+      subscription(user.customer, 'plus', { current_period_end: yearEnd }, 'year', 9999),
+    ).expect(200);
+    const res = await request(app).get('/api/stripe/subscription').set(user.auth).expect(200);
+    expect(res.body.data.subscription).toMatchObject({
+      interval: 'year',
+      currentPeriodEnd: new Date(yearEnd * 1000).toISOString(),
+    });
+  });
+
+  it('warns once about a failed renewal and recovers when it is paid', async () => {
+    const warn = vi.spyOn(email, 'sendPaymentFailedEmail').mockResolvedValue();
+    const user = await subscriber('plus');
+    const id = `sub_${user.customer}`;
+    const invoice = {
+      id: `in_late_${user.id}`,
+      customer: user.customer,
+      subscription: id,
+      amount_paid: 999,
+      billing_reason: 'subscription_cycle',
+      lines: { data: [{ price: { product: 'cardova_plus', recurring: { interval: 'month' } } }] },
+    };
+    const deliver = async (type: string, status: string) => {
+      const event = sendEvent(type, invoice);
+      vi.spyOn(stripe.subscriptions, 'retrieve').mockResolvedValue(
+        subscription(user.customer, 'plus', { status }) as never,
+      );
+      await event.expect(200);
+      return (await prisma.subscription.findUniqueOrThrow({ where: { id } })).status;
+    };
+    expect(await deliver('invoice.payment_failed', 'past_due')).toBe('past_due');
+    expect(await deliver('invoice.payment_failed', 'past_due')).toBe('past_due');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toBe(user.email);
+    expect(await planOf(user.id)).toBe('plus');
+    expect(await deliver('invoice.paid', 'active')).toBe('active');
   });
 
   it('rejects webhooks with a bad signature', async () => {
@@ -223,22 +348,22 @@ describe('changing plan', () => {
     expect(await planOf(user.id)).toBe('turbo');
   });
 
-  it('downgrades with a credit, but only when the cards fit', async () => {
+  it('downgrades with a credit and takes the extra cards offline', async () => {
     const user = await subscriber('turbo', 'month', 2999);
-    await addCards(user.id, 11);
+    await addCards(user.id, 12);
     const update = mockUpdate(user.customer, 'plus');
-    const change = () =>
-      request(app)
-        .post('/api/stripe/change-plan')
-        .set(user.auth)
-        .send({ planId: 'plus', interval: 'month' });
-
-    const refused = await change().expect(400);
-    expect(refused.body.message).toContain('Delete 1 first');
-    expect(update).not.toHaveBeenCalled();
-
-    await prisma.card.deleteMany({ where: { username: `c10-${user.id}` } });
-    await change().expect(200);
+    const res = await request(app)
+      .post('/api/stripe/change-plan')
+      .set(user.auth)
+      .send({ planId: 'plus', interval: 'month' })
+      .expect(200);
+    expect(res.body.data.message).toContain('2 cards are over its limit');
+    const hidden = await prisma.card.findMany({
+      where: { userId: user.id, overLimit: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(hidden.map((c) => c.username)).toEqual([`c10-${user.id}`, `c11-${user.id}`]);
+    expect(await prisma.card.count({ where: { userId: user.id } })).toBe(12);
     expect(update.mock.calls[0][1]).toMatchObject({ proration_behavior: 'create_prorations' });
     expect(await planOf(user.id)).toBe('plus');
   });

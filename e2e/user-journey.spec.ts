@@ -358,7 +358,7 @@ test('billing shows a clear message when payments are not configured', async () 
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
     steps: 5,
   });
-  await expect(message).toBeHidden({ timeout: 8000 });
+  await expect(message).toBeHidden({ timeout: 14_000 });
 });
 
 test('an admin finds the user and moves them to Plus', async () => {

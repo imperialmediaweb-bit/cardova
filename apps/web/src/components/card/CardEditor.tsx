@@ -149,6 +149,12 @@ export default function CardEditor({ card, onChange, onSaved }: CardEditorProps)
       </fieldset>
 
       {/* Theme, unless the company sets one for every card */}
+      {access.design && company?.cardTheme && (
+        <p className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-400">
+          {company.name} sets the theme for all its cards ({company.cardTheme}), so it cannot be
+          changed here.
+        </p>
+      )}
       {access.design && !company?.cardTheme && (
         <EditorSection icon={Palette} title="Theme" subtitle={form.theme} defaultOpen={false}>
           <ThemePicker value={form.theme} onChange={(theme) => updateField('theme', theme)} />

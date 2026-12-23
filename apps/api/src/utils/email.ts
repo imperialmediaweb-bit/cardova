@@ -191,3 +191,119 @@ export async function sendCompanyInviteEmail(
     ),
   );
 }
+
+const paragraph = (text: string) =>
+  `<p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 24px; text-align: center; overflow-wrap: anywhere;">${text}</p>`;
+
+const button = (label: string, path: string) => `
+  <div style="text-align: center;">
+    <a href="${env.CLIENT_URL}${path}" style="display: inline-block; background: #141413; color: #f0d68a; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">${label}</a>
+  </div>`;
+
+const footnote = (text: string) =>
+  `<p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0; text-align: center;">${text}</p>`;
+
+/** Sent to the new address. The account keeps the old one until the link is opened. */
+export async function sendEmailChangeEmail(email: string, token: string): Promise<void> {
+  await sendEmail(
+    email,
+    'Confirm your new Cardova email',
+    emailTemplate(
+      'Confirm your new email',
+      paragraph('Click below to use this address for your Cardova account.') +
+        button('Confirm Email', `/verify-email?token=${token}`) +
+        footnote(
+          'This link expires in 24 hours. If you did not ask for this, you can ignore this email.',
+        ),
+    ),
+  );
+}
+
+/** Sent to the current address, whose owner can stop the change. */
+export async function sendEmailChangeNotice(
+  email: string,
+  newEmail: string,
+  cancelToken: string,
+): Promise<void> {
+  await sendEmail(
+    email,
+    'Your Cardova email is about to change',
+    emailTemplate(
+      'Email change requested',
+      paragraph(
+        `Someone signed in to your account asked to change its email to ${escapeHtml(newEmail)}. This address keeps working until the new one is confirmed.`,
+      ) +
+        button('Cancel the Change', `/cancel-email-change?token=${cancelToken}`) +
+        footnote(
+          "If this was you, there is nothing to do. If it wasn't, change your password too.",
+        ),
+    ),
+  );
+}
+
+export async function sendPasswordChangedEmail(email: string, name: string): Promise<void> {
+  await sendEmail(
+    email,
+    'Your Cardova password was changed',
+    emailTemplate(
+      'Password changed',
+      paragraph(
+        `Hi ${escapeHtml(name)}, the password of your account was just changed and every device was signed out.`,
+      ) +
+        button('Reset Password', '/forgot-password') +
+        footnote("If this was you, there is nothing to do. If it wasn't, reset your password now."),
+    ),
+  );
+}
+
+export async function sendPaymentFailedEmail(
+  email: string,
+  name: string,
+  planName: string,
+): Promise<void> {
+  await sendEmail(
+    email,
+    'Your Cardova payment failed',
+    emailTemplate(
+      'Payment failed',
+      paragraph(
+        `Hi ${escapeHtml(name)}, we could not charge your card for Cardova ${escapeHtml(planName)}. Update it under Manage payment to keep your plan.`,
+      ) +
+        button('Go to Billing', '/billing') +
+        footnote('Your plan stays active while we try again.'),
+    ),
+  );
+}
+
+export async function sendNewLeadEmail(
+  email: string,
+  cardName: string,
+  lead: { name: string; email: string; phone: string; message: string },
+): Promise<void> {
+  const rows = [
+    ['Name', lead.name],
+    ['Email', lead.email],
+    ['Phone', lead.phone],
+    ['Message', lead.message],
+  ].filter(([, value]) => value);
+  await sendEmail(
+    email,
+    `New lead from ${cardName.replace(/[\r\n]+/g, ' ')}`,
+    emailTemplate(
+      'You have a new lead',
+      paragraph(`Someone left their details on the card ${escapeHtml(cardName)}.`) +
+        `<table role="presentation" style="width: 100%; background: #faf7ee; border-radius: 8px; padding: 14px 20px; margin: 0 0 24px;">
+          ${rows
+            .map(
+              ([label, value]) => `
+          <tr>
+            <td style="width: 72px; padding: 6px 0; vertical-align: top; color: #9a7432; font-size: 14px; line-height: 20px;">${label}</td>
+            <td style="padding: 6px 0; color: #374151; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; white-space: pre-line;">${escapeHtml(value)}</td>
+          </tr>`,
+            )
+            .join('')}
+        </table>` +
+        button('See Your Leads', '/leads'),
+    ),
+  );
+}

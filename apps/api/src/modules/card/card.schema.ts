@@ -22,6 +22,7 @@ export const RESERVED_USERNAMES = [
   'verify-email',
   'reset-password',
   'forgot-password',
+  'cancel-email-change',
 ];
 
 const serviceSchema = z.object({
