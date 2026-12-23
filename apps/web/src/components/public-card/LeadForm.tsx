@@ -6,8 +6,7 @@ import type { PublicCardTheme } from './themes';
 
 const EMPTY_LEAD = { name: '', email: '', phone: '', message: '' };
 
-const FIELD_CLASS =
-  'w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30';
+const FIELD_CLASS = 'w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-1';
 
 interface LeadFormProps {
   username: string;
@@ -67,7 +66,7 @@ export default function LeadForm({ username, theme: t, color }: LeadFormProps) {
           placeholder="Your name"
           aria-label="Your name"
           required
-          className={FIELD_CLASS}
+          className={`${FIELD_CLASS} ${t.field}`}
         />
         <input
           value={lead.email}
@@ -76,7 +75,7 @@ export default function LeadForm({ username, theme: t, color }: LeadFormProps) {
           placeholder="Your email"
           aria-label="Your email"
           required
-          className={FIELD_CLASS}
+          className={`${FIELD_CLASS} ${t.field}`}
         />
         <input
           value={lead.phone}
@@ -84,7 +83,7 @@ export default function LeadForm({ username, theme: t, color }: LeadFormProps) {
           type="tel"
           placeholder="Phone (optional)"
           aria-label="Phone (optional)"
-          className={FIELD_CLASS}
+          className={`${FIELD_CLASS} ${t.field}`}
         />
         <textarea
           value={lead.message}
@@ -92,7 +91,7 @@ export default function LeadForm({ username, theme: t, color }: LeadFormProps) {
           placeholder="Message (optional)"
           aria-label="Message (optional)"
           rows={2}
-          className={`${FIELD_CLASS} resize-none`}
+          className={`${FIELD_CLASS} ${t.field} resize-none`}
         />
         <button
           type="submit"

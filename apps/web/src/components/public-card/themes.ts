@@ -14,7 +14,12 @@ export interface PublicCardTheme {
   sectionBg: string;
   sectionBorder: string;
   linkBtn: string;
+  /** Lead form inputs. */
+  field: string;
 }
+
+const DARK_FIELD =
+  'bg-black/20 border-white/10 text-white placeholder-white/40 focus:ring-white/30';
 
 const THEMES: Record<CardTheme, PublicCardTheme> = {
   minimal: {
@@ -31,6 +36,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     sectionBg: 'bg-zinc-50',
     sectionBorder: 'border-zinc-200',
     linkBtn: 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700',
+    field: 'bg-white border-zinc-300 text-zinc-900 placeholder-zinc-500 focus:ring-zinc-400',
   },
   bold: {
     bg: 'bg-zinc-950 min-h-screen',
@@ -46,6 +52,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     sectionBg: 'bg-zinc-800/50',
     sectionBorder: 'border-zinc-700',
     linkBtn: 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300',
+    field: DARK_FIELD,
   },
   glass: {
     bg: 'min-h-screen bg-gradient-to-br from-brand-600 via-purple-600 to-pink-600',
@@ -61,6 +68,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     sectionBg: 'bg-white/5',
     sectionBorder: 'border-white/10',
     linkBtn: 'bg-white/10 hover:bg-white/20 text-white/80',
+    field: DARK_FIELD,
   },
   neon: {
     bg: 'bg-zinc-950 min-h-screen',
@@ -76,6 +84,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     sectionBg: 'bg-green-400/5',
     sectionBorder: 'border-green-400/20',
     linkBtn: 'bg-green-400/10 hover:bg-green-400/20 text-green-300',
+    field: DARK_FIELD,
   },
   sunset: {
     bg: 'min-h-screen bg-gradient-to-br from-orange-500 via-rose-500 to-pink-600',
@@ -91,6 +100,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     sectionBg: 'bg-white/5',
     sectionBorder: 'border-white/10',
     linkBtn: 'bg-white/10 hover:bg-white/20 text-white/90',
+    field: DARK_FIELD,
   },
   ocean: {
     bg: 'min-h-screen bg-gradient-to-br from-blue-600 via-cyan-600 to-teal-500',
@@ -106,6 +116,7 @@ const THEMES: Record<CardTheme, PublicCardTheme> = {
     sectionBg: 'bg-white/5',
     sectionBorder: 'border-white/10',
     linkBtn: 'bg-white/10 hover:bg-white/20 text-white/90',
+    field: DARK_FIELD,
   },
 };
 

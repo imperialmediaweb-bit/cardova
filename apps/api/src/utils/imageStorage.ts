@@ -3,6 +3,7 @@ import path from 'path';
 import type { UploadApiOptions, UploadApiResponse } from 'cloudinary';
 import { env } from '../config/env';
 import { AppError } from '../middleware/errorHandler';
+import { IMAGE_EXTENSIONS } from '../middleware/imageUpload';
 
 interface StoreImageOptions {
   folder: 'avatars' | 'gallery' | 'logos';
@@ -48,7 +49,8 @@ function saveToDisk(file: Express.Multer.File, options: StoreImageOptions): stri
   const uploadDir = path.join(env.STORAGE_PATH, options.folder);
   fs.mkdirSync(uploadDir, { recursive: true });
 
-  const filename = `${options.filename}${path.extname(file.originalname) || '.jpg'}`;
+  // Never the uploaded name: "photo.html" would be served as a web page.
+  const filename = `${options.filename}${IMAGE_EXTENSIONS[file.mimetype] ?? '.jpg'}`;
   try {
     fs.writeFileSync(path.join(uploadDir, filename), file.buffer);
   } catch {

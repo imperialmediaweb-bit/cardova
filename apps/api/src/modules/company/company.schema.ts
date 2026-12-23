@@ -42,6 +42,8 @@ export const inviteSchema = z.object({
   email: z.string().trim().toLowerCase().email('Invalid email address').max(200),
   /** An unassigned company card to hand over, or "new" to create one. */
   cardId: optionalId,
+  /** Clears the previous person's details from an existing card. */
+  resetCard: z.boolean().optional(),
 });
 
 export const updateMemberSchema = z.object({

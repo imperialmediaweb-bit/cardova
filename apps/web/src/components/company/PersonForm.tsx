@@ -6,6 +6,7 @@ import {
   ADMIN_PERMISSIONS,
   ALL_ADMIN_PERMISSIONS,
   canManage,
+  COMPANY_WIDE,
   DEFAULT_EMPLOYEE_PERMISSIONS,
   EMPLOYEE_PERMISSIONS,
 } from '../../lib/company';
@@ -13,9 +14,12 @@ import Button from '../ui/Button';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
 
+import StartFresh from './StartFresh';
+
 export interface PersonFormValue extends PersonInput {
   email: string;
   cardId?: string | null;
+  resetCard?: boolean;
 }
 
 interface PersonFormProps {
@@ -43,6 +47,9 @@ export default function PersonForm({ company, member, saving, onSubmit }: Person
   const [departmentId, setDepartmentId] = useState(member?.department?.id ?? '');
   const [locationId, setLocationId] = useState(member?.location?.id ?? '');
   const [cardChoice, setCardChoice] = useState(canManage(company, 'manage_cards') ? 'new' : '');
+
+  const [resetCard, setResetCard] = useState(true);
+  const reusesCard = !!cardChoice && cardChoice !== 'new';
 
   const { data: structure } = useStructure();
   const { data: cards } = useQuery({
@@ -74,7 +81,7 @@ export default function PersonForm({ company, member, saving, onSubmit }: Person
           ...(!isOwnerRecord && { role, permissions, scope }),
           departmentId: departmentId || null,
           locationId: locationId || null,
-          ...(!member && { cardId: cardChoice || null }),
+          ...(!member && { cardId: cardChoice || null, ...(reusesCard && { resetCard }) }),
         });
       }}
     >
@@ -115,6 +122,8 @@ export default function PersonForm({ company, member, saving, onSubmit }: Person
           <option value="">No card yet</option>
         </Select>
       )}
+
+      {reusesCard && !member && <StartFresh checked={resetCard} onChange={setResetCard} />}
 
       {(features.departments || features.locations) && (
         <div className="grid sm:grid-cols-2 gap-4">
@@ -178,21 +187,23 @@ export default function PersonForm({ company, member, saving, onSubmit }: Person
         <fieldset disabled={lockedPermissions}>
           <legend className="text-sm font-medium text-zinc-300 mb-2">Permissions</legend>
           <div className="space-y-2">
-            {Object.entries(labels).map(([key, label]) => (
-              <label key={key} className="flex items-center gap-3 text-sm text-zinc-300">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 accent-amber-500"
-                  checked={permissions.includes(key)}
-                  onChange={(e) =>
-                    setPermissions((current) =>
-                      e.target.checked ? [...current, key] : current.filter((p) => p !== key),
-                    )
-                  }
-                />
-                {label}
-              </label>
-            ))}
+            {Object.entries(labels)
+              .filter(([key]) => !(isAdmin && scope !== 'company' && COMPANY_WIDE.includes(key)))
+              .map(([key, label]) => (
+                <label key={key} className="flex items-center gap-3 text-sm text-zinc-300">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 accent-amber-500"
+                    checked={permissions.includes(key)}
+                    onChange={(e) =>
+                      setPermissions((current) =>
+                        e.target.checked ? [...current, key] : current.filter((p) => p !== key),
+                      )
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
           </div>
           {lockedPermissions && (
             <p className="text-xs text-zinc-500 mt-2">

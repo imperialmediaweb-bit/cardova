@@ -154,6 +154,7 @@ test('someone with an account joins from the invitation shown in their account',
   await owner.goto('/company');
   await owner.getByLabel('Company name').fill(company);
   await owner.getByRole('button', { name: 'Create company' }).click();
+  await expect(owner.getByRole('heading', { name: company, level: 1 })).toBeVisible();
   const path = await invite(owner, {
     name: 'Luminous',
     email: COLLEAGUE,

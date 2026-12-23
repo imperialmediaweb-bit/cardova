@@ -11,6 +11,7 @@ import Input from '../ui/Input';
 import Modal from '../ui/Modal';
 import Select from '../ui/Select';
 import Spinner from '../ui/Spinner';
+import StartFresh from './StartFresh';
 import Section, { EmptyNote, Tag } from './Section';
 
 const action =
@@ -237,23 +238,7 @@ export default function CardsTab({ company }: { company: Company }) {
               <option value="">Nobody (card goes offline)</option>
               {memberOptions}
             </Select>
-            {memberId && (
-              <label className="flex items-start gap-3 text-sm text-zinc-300">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 w-4 h-4 accent-amber-500"
-                  checked={reset}
-                  onChange={(e) => setReset(e.target.checked)}
-                />
-                <span>
-                  Start fresh for this person
-                  <span className="block text-xs text-zinc-500">
-                    Clears the previous photo, bio, links and contact details. The card keeps its
-                    address and QR code. Its leads stay with the company and with the card.
-                  </span>
-                </span>
-              </label>
-            )}
+            {memberId && <StartFresh checked={reset} onChange={setReset} />}
             <Button type="submit" className="w-full" isLoading={assign.isPending}>
               Save
             </Button>

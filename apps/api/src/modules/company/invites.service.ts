@@ -10,6 +10,7 @@ import { hashToken } from '../../utils/tokenHash';
 import { createCardInPlan, withUserCardLock } from '../card/cardSlots';
 import { CompanyActor, requireManager } from './actor';
 import type { InviteInput } from './company.schema';
+import { BLANK_CARD } from './companyCards.service';
 import { leaveInactive, resolvePlacement } from './members.service';
 
 const VALID_DAYS = 14;
@@ -125,7 +126,7 @@ export class InvitesService {
   static async create(userId: string, input: InviteInput) {
     const actor = await requireManager(userId, 'manage_employees');
     const { companyId } = actor;
-    const { email, name, jobTitle = '', cardId } = input;
+    const { email, name, jobTitle = '', cardId, resetCard } = input;
 
     const existing = await prisma.companyMember.findFirst({
       where: { companyId, user: { email: { equals: email, mode: 'insensitive' } } },
@@ -160,6 +161,12 @@ export class InvitesService {
         });
         if (!card) throw new AppError('Card not found or already assigned', 404);
         await prisma.companyInvite.updateMany({ where: { cardId }, data: { cardId: null } });
+        if (resetCard) {
+          await prisma.card.update({
+            where: { id: cardId },
+            data: { ...BLANK_CARD, displayName: name, title: jobTitle },
+          });
+        }
       }
       invite = await prisma.companyInvite.create({ data: { ...data, cardId: cardId ?? null } });
     }

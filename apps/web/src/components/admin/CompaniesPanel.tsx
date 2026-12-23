@@ -9,13 +9,13 @@ import Modal from '../ui/Modal';
 import Spinner from '../ui/Spinner';
 
 /** Runs an admin change on companies and refreshes the lists. */
-function useAdminAction(success: string) {
+function useAdminAction(success: string, detailRemains = true) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (run: () => Promise<unknown>) => run(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-companies'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-company'] });
+      if (detailRemains) queryClient.invalidateQueries({ queryKey: ['admin-company'] });
       toast.success(success);
     },
     onError: (err) => toast.error(getErrorMessage(err, 'Something went wrong')),
@@ -29,7 +29,7 @@ function CompanyDetail({ id, onClosed }: { id: string; onClosed: () => void }) {
   });
   const [name, setName] = useState<string | null>(null);
   const update = useAdminAction('Company updated');
-  const remove = useAdminAction('Company deleted');
+  const remove = useAdminAction('Company deleted', false);
   const busy = update.isPending || remove.isPending;
 
   if (!company) return <Spinner size="lg" className="py-12" />;

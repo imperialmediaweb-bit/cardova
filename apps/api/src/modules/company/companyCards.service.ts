@@ -25,7 +25,7 @@ const cardSelect = {
 } satisfies Prisma.CardSelect;
 
 /** What a card starts with when it passes to someone else. The address and QR code stay. */
-const BLANK_CARD = {
+export const BLANK_CARD = {
   title: '',
   location: '',
   bio: '',

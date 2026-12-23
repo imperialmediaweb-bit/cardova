@@ -35,7 +35,8 @@ export default function Join() {
   const loginLink = `/login?next=${encodeURIComponent(`/join/${token}`)}`;
 
   const joined = () => {
-    queryClient.clear();
+    // Everything the account sees has changed; the used invitation must not be asked for again.
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'join' });
     toast.success(`Welcome to ${invite?.companyName}!`);
     navigate('/dashboard');
   };

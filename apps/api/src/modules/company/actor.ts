@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { Feature, hasFeature } from '../plans/features';
-import type { AdminPermission, EmployeePermission } from './permissions';
+import { COMPANY_WIDE, type AdminPermission, type EmployeePermission } from './permissions';
 
 const memberInclude = {
   company: { include: { owner: { select: { id: true, name: true, email: true, plan: true } } } },
@@ -47,7 +47,9 @@ export class CompanyActor {
   }
 
   canManage(permission: AdminPermission) {
-    return this.isOwner || (this.isManager && this.member.permissions.includes(permission));
+    if (this.isOwner) return true;
+    if (this.isScoped && COMPANY_WIDE.includes(permission)) return false;
+    return this.isManager && this.member.permissions.includes(permission);
   }
 
   canOnOwnCards(permission: EmployeePermission) {

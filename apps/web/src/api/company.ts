@@ -197,7 +197,7 @@ export const companyApi = {
   removeMember: (id: string) => remove(`/members/${id}`),
 
   listInvites: () => get<Invite[]>('/invites'),
-  invite: (data: PersonInput & { email: string; cardId?: string | null }) =>
+  invite: (data: PersonInput & { email: string; cardId?: string | null; resetCard?: boolean }) =>
     post<InviteResult>('/invites', data),
   resendInvite: (id: string) => post<InviteResult>(`/invites/${id}/resend`),
   cancelInvite: (id: string) => remove(`/invites/${id}`),

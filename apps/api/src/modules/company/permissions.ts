@@ -17,6 +17,9 @@ export const ADMIN_PERMISSIONS = [
   'manage_leads',
 ] as const;
 
+/** These affect everyone, so an administrator of one department or location never has them. */
+export const COMPANY_WIDE: readonly string[] = ['manage_branding', 'manage_structure'];
+
 export type EmployeePermission = (typeof EMPLOYEE_PERMISSIONS)[number];
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
 

@@ -44,7 +44,7 @@ apps/
   web/
     src/
       api/          Typed calls to the API, one file per feature
-      components/   UI grouped by feature: card, dashboard, public-card, team, ui
+      components/   UI grouped by feature: card, dashboard, public-card, company, ui
       config/       Site address helpers
       hooks/        Shared React hooks
       lib/          Small browser helpers
@@ -235,26 +235,42 @@ features.
 - When a plan ends, the oldest cards within the new limit stay online. The rest are hidden from the
   public, not deleted, and come back after an upgrade.
 
+### Companies
+
+An owner on a plan with the `teams` feature creates one private company workspace at `/company`.
+
+- **Slots.** Company cards belong to the owner's account and count against the owner's plan.
+- **Employees** are invited by email or by link. They see only the cards assigned to them and may do what
+  their permissions allow (`apps/api/src/modules/company/permissions.ts`).
+- **Replacing someone.** Removing or deactivating an employee takes their card offline. The card keeps its
+  address, QR code and leads, and can be given to the next person without using another slot.
+- **Links.** The emailed link proves the address, so a new person joins at once. A link copied by hand does
+  not, so that person confirms their email first and then accepts inside their account.
+- **Plan features.** `multi_admin` and `departments` start with Turbo; `locations` and
+  `advanced_permissions` with Business.
+- **When the plan ends**, the workspace closes and cards over the limit are hidden. Nothing is deleted.
+- Platform admins manage every company from Admin, Companies.
+
 ## API overview
 
 All routes start with `/api`. Signed-in routes expect `Authorization: Bearer <access token>`; the
 refresh token travels in an HTTP-only cookie. Each router lives in `apps/api/src/modules`.
 
-| Route        | What it covers                                                         | Access                                      |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
-| `/auth`      | Register, verify email, log in and out, refresh, password reset        | Public                                      |
-| `/public`    | Public card data and click tracking                                    | Public                                      |
-| `/directory` | Search of published cards                                              | Public                                      |
-| `/card`      | Cards, avatar and gallery uploads, QR code, vCard, custom domain check | Signed in                                   |
-| `/plans`     | Plans on sale                                                          | Public                                      |
-| `/leads`     | Messages from the lead form                                            | Signed in; sending is public                |
-| `/analytics` | Views, sources and clicks                                              | Signed in                                   |
-| `/ai`        | Bio, services and business content                                     | Signed in                                   |
-| `/team`      | Team, members and invitations                                          | Signed in; creating needs a plan with teams |
-| `/settings`  | Profile, password, sessions, account deletion                          | Signed in                                   |
-| `/stripe`    | Checkout, plan changes, billing portal, webhook                        | Signed in; webhook is signed                |
-| `/admin`     | Statistics, customers, plans, coupons                                  | Admin                                       |
-| `/health`    | Status check for hosting                                               | Public                                      |
+| Route        | What it covers                                                           | Access                                      |
+| ------------ | ------------------------------------------------------------------------ | ------------------------------------------- |
+| `/auth`      | Register, verify email, log in and out, refresh, password reset          | Public                                      |
+| `/public`    | Public card data and click tracking                                      | Public                                      |
+| `/directory` | Search of published cards                                                | Public                                      |
+| `/card`      | Cards, avatar and gallery uploads, QR code, vCard, custom domain check   | Signed in                                   |
+| `/plans`     | Plans on sale                                                            | Public                                      |
+| `/leads`     | Messages from the lead form                                              | Signed in; sending is public                |
+| `/analytics` | Views, sources and clicks                                                | Signed in                                   |
+| `/ai`        | Bio, services and business content                                       | Signed in                                   |
+| `/company`   | Company, employees, invitations, cards, departments, leads and analytics | Signed in; creating needs a plan with teams |
+| `/settings`  | Profile, password, sessions, account deletion                            | Signed in                                   |
+| `/stripe`    | Checkout, plan changes, billing portal, webhook                          | Signed in; webhook is signed                |
+| `/admin`     | Statistics, customers, companies, plans, coupons                         | Admin                                       |
+| `/health`    | Status check for hosting                                                 | Public                                      |
 
 ## License
 

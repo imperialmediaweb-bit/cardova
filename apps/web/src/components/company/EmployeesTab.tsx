@@ -208,7 +208,7 @@ export default function EmployeesTab({ company }: { company: Company }) {
             company={company}
             member={editing}
             saving={update.isPending}
-            onSubmit={({ email: _email, cardId: _cardId, ...data }) =>
+            onSubmit={({ email: _email, cardId: _cardId, resetCard: _resetCard, ...data }) =>
               update.mutate({ id: editing.id, ...data })
             }
           />

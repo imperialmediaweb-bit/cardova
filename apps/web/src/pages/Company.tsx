@@ -27,9 +27,15 @@ const TABS: {
   { id: 'employees', label: 'Employees', Panel: EmployeesTab },
   { id: 'cards', label: 'Cards', Panel: CardsTab },
   { id: 'leads', label: 'Leads', needs: 'manage_leads', Panel: LeadsTab },
-  { id: 'structure', label: 'Departments', needs: 'manage_structure', Panel: StructureTab },
+  { id: 'structure', label: 'Structure', needs: 'manage_structure', Panel: StructureTab },
   { id: 'settings', label: 'Branding', needs: 'manage_branding', Panel: SettingsTab },
 ];
+
+/** On phones the row scrolls; keep the open tab in sight. */
+const showInRow = (button: HTMLButtonElement | null) => {
+  const row = button?.parentElement;
+  if (button && row) row.scrollLeft = button.offsetLeft - row.offsetLeft - 16;
+};
 
 function Workspace({ company }: { company: CompanyData }) {
   // The tab lives in the address, so going back from a card returns to the same place.
@@ -45,6 +51,7 @@ function Workspace({ company }: { company: CompanyData }) {
             key={tab.id}
             type="button"
             aria-pressed={tab.id === current.id}
+            ref={tab.id === current.id ? showInRow : undefined}
             onClick={() => setParams({ tab: tab.id }, { replace: true })}
             className={`flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
               tab.id === current.id

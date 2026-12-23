@@ -21,11 +21,16 @@ export const ADMIN_PERMISSIONS = {
 export const DEFAULT_EMPLOYEE_PERMISSIONS = ['edit_card', 'view_analytics', 'manage_leads'];
 export const ALL_ADMIN_PERMISSIONS = Object.keys(ADMIN_PERMISSIONS);
 
+/** These affect everyone, so an administrator of one department or location never has them. */
+export const COMPANY_WIDE = ['manage_branding', 'manage_structure'];
+
 export type AdminPermission = keyof typeof ADMIN_PERMISSIONS;
 
 export const canManage = (company: Company, permission: AdminPermission) =>
   company.me.role === 'owner' ||
-  (company.me.isManager && company.me.permissions.includes(permission));
+  (company.me.isManager &&
+    company.me.permissions.includes(permission) &&
+    !(company.me.scope !== 'company' && COMPANY_WIDE.includes(permission)));
 
 /** Black or white, whichever reads better on the color. */
 export function readableOn(hex: string): string {

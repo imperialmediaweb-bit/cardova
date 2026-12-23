@@ -162,6 +162,30 @@ describe('company cards', () => {
     expect(await prisma.card.count({ where: { userId: owner.id } })).toBe(10);
   });
 
+  it('can be handed to an invited person without the details of the previous one', async () => {
+    const owner = await openCompany('plus');
+    const first = await hire(owner, { cardId: 'new' });
+    await prisma.card.update({
+      where: { id: first.card.id },
+      data: { bio: 'Old bio', avatarUrl: '/uploads/avatars/old.png' },
+    });
+    await ok(owner, 'delete', `/members/${first.member.id}`);
+    await hire(owner, { cardId: first.card.id, resetCard: true });
+    const page = await request(app).get(`/api/public/${first.card.username}`).expect(200);
+    expect(page.body.data).toMatchObject({ displayName: 'Employee', bio: '', avatarUrl: null });
+  });
+
+  it('store uploaded logos as images whatever the file is called', async () => {
+    const owner = await openCompany('plus');
+    const upload = (contentType: string) =>
+      request(app)
+        .post('/api/company/logo')
+        .set(owner.auth)
+        .attach('logo', Buffer.from('<script>1</script>'), { filename: 'page.html', contentType });
+    expect((await upload('image/png').expect(200)).body.data.logoUrl).toMatch(/\.png$/);
+    await upload('image/svg+xml').expect(400);
+  });
+
   it('go offline when the employee is deactivated and return afterwards', async () => {
     const owner = await openCompany('plus');
     const { user, member, card } = await hire(owner, { cardId: 'new' });
@@ -325,7 +349,14 @@ describe('administrators, departments and locations', () => {
       role: 'admin',
       scope: 'department',
       departmentId: sales.id,
-      permissions: ['manage_employees', 'manage_cards', 'manage_leads'],
+      // The last two reach the whole company, so the department limit overrides them.
+      permissions: [
+        'manage_employees',
+        'manage_cards',
+        'manage_leads',
+        'manage_branding',
+        'manage_structure',
+      ],
     });
 
     const members = await ok(admin.user, 'get', '/members');

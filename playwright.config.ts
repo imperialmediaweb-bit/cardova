@@ -39,6 +39,8 @@ export default defineConfig({
         JWT_REFRESH_SECRET: 'e2e-refresh-secret-0123456789',
         CLIENT_URL: `http://localhost:${PORT}`,
         STORAGE_PATH: '/tmp/cardova-e2e-uploads',
+        // The suite logs in far more often than one visitor would.
+        AUTH_RATE_LIMIT_MAX: '500',
         // Real emails go to the local catcher in e2e/support/mailbox.mjs.
         SMTP_HOST: 'localhost',
         SMTP_PORT: '2525',
