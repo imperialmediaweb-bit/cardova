@@ -1,13 +1,11 @@
 import { Request, Response } from 'express';
-import path from 'path';
-import fs from 'fs';
 import { z } from 'zod';
 import { CardService } from './card.service';
 import { DomainService } from './domain.service';
 import { updateCardSchema } from './card.schema';
+import { storeImage } from '../../utils/imageStorage';
 import { generateQR } from '../../utils/qr';
 import { buildVCard } from '../../utils/vcf';
-import { env } from '../../config/env';
 
 const createCardSchema = z.object({
   displayName: z.string().max(100).optional(),
@@ -55,46 +53,16 @@ export class CardController {
     // Verify ownership before writing anything to storage.
     await CardService.getCard(req.user!.userId, cardId);
 
-    let avatarUrl: string;
-
-    if (env.CLOUDINARY_URL) {
-      const cloudinary = (await import('cloudinary')).v2;
-      cloudinary.config({ url: env.CLOUDINARY_URL });
-
-      const result = await new Promise<any>((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          {
-            folder: 'cardova/avatars',
-            transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face' }],
-            public_id: `avatar-${cardId}`,
-            overwrite: true,
-          },
-          (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
-          },
-        );
-        stream.end(req.file!.buffer);
-      });
-
-      avatarUrl = result.secure_url;
-    } else {
-      const uploadDir = path.join(env.STORAGE_PATH, 'avatars');
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-
-      const ext = path.extname(req.file.originalname) || '.jpg';
-      const filename = `${cardId}${ext}`;
-      const filepath = path.join(uploadDir, filename);
-
-      try {
-        fs.writeFileSync(filepath, req.file.buffer);
-      } catch {
-        return res.status(500).json({ success: false, message: 'Failed to save avatar file' });
-      }
-      avatarUrl = `/uploads/avatars/${filename}`;
-    }
+    const avatarUrl = await storeImage(req.file, {
+      folder: 'avatars',
+      filename: cardId,
+      cloudinary: {
+        transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face' }],
+        public_id: `avatar-${cardId}`,
+        overwrite: true,
+      },
+      failureMessage: 'Failed to save avatar file',
+    });
 
     const result = await CardService.updateAvatarUrl(req.user!.userId, cardId, avatarUrl);
     res.json({ success: true, data: result });
@@ -108,46 +76,16 @@ export class CardController {
     const { cardId } = req.params;
     await CardService.getCard(req.user!.userId, cardId);
 
-    let imageUrl: string;
-
-    if (env.CLOUDINARY_URL) {
-      const cloudinary = (await import('cloudinary')).v2;
-      cloudinary.config({ url: env.CLOUDINARY_URL });
-
-      const publicId = `gallery-${cardId}-${Date.now()}`;
-      const result = await new Promise<any>((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          {
-            folder: 'cardova/gallery',
-            transformation: [{ width: 800, height: 800, crop: 'limit', quality: 'auto' }],
-            public_id: publicId,
-          },
-          (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
-          },
-        );
-        stream.end(req.file!.buffer);
-      });
-
-      imageUrl = result.secure_url;
-    } else {
-      const uploadDir = path.join(env.STORAGE_PATH, 'gallery');
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-
-      const ext = path.extname(req.file.originalname) || '.jpg';
-      const filename = `${cardId}-${Date.now()}${ext}`;
-      const filepath = path.join(uploadDir, filename);
-
-      try {
-        fs.writeFileSync(filepath, req.file.buffer);
-      } catch {
-        return res.status(500).json({ success: false, message: 'Failed to save gallery image' });
-      }
-      imageUrl = `/uploads/gallery/${filename}`;
-    }
+    const uploadedAt = Date.now();
+    const imageUrl = await storeImage(req.file, {
+      folder: 'gallery',
+      filename: `${cardId}-${uploadedAt}`,
+      cloudinary: {
+        transformation: [{ width: 800, height: 800, crop: 'limit', quality: 'auto' }],
+        public_id: `gallery-${cardId}-${uploadedAt}`,
+      },
+      failureMessage: 'Failed to save gallery image',
+    });
 
     res.json({ success: true, data: { url: imageUrl } });
   }

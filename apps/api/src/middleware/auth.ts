@@ -12,6 +12,8 @@ export interface AuthUser {
 }
 
 declare global {
+  // Express types can only be extended through its global namespace.
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       user?: AuthUser;

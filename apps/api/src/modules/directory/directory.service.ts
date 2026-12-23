@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 
 export class DirectoryService {
@@ -8,7 +9,7 @@ export class DirectoryService {
     page: number = 1,
     limit: number = 20,
   ) {
-    const where: any = {
+    const where: Prisma.CardWhereInput = {
       isPublished: true,
     };
 
