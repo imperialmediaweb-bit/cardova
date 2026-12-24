@@ -233,3 +233,17 @@ test('the session is in protected cookies and nothing is left for scripts', asyn
   await expect(page).toHaveURL(/dashboard/);
   await expect(page.getByRole('button', { name: /new card|upgrade/i }).first()).toBeVisible();
 });
+
+test('nothing can be typed or sent before a page has fully started', async ({ browser }) => {
+  // Without scripts the page stays in the state it has while they are still on their way.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/login');
+  await expect(page.locator('form')).toHaveCount(0);
+  await page.goto('/');
+  await expect(page.locator('form').first()).toBeAttached();
+  await expect(page.locator('form:not([inert])')).toHaveCount(0);
+  await page.goto('/directory');
+  await expect(page.locator('form[inert]')).toHaveCount(1);
+  await context.close();
+});

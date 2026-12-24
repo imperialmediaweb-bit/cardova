@@ -6,7 +6,7 @@ import type { PublicCardData } from './api/public';
 import { publicCardKey } from './api/publicCardKey';
 import { DIRECTORY_START } from './api/directory';
 import Root from './Root';
-import { pageAt } from './publicPages';
+import { Login, pageAt, Register } from './publicPages';
 import { createQueryClient, type PageData } from './queryClient';
 
 export interface PageRequest {
@@ -46,5 +46,8 @@ export async function render({ url, customDomain, card, plans, directory }: Page
   const head = helmet
     ? [helmet.title, helmet.meta, helmet.link, helmet.script].map(String).filter(Boolean).join('\n')
     : '';
-  return { html, head, pageData, file: page.file };
+  // Browsers fill in saved passwords as soon as they see the form, and React would miss that on a
+  // finished page. Sign-in pages send only their title and tags, and are built in the browser.
+  const built = page !== Login && page !== Register;
+  return { html: built ? html : null, head, pageData, file: page.file };
 }

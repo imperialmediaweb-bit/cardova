@@ -6,6 +6,7 @@ import { Search, MapPin, Briefcase, Users, ChevronLeft, ChevronRight } from 'luc
 import Navbar from '../components/layout/Navbar';
 import Spinner from '../components/ui/Spinner';
 import { client } from '../api/client';
+import { useInertUntilReady } from '../hooks/useInertUntilReady';
 import { directoryKey, NO_FILTERS } from '../api/directory';
 import { assetUrl } from '../config/site';
 
@@ -27,6 +28,7 @@ export default function Directory() {
   const [locationInput, setLocationInput] = useState('');
   const [filters, setFilters] = useState(NO_FILTERS);
   const [page, setPage] = useState(1);
+  const untilReady = useInertUntilReady();
 
   const { data, isLoading } = useQuery({
     queryKey: directoryKey(filters, page),
@@ -78,7 +80,7 @@ export default function Directory() {
         </div>
 
         {/* Search Form */}
-        <form onSubmit={handleSearch} className="mb-8">
+        <form onSubmit={handleSearch} className="mb-8" {...untilReady}>
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />

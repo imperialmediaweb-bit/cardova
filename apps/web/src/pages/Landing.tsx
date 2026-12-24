@@ -6,6 +6,7 @@ import { QrCode, Nfc, Link2, Mail, ArrowRight } from 'lucide-react';
 import QRCode from 'qrcode';
 import gsap from 'gsap';
 import CardPreview from '../components/card/CardPreview';
+import { useInertUntilReady } from '../hooks/useInertUntilReady';
 import { useAuthStore } from '../stores/authStore';
 import { PUBLIC_HOST } from '../config/site';
 import { Board, Row } from './landing/board';
@@ -135,6 +136,7 @@ function slugFor(name: string) {
 function NameForm({ id, cta }: { id: string; cta: string }) {
   const navigate = useNavigate();
   const [value, setValue] = useState('');
+  const untilReady = useInertUntilReady();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     navigate('/register', { state: { name: value.trim() } });
@@ -143,7 +145,7 @@ function NameForm({ id, cta }: { id: string; cta: string }) {
     value,
     setValue,
     form: (
-      <form className="lb-rail" onSubmit={submit}>
+      <form className="lb-rail" onSubmit={submit} {...untilReady}>
         <label htmlFor={id} className="sr-only">
           Your name
         </label>
