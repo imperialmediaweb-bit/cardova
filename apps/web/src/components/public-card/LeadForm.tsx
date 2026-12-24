@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { leadsApi } from '../../api/leads';
+import { useInertUntilReady } from '../../hooks/useInertUntilReady';
 import { brandButton } from '../../lib/company';
 import type { PublicCardTheme } from './themes';
 
@@ -20,6 +21,7 @@ export default function LeadForm({ username, theme: t, color }: LeadFormProps) {
   const [lead, setLead] = useState(EMPTY_LEAD);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const untilReady = useInertUntilReady();
 
   const setField =
     (field: keyof typeof EMPTY_LEAD) =>
@@ -59,7 +61,7 @@ export default function LeadForm({ username, theme: t, color }: LeadFormProps) {
   return (
     <div className={`mt-6 rounded-xl p-5 ${t.sectionBg} border ${t.sectionBorder}`}>
       <h3 className={`text-sm font-semibold mb-3 ${t.sectionTitle}`}>Get in Touch</h3>
-      <form onSubmit={handleSubmit} className="space-y-2">
+      <form onSubmit={handleSubmit} className="space-y-2" {...untilReady}>
         <input
           value={lead.name}
           onChange={setField('name')}

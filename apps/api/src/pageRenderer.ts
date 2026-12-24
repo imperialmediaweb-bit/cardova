@@ -15,7 +15,7 @@ interface WebApp {
     card?: unknown;
     plans?: unknown;
     directory?: unknown;
-  }): Promise<{ html: string; head: string; pageData: unknown[]; file: string }>;
+  }): Promise<{ html: string | null; head: string; pageData: unknown[]; file: string }>;
 }
 
 type Manifest = Record<string, { file: string; css?: string[]; imports?: string[] }>;
@@ -86,10 +86,10 @@ export function createPageHandler(webRoot: string) {
         .replace(/<!--page-head-->[\s\S]*<!--\/page-head-->/, () =>
           [head, pageAssets(manifest, file)].join('\n'),
         )
-        .replace(
-          '<div id="root"></div>',
-          () =>
-            `<div id="root">${html}</div>\n<script id="page-data" type="application/json">${jsonForHtml(pageData)}</script>`,
+        .replace('<div id="root"></div>', () =>
+          html === null
+            ? '<div id="root"></div>'
+            : `<div id="root">${html}</div>\n<script id="page-data" type="application/json">${jsonForHtml(pageData)}</script>`,
         );
       return res.send(body);
     } catch (err) {
