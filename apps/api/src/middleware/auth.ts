@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyAccessToken } from '../utils/jwt';
 import { prisma } from '../config/prisma';
+import { assertCsrf } from '../modules/auth/session';
 import { AppError } from './errorHandler';
 
 export interface AuthUser {
@@ -22,16 +23,18 @@ declare global {
 }
 
 export const authMiddleware = async (req: Request, _res: Response, next: NextFunction) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) {
+  const header = req.headers.authorization;
+  const bearer = header?.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = bearer ?? (req.cookies?.accessToken as string | undefined);
+  if (!token) {
     throw new AppError('Authentication required', 401);
   }
 
-  const token = authHeader.split(' ')[1];
   const payload = verifyAccessToken(token);
   if (!payload) {
     throw new AppError('Invalid or expired token', 401);
   }
+  if (!bearer) assertCsrf(req, payload.userId);
 
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },

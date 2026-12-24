@@ -1,11 +1,11 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import { Card, Prisma } from '@prisma/client';
+import type { Card, Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { onlineCardWhere } from '../card/online';
-import { hasFeature } from '../plans/features';
 import { dispatchCardWebhook } from '../../utils/webhooks';
+import { findCardByDomain, findOnlineCard, serializePublicCard } from './publicCard';
 
 /** Known traffic sources; anything else is recorded as "direct". */
 const VIEW_SOURCES = ['direct', 'qr', 'nfc', 'email', 'domain'] as const;
@@ -29,46 +29,6 @@ const clickSchema = z.object({
   type: z.enum(CLICK_TYPES),
   target: z.string().max(300).optional().default(''),
 });
-
-const publicInclude = {
-  user: { select: { name: true, plan: { select: { features: true } } } },
-  companyRecord: true,
-} satisfies Prisma.CardInclude;
-
-type PublicCard = Prisma.CardGetPayload<{ include: typeof publicInclude }>;
-
-function serialize(card: PublicCard) {
-  // Company branding lasts as long as the owner's plan includes the workspace.
-  const company = hasFeature(card.user.plan, 'teams') ? card.companyRecord : null;
-  const branding = company?.applyBranding ? company : null;
-  return {
-    username: card.username,
-    displayName: card.displayName,
-    title: card.title,
-    company: branding?.name ?? card.company,
-    location: card.location,
-    bio: card.bio,
-    avatarUrl: card.avatarUrl,
-    theme: company?.cardTheme ?? card.theme,
-    branding: branding && {
-      name: branding.name,
-      website: branding.website,
-      logoUrl: branding.logoUrl,
-      color: branding.primaryColor,
-    },
-    socialLinks: card.socialLinks,
-    showBadge: !hasFeature(card.user.plan, 'no_badge'),
-    cardType: card.cardType,
-    services: card.services,
-    customLinks: card.customLinks,
-    businessHours: card.businessHours,
-    gallery: card.gallery,
-    leadFormEnabled: card.leadFormEnabled,
-    // Stop advertising it if the plan lapsed.
-    customDomain:
-      card.domainVerified && hasFeature(card.user.plan, 'custom_domain') ? card.customDomain : null,
-  };
-}
 
 function referrerDomain(req: Request): string {
   const referrer = (req.headers.referer || req.headers.referrer || '') as string;
@@ -103,40 +63,20 @@ function recordView(req: Request, card: Card, forcedSource?: ViewSource) {
 
 export class PublicController {
   static async getCard(req: Request, res: Response) {
-    const { username } = req.params;
-
-    const card = await prisma.card.findFirst({
-      where: { ...onlineCardWhere, username },
-      include: publicInclude,
-    });
+    const card = await findOnlineCard(req.params.username);
     if (!card) throw new AppError('Card not found', 404);
 
     recordView(req, card);
-    res.json({ success: true, data: serialize(card) });
+    res.json({ success: true, data: serializePublicCard(card) });
   }
 
   /** Resolves a card by its verified custom domain (used when the app is opened on that host). */
   static async getCardByDomain(req: Request, res: Response) {
-    const host = String(req.params.host || '')
-      .toLowerCase()
-      .replace(/^www\./, '')
-      .split(':')[0];
-    if (!host) throw new AppError('Card not found', 404);
-
-    const card = await prisma.card.findFirst({
-      where: {
-        domainVerified: true,
-        ...onlineCardWhere,
-        // A lapsed plan stops serving the card on its domain.
-        user: { plan: { features: { has: 'custom_domain' } } },
-        OR: [{ customDomain: host }, { customDomain: `www.${host}` }],
-      },
-      include: publicInclude,
-    });
+    const card = await findCardByDomain(String(req.params.host || ''));
     if (!card) throw new AppError('Card not found', 404);
 
     recordView(req, card, 'domain');
-    res.json({ success: true, data: serialize(card) });
+    res.json({ success: true, data: serializePublicCard(card) });
   }
 
   /** Records a click on one of the card's links/buttons. */

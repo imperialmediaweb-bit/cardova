@@ -6,9 +6,9 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { accessToken } = useAuthStore();
+  const { signedIn } = useAuthStore();
 
-  if (!accessToken) {
+  if (!signedIn) {
     return <Navigate to="/login" replace />;
   }
 

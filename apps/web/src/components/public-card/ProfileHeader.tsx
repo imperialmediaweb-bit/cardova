@@ -25,7 +25,14 @@ export default function ProfileHeader({ card, theme: t, onTrack }: ProfileHeader
       {/* Avatar */}
       <div className="w-28 h-28 rounded-full overflow-hidden mb-5 ring-4 ring-white/10">
         {imgSrc ? (
-          <img src={imgSrc} alt={card.displayName} className="w-full h-full object-cover" />
+          <img
+            src={imgSrc}
+            alt={card.displayName}
+            width={112}
+            height={112}
+            fetchPriority="high"
+            className="w-full h-full object-cover"
+          />
         ) : (
           <div
             className="w-full h-full flex items-center justify-center bg-brass-400 text-zinc-950 text-3xl font-bold"

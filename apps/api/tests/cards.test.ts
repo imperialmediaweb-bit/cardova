@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
-import { pageStatus } from '../src/webPages';
+import { findPage } from '../src/webPages';
 import { createUser, resetDatabase } from './helpers';
 
 beforeAll(resetDatabase);
@@ -186,7 +186,7 @@ describe('card content', () => {
 
 describe('addresses for search engines', () => {
   it('lists online cards in the sitemap and answers 404 where there is nothing', async () => {
-    const user = await createUser();
+    const user = await createUser({ plan: 'business' });
     const id = await firstCardId(user.auth);
     const { username } = await prisma.card.update({
       where: { id },
@@ -196,7 +196,8 @@ describe('addresses for search engines', () => {
     expect(sitemap.headers['content-type']).toContain('xml');
     expect(sitemap.text).toContain(`/${username}</loc>`);
 
-    const status = (path: string, host = 'cardova.net') => pageStatus(path, host);
+    const status = async (path: string, customDomain: string | null = null) =>
+      (await findPage(path, customDomain)).status;
     expect(await status('/')).toBe(200);
     expect(await status('/billing/')).toBe(200);
     expect(await status('/join/abc')).toBe(200);

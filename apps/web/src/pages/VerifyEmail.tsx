@@ -34,7 +34,7 @@ export default function VerifyEmail() {
         setStatus('success');
         setMessage(res.data.message || 'Email verified successfully!');
         // Someone already signed in may have confirmed a new address.
-        if (useAuthStore.getState().accessToken) {
+        if (useAuthStore.getState().signedIn) {
           authApi
             .getMe()
             .then((me) => updateUser(me.data.data))

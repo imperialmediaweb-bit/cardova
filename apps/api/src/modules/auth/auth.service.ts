@@ -1,10 +1,12 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { serializeSessionUser, sessionUserSelect } from './sessionUser';
+import { env } from '../../config/env';
 import { prisma } from '../../config/prisma';
 import { signAccessToken, signRefreshToken } from '../../utils/jwt';
 import { emailQueue } from '../../jobs/emailQueue';
 import {
+  sendLoginBlockedEmail,
   sendPasswordChangedEmail,
   sendPasswordResetEmail,
   sendVerificationEmail,
@@ -15,6 +17,7 @@ import { hashToken } from '../../utils/tokenHash';
 import { isDemoEmail } from '../../utils/demoAccounts';
 import { RegisterInput, LoginInput } from './auth.schema';
 import { confirmEmailChange } from './emailChange';
+import { ACCOUNT_ATTEMPTS, assertNotBlocked, clearAttempts, countAttempt } from './throttle';
 
 const SALT_ROUNDS = 12;
 
@@ -35,7 +38,9 @@ async function deliver(type: 'verify' | 'reset', email: string, token: string): 
 }
 
 export class AuthService {
-  static async register(data: RegisterInput) {
+  static async register(data: RegisterInput, ip = 'unknown') {
+    await countAttempt('register-ip', ip, env.AUTH_RATE_LIMIT_MAX);
+    await countAttempt('register', data.email, ACCOUNT_ATTEMPTS);
     const existing = await prisma.user.findUnique({ where: { email: data.email } });
     if (existing) {
       throw new AppError('Email already registered', 409);
@@ -90,19 +95,28 @@ export class AuthService {
     return { message: 'Email verified successfully. You can now log in.' };
   }
 
-  static async login(data: LoginInput) {
+  static async login(data: LoginInput, ip = 'unknown') {
+    await assertNotBlocked('login-ip', ip);
     const user = await prisma.user.findUnique({
       where: { email: data.email },
       include: { plan: true },
     });
-    if (!user) {
-      throw new AppError('Invalid email or password', 401);
+    // The demo passwords are public, so blocking those accounts would only lock out visitors.
+    const limited = !isDemoEmail(data.email);
+    if (limited) {
+      await countAttempt('login', data.email, ACCOUNT_ATTEMPTS, () => {
+        if (!user) return;
+        sendLoginBlockedEmail(user.email, user.name).catch((err) =>
+          console.error('The blocked sign-in notice could not be sent:', err.message),
+        );
+      });
     }
 
-    const validPassword = await bcrypt.compare(data.password, user.password);
-    if (!validPassword) {
+    if (!user || !(await bcrypt.compare(data.password, user.password))) {
+      await countAttempt('login-ip', ip, env.AUTH_RATE_LIMIT_MAX);
       throw new AppError('Invalid email or password', 401);
     }
+    if (limited) await clearAttempts('login', data.email);
 
     if (!user.emailVerified) {
       throw new AppError('Please verify your email before logging in', 403);
@@ -221,6 +235,8 @@ export class AuthService {
 
     // Invalidate all refresh tokens
     await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
+    // The owner has the mailbox: whoever was guessing no longer blocks them.
+    await clearAttempts('login', user.email);
 
     sendPasswordChangedEmail(user.email, user.name).catch((err) =>
       console.error('The password notice could not be sent:', err.message),

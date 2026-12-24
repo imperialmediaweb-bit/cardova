@@ -10,6 +10,7 @@ import path from 'path';
 import { env } from './config/env';
 import { asyncHandler } from './middleware/asyncHandler';
 import { errorHandler } from './middleware/errorHandler';
+import { refuseOtherSites } from './modules/auth/session';
 import { authRouter } from './modules/auth/auth.router';
 import { cardRouter } from './modules/card/card.router';
 import { aiRouter } from './modules/ai/ai.router';
@@ -23,7 +24,8 @@ import { planRouter } from './modules/plans/plan.router';
 import { companyRouter } from './modules/company/company.router';
 import { whiteLabelRouter } from './modules/whitelabel/whitelabel.router';
 import { directoryRouter } from './modules/directory/directory.router';
-import { pageStatus, robots, sitemap } from './webPages';
+import { createPageHandler } from './pageRenderer';
+import { robots, sitemap } from './webPages';
 
 const app = express();
 
@@ -34,9 +36,32 @@ app.set('trust proxy', 1);
 // Security
 app.use(
   helmet({
-    contentSecurityPolicy: env.NODE_ENV === 'production' ? false : undefined,
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        scriptSrcAttr: ["'none'"],
+        // Card colors and notifications set styles from code, which needs 'unsafe-inline'.
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        fontSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"],
+      },
+    },
   }),
 );
+app.use((_req, res, next) => {
+  res.set(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+  );
+  next();
+});
 app.use(
   cors({
     origin: corsOrigin,
@@ -94,7 +119,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 // API routes
-app.use('/api/auth', authLimiter, authRouter);
+app.use('/api/auth', authLimiter, refuseOtherSites, authRouter);
 app.use('/api/card', cardRouter);
 app.use('/api/ai', aiRouter);
 app.use('/api/stripe', stripeRouter);
@@ -121,12 +146,10 @@ if (env.NODE_ENV === 'production') {
   );
   app.use(express.static(webDist, { maxAge: '1d', index: false }));
 
-  // SPA fallback: any non-API route serves index.html, which shows its own "not found" page.
-  app.get('*', async (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
-    const status = await pageStatus(req.path, req.hostname).catch(() => 200);
-    res.status(status).sendFile(path.join(webDist, 'index.html'));
-  });
+  const showPage = asyncHandler(createPageHandler(path.join(webDist, '..')));
+  app.get('*', (req, res, next) =>
+    req.path.startsWith('/api') ? next() : showPage(req, res, next),
+  );
 }
 
 // Error handler (must be last)

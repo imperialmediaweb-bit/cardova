@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
 import { setUserPlan } from '../src/modules/plans/cardLimit';
-import { createUser, PASSWORD, resetDatabase, TestUser } from './helpers';
+import { browserHeaders, createUser, PASSWORD, resetDatabase, TestUser } from './helpers';
 
 beforeAll(resetDatabase);
 
@@ -93,7 +93,7 @@ describe('invitations', () => {
       .post('/api/auth/login')
       .send({ email: 'new.person@example.com', password: PASSWORD })
       .expect(200);
-    const auth = { Authorization: `Bearer ${login.body.data.accessToken}` };
+    const auth = browserHeaders(login);
     const cards = await request(app).get('/api/card').set(auth).expect(200);
     expect(cards.body.data).toHaveLength(1);
     expect(cards.body.data[0].companyWorkspace.name).toBe('Join Co');

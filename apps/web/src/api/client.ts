@@ -1,5 +1,5 @@
-import axios from 'axios';
-import { useAuthStore } from '../stores/authStore';
+import axios, { type InternalAxiosRequestConfig } from 'axios';
+import { csrfToken, useAuthStore } from '../stores/authStore';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -11,81 +11,59 @@ const client = axios.create({
   },
 });
 
-// Attach access token
 client.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().accessToken;
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+  const token = csrfToken();
+  if (token) config.headers['X-CSRF-Token'] = token;
   return config;
 });
 
-// Handle 401 with token refresh
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (value: unknown) => void;
-  reject: (reason?: unknown) => void;
-}> = [];
+let renewal: Promise<void> | null = null;
 
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
+/** Renews the session once for all waiting requests, one browser tab at a time. */
+function renewSession(): Promise<void> {
+  const renew = async () => {
+    const res = await axios.post(`${API_URL}/api/auth/refresh`, {}, { withCredentials: true });
+    useAuthStore.getState().setAuth(res.data.data.user);
+  };
+  if (!renewal) {
+    const running: Promise<void> = navigator.locks
+      ? navigator.locks.request('cardova-session', renew).then(() => undefined)
+      : renew();
+    renewal = running.finally(() => {
+      renewal = null;
+    });
+  }
+  return renewal;
+}
 
 client.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
-
+    const request = error.config as
+      | (InternalAxiosRequestConfig & { retried?: boolean })
+      | undefined;
+    const isSessionCheck = request?.url === '/auth/me';
     if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      !originalRequest.url?.includes('/auth/')
+      error.response?.status !== 401 ||
+      !request ||
+      request.retried ||
+      (request.url?.includes('/auth/') && !isSessionCheck)
     ) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return client(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        const response = await axios.post(
-          `${API_URL}/api/auth/refresh`,
-          {},
-          { withCredentials: true },
-        );
-
-        const { accessToken, user } = response.data.data;
-        useAuthStore.getState().setAuth(user, accessToken);
-        processQueue(null, accessToken);
-
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-        return client(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        useAuthStore.getState().logout();
-        window.location.href = '/login';
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
+      return Promise.reject(error);
     }
 
-    return Promise.reject(error);
+    request.retried = true;
+    try {
+      await renewSession();
+    } catch (renewError) {
+      if (axios.isAxiosError(renewError) && renewError.response?.status === 401) {
+        useAuthStore.getState().logout();
+        // The check also runs on public pages, which stay open for everyone.
+        if (!isSessionCheck) window.location.href = '/login';
+      }
+      return Promise.reject(renewError);
+    }
+    return client(request);
   },
 );
 
