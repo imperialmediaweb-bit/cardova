@@ -1,13 +1,15 @@
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 
 export default function Privacy() {
   return (
     <>
-      <Helmet>
-        <title>Privacy Policy — Cardova</title>
-      </Helmet>
+      <PageMeta
+        title="Privacy Policy — Cardova"
+        description="What information Cardova collects, why, who can see it and how to have it deleted."
+        path="/privacy"
+      />
       <Navbar />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
         <h1 className="text-3xl font-bold text-zinc-100 mb-2">Privacy Policy</h1>
@@ -110,8 +112,8 @@ export default function Privacy() {
           <section>
             <h2 className="text-lg font-semibold text-zinc-200 mb-3">8. Cookies</h2>
             <p>
-              We use essential cookies for authentication (JWT tokens stored in localStorage). We do
-              not use tracking cookies or third-party analytics cookies.
+              We use essential cookies for authentication (sign-in cookies that scripts cannot
+              read). We do not use tracking cookies or third-party analytics cookies.
             </p>
           </section>
 

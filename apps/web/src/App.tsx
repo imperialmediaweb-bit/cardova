@@ -1,8 +1,5 @@
 import { Navigate, Routes, Route } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
-const Landing = lazy(() => import('./pages/Landing'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
 const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 const CancelEmailChange = lazy(() => import('./pages/CancelEmailChange'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
@@ -15,58 +12,34 @@ const Leads = lazy(() => import('./pages/Leads'));
 const Company = lazy(() => import('./pages/Company'));
 const CompanyCard = lazy(() => import('./pages/CompanyCard'));
 const Join = lazy(() => import('./pages/Join'));
-const Terms = lazy(() => import('./pages/Terms'));
-const Privacy = lazy(() => import('./pages/Privacy'));
-const Directory = lazy(() => import('./pages/Directory'));
-const PublicCard = lazy(() => import('./pages/PublicCard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import AdminRoute from './components/layout/AdminRoute';
 import { useAuthStore } from './stores/authStore';
 import { authApi } from './api/auth';
-import { PUBLIC_HOST } from './config/site';
+import { Directory, Landing, Login, Privacy, PublicCard, Register, Terms } from './publicPages';
 
-/**
- * Hosts the app itself lives on. Any other hostname is a customer's verified
- * custom domain (CNAME → PUBLIC_HOST) and renders that customer's card only.
- */
-function isAppHost(host: string): boolean {
-  const h = host.toLowerCase();
-  if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]') return true;
-  if (h === PUBLIC_HOST || h.endsWith(`.${PUBLIC_HOST}`)) return true;
-  if (h.endsWith('.railway.app')) return true;
-  const extra =
-    (import.meta.env.VITE_APP_HOSTS as string | undefined)
-      ?.split(',')
-      .map((s) => s.trim().toLowerCase()) ?? [];
-  return extra.includes(h);
+interface AppProps {
+  /** Set when the page is opened on a customer's own domain, which shows only their card. */
+  customDomain: string | null;
 }
 
-function App() {
-  const { setAuth, logout } = useAuthStore();
-  const host = window.location.hostname;
-  const customHost = !isAppHost(host);
+function App({ customDomain }: AppProps) {
+  const { setAuth } = useAuthStore();
 
   // Hooks stay unconditional; the custom-host branch only affects what is rendered.
   useEffect(() => {
-    if (customHost) return;
-    const token = useAuthStore.getState().accessToken;
-    if (token) {
-      authApi
-        .getMe()
-        .then((res) => {
-          setAuth(res.data.data, token);
-        })
-        .catch(() => {
-          logout();
-        });
-    }
-  }, [setAuth, logout, customHost]);
+    if (customDomain || !useAuthStore.getState().signedIn) return;
+    authApi
+      .getMe()
+      .then((res) => setAuth(res.data.data))
+      .catch(() => {}); // An ended session is handled in api/client.ts.
+  }, [setAuth, customDomain]);
 
-  if (customHost) {
+  if (customDomain) {
     return (
       <Suspense fallback={<PageFallback />}>
-        <PublicCard domain={host} />
+        <PublicCard domain={customDomain} />
       </Suspense>
     );
   }

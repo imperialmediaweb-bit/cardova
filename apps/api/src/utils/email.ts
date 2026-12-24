@@ -256,6 +256,23 @@ export async function sendPasswordChangedEmail(email: string, name: string): Pro
   );
 }
 
+export async function sendLoginBlockedEmail(email: string, name: string): Promise<void> {
+  await sendEmail(
+    email,
+    'Sign-in to your Cardova account was paused',
+    emailTemplate(
+      'Too many wrong passwords',
+      paragraph(
+        `Hi ${escapeHtml(name)}, someone entered a wrong password for your account several times, so signing in is paused for 15 minutes.`,
+      ) +
+        button('Reset Password', '/forgot-password') +
+        footnote(
+          'If this was you, wait or reset your password to sign in at once. If not, your account is safe; a strong password keeps it that way.',
+        ),
+    ),
+  );
+}
+
 export async function sendPaymentFailedEmail(
   email: string,
   name: string,

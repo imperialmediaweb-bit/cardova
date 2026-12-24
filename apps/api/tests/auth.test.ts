@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 
 const sentTokens = {
@@ -17,6 +17,9 @@ vi.mock('../src/utils/email', () => ({
   }),
   sendWelcomeEmail: vi.fn(async () => undefined),
   sendUpgradeEmail: vi.fn(async () => undefined),
+  sendLoginBlockedEmail: vi.fn(async (email: string) => {
+    notices.push(`blocked:${email}`);
+  }),
   sendPasswordChangedEmail: vi.fn(async (email: string) => {
     notices.push(`password:${email}`);
   }),
@@ -32,7 +35,15 @@ vi.mock('../src/utils/email', () => ({
 import { app } from '../src/app';
 import { prisma } from '../src/config/prisma';
 import { hashToken } from '../src/utils/tokenHash';
-import { createUser, PASSWORD, refreshCookie, resetDatabase } from './helpers';
+import {
+  browserHeaders,
+  cookieFrom,
+  createUser,
+  PASSWORD,
+  refreshCookie,
+  resetDatabase,
+} from './helpers';
+import { blockLength, countAttempt } from '../src/modules/auth/throttle';
 
 beforeAll(resetDatabase);
 afterAll(() => prisma.$disconnect());
@@ -65,7 +76,7 @@ describe('registration and email verification', () => {
 
     const login = await request(app).post('/api/auth/login').send({ email, password: 'Secret123' });
     expect(login.status).toBe(200);
-    expect(login.body.data.accessToken).toEqual(expect.any(String));
+    expect(login.body.data).toEqual({ user: expect.objectContaining({ email }) });
   });
 
   it('says so when the link is opened again, and rejects unknown links', async () => {
@@ -267,5 +278,122 @@ describe('changing the email', () => {
       data: { pendingEmailExpiry: new Date(0) },
     });
     await open(sentTokens.change.at(-1)!).expect(400);
+  });
+});
+
+describe('session cookies', () => {
+  const signIn = async () => {
+    const user = await createUser();
+    return request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD });
+  };
+
+  it('keeps the session where scripts cannot read it', async () => {
+    const login = await signIn();
+    const cookies = login.headers['set-cookie'] as unknown as string[];
+    for (const name of ['accessToken', 'refreshToken']) {
+      const cookie = cookies.find((c) => c.startsWith(`${name}=`));
+      expect(cookie).toContain('HttpOnly');
+      expect(cookie).toContain('SameSite=Lax');
+    }
+    expect(JSON.stringify(login.body)).not.toContain(cookieFrom(login, 'accessToken').slice(12));
+  });
+
+  it('accepts changes only with the token of this session', async () => {
+    const login = await signIn();
+    const headers = browserHeaders(login);
+    const other = browserHeaders(await signIn());
+    const rename = () => request(app).put('/api/settings/profile').send({ name: 'Renamed' });
+
+    await request(app).get('/api/auth/me').set('Cookie', headers.Cookie).expect(200);
+    await rename().set('Cookie', headers.Cookie).expect(403);
+    await rename()
+      .set({ ...headers, 'X-CSRF-Token': other['X-CSRF-Token'] })
+      .expect(403);
+    await rename().set(headers).expect(200);
+  });
+
+  it('refuses sign-ins started by another website', async () => {
+    const user = await createUser();
+    await request(app)
+      .post('/api/auth/login')
+      .set('Sec-Fetch-Site', 'cross-site')
+      .send({ email: user.email, password: PASSWORD })
+      .expect(403);
+  });
+});
+
+describe('repeated attempts', () => {
+  beforeEach(() => prisma.authThrottle.deleteMany());
+
+  const login = (email: string, password: string) =>
+    request(app).post('/api/auth/login').send({ email, password });
+
+  it('pauses the account after 5 wrong passwords, tells the owner and grows the pause', async () => {
+    const user = await createUser();
+    for (let i = 0; i < 5; i += 1) await login(user.email, 'Wrong1234').expect(401);
+    const blocked = await login(user.email, 'Wrong1234').expect(429);
+    expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(14 * 60);
+    // Even the right password waits, or guessing could go on during the pause.
+    await login(user.email.toUpperCase(), PASSWORD).then((res) => expect(res.status).not.toBe(200));
+    await login(user.email, PASSWORD).expect(429);
+    expect(notices.filter((n) => n === `blocked:${user.email}`)).toHaveLength(1);
+
+    expect([1, 2, 3, 4, 20].map((n) => blockLength(n) / 60000)).toEqual([15, 30, 60, 120, 1440]);
+
+    // The pause passes and guessing goes on: the next pause is twice as long.
+    await prisma.authThrottle.updateMany({ data: { blockedUntil: new Date(Date.now() - 1) } });
+    for (let i = 0; i < 5; i += 1) await login(user.email, 'Wrong1234').expect(401);
+    const again = await login(user.email, 'Wrong1234').expect(429);
+    expect(Number(again.headers['retry-after'])).toBeGreaterThan(29 * 60);
+    expect(notices.filter((n) => n === `blocked:${user.email}`)).toHaveLength(1);
+  });
+
+  it('lets no extra guesses through when they arrive together', async () => {
+    const user = await createUser();
+    const results = await Promise.all(
+      Array.from({ length: 12 }, () => login(user.email, 'Wrong1234')),
+    );
+    expect(results.filter((r) => r.status === 401)).toHaveLength(5);
+    expect(results.filter((r) => r.status === 429)).toHaveLength(7);
+  });
+
+  it('forgets the mistakes after a correct sign-in, and unlocks with a password reset', async () => {
+    const user = await createUser();
+    for (let i = 0; i < 4; i += 1) await login(user.email, 'Wrong1234').expect(401);
+    await login(user.email, PASSWORD).expect(200);
+    for (let i = 0; i < 5; i += 1) await login(user.email, 'Wrong1234').expect(401);
+    await login(user.email, PASSWORD).expect(429);
+
+    await request(app).post('/api/auth/forgot-password').send({ email: user.email }).expect(200);
+    await request(app)
+      .post('/api/auth/reset-password')
+      .send({ token: sentTokens.reset.at(-1), password: 'Changed123' })
+      .expect(200);
+    await login(user.email, 'Changed123').expect(200);
+  });
+
+  it('treats unknown addresses the same, so it does not reveal who has an account', async () => {
+    for (let i = 0; i < 5; i += 1) await login('ghost@example.com', 'Wrong1234').expect(401);
+    await login('ghost@example.com', 'Wrong1234').expect(429);
+    expect(notices).not.toContain('blocked:ghost@example.com');
+
+    // Reset emails are counted the same way; other tests here use up the hourly limit by address.
+    for (let i = 0; i < 5; i += 1) await countAttempt('reset', 'ghost@example.com', 5);
+    await expect(countAttempt('reset', 'Ghost@example.com', 5)).rejects.toMatchObject({
+      statusCode: 429,
+    });
+  });
+
+  it('pauses an address that keeps guessing across accounts', async () => {
+    const user = await createUser();
+    for (let i = 0; i < 20; i += 1) await login(`guess${i}@example.com`, 'Wrong1234').expect(401);
+    await login('guess20@example.com', 'Wrong1234').expect(429);
+    await login(user.email, PASSWORD).expect(429);
+  });
+
+  it('never locks the public demo accounts', async () => {
+    const demo = await createUser({ email: 'tester@demo.cardova.app' });
+    for (let i = 0; i < 8; i += 1) await login(demo.email, 'Wrong1234').expect(401);
+    await login(demo.email, PASSWORD).expect(200);
   });
 });

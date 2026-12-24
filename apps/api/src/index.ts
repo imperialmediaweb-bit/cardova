@@ -3,6 +3,7 @@ import { env } from './config/env';
 import { prisma } from './config/prisma';
 import { redis } from './config/redis';
 import { startEmailWorker } from './jobs/emailWorker';
+import { removeOldAttempts } from './modules/auth/throttle';
 import bcrypt from 'bcryptjs';
 
 /** Creates the owner's admin account from ADMIN_EMAIL and ADMIN_PASSWORD, or gives an existing one the role. */
@@ -327,6 +328,7 @@ async function main() {
 
     // Start email worker (if Redis available)
     startEmailWorker();
+    removeOldAttempts().catch((err) => console.error('Old attempts not removed:', err.message));
 
     // Start server
     const server = app.listen(env.PORT, () => {

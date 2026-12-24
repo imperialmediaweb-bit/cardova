@@ -92,6 +92,10 @@ export default function BusinessSections({ card, theme: t, onTrack }: BusinessSe
                 <img
                   src={assetUrl(item.url)}
                   alt={item.caption || ''}
+                  width={300}
+                  height={300}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 {item.caption && (

@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import BrandMark from '../components/brand/BrandMark';
 import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 import { QrCode, Nfc, Link2, Mail, ArrowRight } from 'lucide-react';
 import QRCode from 'qrcode';
 import gsap from 'gsap';
@@ -226,13 +226,11 @@ export default function Landing() {
 
   return (
     <div className="lb" ref={root}>
-      <Helmet>
-        <title>Cardova — Your Digital Business Card</title>
-        <meta
-          name="description"
-          content="A digital business card with your contact details, links, services and a lead form, shared by QR code, NFC tap or link. Free to start."
-        />
-      </Helmet>
+      <PageMeta
+        title="Cardova — Your Digital Business Card"
+        description="A digital business card with your contact details, links, services and a lead form, shared by QR code, NFC tap or link. Free to start."
+        path="/"
+      />
       <div className="lb-grain" aria-hidden="true" />
       <div className="lb-light" aria-hidden="true" />
 

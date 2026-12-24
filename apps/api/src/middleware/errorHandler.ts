@@ -3,7 +3,12 @@ import { ZodError } from 'zod';
 
 export class AppError extends Error {
   statusCode: number;
-  constructor(message: string, statusCode: number = 400) {
+  constructor(
+    message: string,
+    statusCode: number = 400,
+    /** Seconds to wait before trying again. */
+    readonly retryAfter?: number,
+  ) {
     super(message);
     this.statusCode = statusCode;
     this.name = 'AppError';
@@ -12,6 +17,7 @@ export class AppError extends Error {
 
 export const errorHandler = (err: Error, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof AppError) {
+    if (err.retryAfter) res.set('Retry-After', String(err.retryAfter));
     return res.status(err.statusCode).json({
       success: false,
       message: err.message,

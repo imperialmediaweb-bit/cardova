@@ -306,3 +306,17 @@ model Location {
 
   @@unique([companyId, name])
 }
+
+/// Sign-in, sign-up and reset attempts, counted per account and per IP address.
+model AuthThrottle {
+  /// Hashed, so the table holds no addresses.
+  key          String    @id
+  attempts     Int       @default(0)
+  /// How many times it was blocked; each block lasts longer than the one before.
+  strikes      Int       @default(0)
+  windowStart  DateTime  @default(now())
+  blockedUntil DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([updatedAt])
+}

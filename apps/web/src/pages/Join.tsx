@@ -80,7 +80,7 @@ export default function Join() {
       const account = await companyApi.registerAndJoin(token, { name: fullName, password });
       if (!account.verified) return setCheckEmail(true);
       const res = await authApi.login({ email: account.email, password });
-      setAuth(res.data.data.user, res.data.data.accessToken);
+      setAuth(res.data.data.user);
       joined();
     });
   };

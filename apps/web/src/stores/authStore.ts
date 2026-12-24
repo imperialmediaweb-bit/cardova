@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import type { Feature } from '../lib/plan';
 
 export interface User {
@@ -22,29 +21,43 @@ export interface User {
 
 interface AuthState {
   user: User | null;
-  accessToken: string | null;
-  setAuth: (user: User, accessToken: string) => void;
-  setToken: (accessToken: string) => void;
+  /** A session seems to exist; the server decides. The session itself is in httpOnly cookies. */
+  signedIn: boolean;
+  setAuth: (user: User) => void;
   updateUser: (updates: Partial<User>) => void;
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      accessToken: null,
-      setAuth: (user, accessToken) => set({ user, accessToken }),
-      setToken: (accessToken) => set({ accessToken }),
-      updateUser: (updates) =>
-        set((state) => ({
-          user: state.user ? { ...state.user, ...updates } : null,
-        })),
-      logout: () => set({ user: null, accessToken: null }),
-    }),
-    {
-      name: 'cardova-auth',
-      partialize: (state) => ({ accessToken: state.accessToken }),
-    },
-  ),
-);
+/** Where the session was kept before it moved to cookies. */
+const OLD_STORAGE_KEY = 'cardova-auth';
+
+/** Set next to the session cookies. Sent back as a header to prove the request is ours. */
+export function csrfToken(): string | undefined {
+  if (typeof document === 'undefined') return undefined;
+  return /(?:^|;\s*)csrfToken=([^;]+)/.exec(document.cookie)?.[1];
+}
+
+function hasSession(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    // People signed in before the change still have a refresh cookie: keep them signed in.
+    const old = localStorage.getItem(OLD_STORAGE_KEY)?.includes('"accessToken":"');
+    localStorage.removeItem(OLD_STORAGE_KEY);
+    if (old) return true;
+  } catch {
+    // Storage is blocked: there is nothing old to carry over.
+  }
+  return !!csrfToken();
+}
+
+export const useAuthStore = create<AuthState>()((set) => ({
+  user: null,
+  signedIn: hasSession(),
+  setAuth: (user) => set({ user, signedIn: true }),
+  updateUser: (updates) =>
+    set((state) => ({ user: state.user ? { ...state.user, ...updates } : null })),
+  logout: () => {
+    document.cookie = 'csrfToken=; path=/; max-age=0';
+    set({ user: null, signedIn: false });
+  },
+}));

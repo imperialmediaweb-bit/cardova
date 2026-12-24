@@ -6,9 +6,9 @@ interface AdminRouteProps {
 }
 
 export default function AdminRoute({ children }: AdminRouteProps) {
-  const { accessToken, user } = useAuthStore();
+  const { signedIn, user } = useAuthStore();
 
-  if (!accessToken) {
+  if (!signedIn) {
     return <Navigate to="/login" replace />;
   }
 

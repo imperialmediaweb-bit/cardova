@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 import { useQuery } from '@tanstack/react-query';
 import { Search, MapPin, Briefcase, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Spinner from '../components/ui/Spinner';
 import { client } from '../api/client';
+import { directoryKey, NO_FILTERS } from '../api/directory';
 import { assetUrl } from '../config/site';
 
 interface DirectoryCard {
@@ -24,11 +25,11 @@ export default function Directory() {
   const [searchInput, setSearchInput] = useState('');
   const [professionInput, setProfessionInput] = useState('');
   const [locationInput, setLocationInput] = useState('');
-  const [filters, setFilters] = useState({ q: '', profession: '', location: '' });
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [page, setPage] = useState(1);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['directory', filters, page],
+    queryKey: directoryKey(filters, page),
     queryFn: () =>
       client
         .get<{
@@ -62,13 +63,11 @@ export default function Directory() {
 
   return (
     <>
-      <Helmet>
-        <title>Directory — Find Professionals on Cardova</title>
-        <meta
-          name="description"
-          content="Browse and discover professionals, businesses, and freelancers on Cardova. Search by profession, location, or name."
-        />
-      </Helmet>
+      <PageMeta
+        title="Directory — Find Professionals on Cardova"
+        description="Browse and discover professionals, businesses, and freelancers on Cardova. Search by profession, location, or name."
+        path="/directory"
+      />
       <Navbar />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -161,6 +160,8 @@ export default function Directory() {
                         <img
                           src={assetUrl(card.avatarUrl)}
                           alt={card.displayName}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       ) : (

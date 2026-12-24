@@ -42,11 +42,21 @@ export async function createUser(
   return { id: user.id, email, auth: { Authorization: `Bearer ${token}` } };
 }
 
-/** Extracts the refresh cookie value from a supertest response. */
-export function refreshCookie(res: { headers: Record<string, unknown> }): string {
+type WithCookies = { headers: Record<string, unknown> };
+
+/** The value of a cookie set by a response, as "name=value". */
+export function cookieFrom(res: WithCookies, name: string): string {
   const raw = res.headers['set-cookie'];
   const cookies = Array.isArray(raw) ? raw : [String(raw ?? '')];
-  const match = cookies.find((c: string) => c.startsWith('refreshToken='));
-  if (!match) throw new Error('refreshToken cookie missing');
+  const match = cookies.find((c: string) => c.startsWith(`${name}=`));
+  if (!match) throw new Error(`${name} cookie missing`);
   return match.split(';')[0];
 }
+
+export const refreshCookie = (res: WithCookies) => cookieFrom(res, 'refreshToken');
+
+/** Headers a signed-in browser sends: the session cookie and the token that proves the origin. */
+export const browserHeaders = (login: WithCookies) => ({
+  Cookie: cookieFrom(login, 'accessToken'),
+  'X-CSRF-Token': cookieFrom(login, 'csrfToken').split('=')[1],
+});

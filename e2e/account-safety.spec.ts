@@ -174,3 +174,62 @@ test('missing pages answer 404 and the sitemap is real', async ({ request }) => 
   expect(sitemap.headers()['content-type']).toContain('xml');
   expect(await sitemap.text()).toContain('<urlset');
 });
+
+test('pages arrive complete, each with its own title, picture and structured data', async ({
+  page,
+  request,
+}) => {
+  const html = await (await request.get('/luminous')).text();
+  expect(html).toContain('<title data-rh="true">Alex Rivera');
+  expect(html).toContain('rel="canonical" href="https://cardova.net/luminous"');
+  expect(html).toContain('property="og:image"');
+  const business = JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(html)![1]);
+  expect(business).toMatchObject({ '@type': 'LocalBusiness', name: 'Luminous Digital' });
+  expect(business.openingHoursSpecification.length).toBeGreaterThan(0);
+  expect(business.makesOffer.length).toBeGreaterThan(0);
+  expect(await (await request.get('/sarahchen')).text()).toContain('"@type":"Person"');
+  expect(await (await request.get('/robots.txt')).text()).toContain('Allow: /');
+
+  // The browser takes over the finished page without building it again or breaking a policy.
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  for (const path of ['/', '/luminous', '/directory', '/login']) {
+    const response = await page.goto(path, { waitUntil: 'networkidle' });
+    const headers = response!.headers();
+    expect(headers['content-security-policy']).toContain("script-src 'self'");
+    expect(headers['permissions-policy']).toContain('camera=()');
+    await expect(page.locator('head title')).toHaveCount(1);
+  }
+  expect(problems).toEqual([]);
+});
+
+test('the session is in protected cookies and nothing is left for scripts', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('sarah@demo.cardova.app');
+  await page.getByLabel('Password', { exact: true }).fill('Demo123!');
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await page.waitForURL('**/dashboard');
+
+  const session = (await context.cookies()).filter((c) => /^(access|refresh)Token$/.test(c.name));
+  const all = await context.cookies([`${new URL(page.url()).origin}/api/auth/me`]);
+  expect(
+    all
+      .filter((c) => c.httpOnly)
+      .map((c) => c.name)
+      .sort(),
+  ).toEqual(['accessToken', 'refreshToken']);
+  expect(session.every((c) => c.secure && c.sameSite === 'Lax')).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('cardova-auth'))).toBeNull();
+
+  // When the short session ends, the page renews it by itself.
+  await context.clearCookies({ name: 'accessToken' });
+  await page.reload();
+  await expect(page).toHaveURL(/dashboard/);
+  await expect(page.getByRole('button', { name: /new card|upgrade/i }).first()).toBeVisible();
+});

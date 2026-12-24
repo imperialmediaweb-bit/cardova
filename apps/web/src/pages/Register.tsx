@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 import AuthShell, { Field } from './landing/AuthShell';
 import { authApi } from '../api/auth';
 import { getErrorMessage, getFieldErrors } from '../api/errors';
@@ -69,9 +70,11 @@ export default function Register() {
 
   return (
     <>
-      <Helmet>
-        <title>Sign Up — Cardova</title>
-      </Helmet>
+      <PageMeta
+        title="Sign Up — Cardova"
+        description="Create your digital business card and share it by QR code, NFC tap or link."
+        path="/register"
+      />
       <AuthShell
         title="Put your name up"
         lede="Your digital business card, ready in a minute. Free to start."

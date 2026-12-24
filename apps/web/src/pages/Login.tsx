@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 import AuthShell, { Field } from './landing/AuthShell';
 import { authApi } from '../api/auth';
 import { getErrorMessage, getFieldErrors } from '../api/errors';
@@ -24,8 +24,7 @@ export default function Login() {
 
     try {
       const res = await authApi.login({ email, password });
-      const { accessToken, user } = res.data.data;
-      setAuth(user, accessToken);
+      setAuth(res.data.data.user);
       toast.success('Welcome back!');
       navigate(afterLogin(params));
     } catch (err) {
@@ -39,9 +38,11 @@ export default function Login() {
 
   return (
     <>
-      <Helmet>
-        <title>Log In — Cardova</title>
-      </Helmet>
+      <PageMeta
+        title="Log In — Cardova"
+        description="Log in to update your digital business card, see who viewed it and answer your leads."
+        path="/login"
+      />
       <AuthShell
         title="Welcome back"
         lede="Log in to update your card, see who viewed it and answer your leads."

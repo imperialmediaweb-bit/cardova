@@ -11,6 +11,7 @@ import { getPublicCardTheme } from '../components/public-card/themes';
 import { buildVCard } from '../components/public-card/vcard';
 import Spinner from '../components/ui/Spinner';
 import { publicApi, ClickType } from '../api/public';
+import { publicCardKey } from '../api/publicCardKey';
 import { publicCardUrl } from '../config/site';
 import { downloadBlob } from '../lib/download';
 
@@ -25,12 +26,8 @@ export default function PublicCard({ domain }: PublicCardProps) {
   // "?src=qr" is embedded in generated QR codes so scans can be told apart from direct visits.
   const src = searchParams.get('src');
 
-  const {
-    data: card,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: domain ? ['public-card-domain', domain] : ['public-card', params.username, src],
+  const { data: card, isLoading } = useQuery({
+    queryKey: publicCardKey(domain ? { domain } : { username: params.username, src }),
     queryFn: () =>
       (domain ? publicApi.getCardByDomain(domain) : publicApi.getCard(params.username!, src)).then(
         (res) => res.data.data,
@@ -78,7 +75,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
     );
   }
 
-  if (error || !card) {
+  if (!card) {
     return (
       <>
         <Helmet>
@@ -106,7 +103,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
     <>
       <PublicCardMeta card={card} />
 
-      <div className={`${t.bg} flex items-center justify-center px-4 py-12`}>
+      <main className={`${t.bg} flex items-center justify-center px-4 py-12`}>
         <div className="w-full max-w-sm">
           <div className={`rounded-2xl p-8 ${t.card}`}>
             <ProfileHeader card={card} theme={t} onTrack={track} />
@@ -157,7 +154,7 @@ export default function PublicCard({ domain }: PublicCardProps) {
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

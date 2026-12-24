@@ -1,13 +1,15 @@
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 
 export default function Terms() {
   return (
     <>
-      <Helmet>
-        <title>Terms of Service — Cardova</title>
-      </Helmet>
+      <PageMeta
+        title="Terms of Service — Cardova"
+        description="The rules for using Cardova digital business cards, plans and company workspaces."
+        path="/terms"
+      />
       <Navbar />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
         <h1 className="text-3xl font-bold text-zinc-100 mb-2">Terms of Service</h1>
